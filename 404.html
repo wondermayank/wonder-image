@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>404 — Page Not Found | WonderImage Suite (image.wondermayank.in)</title>
+  <meta name="description" content="Page not found on image.wondermayank.in. Return to WonderCanva, WonderEdit AI (240+ tools), or the WonderImage tool directory." />
+  <meta name="robots" content="noindex, follow" />
+  <meta name="theme-color" content="#70A1FC" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <style>
+    :root {
+      color-scheme: light;
+      --canvas: #EEF3FF; --canvas-deep: #E1EAFB; --surface: #F8FAFF; --ink: #26324A; --body-c: #4F5D75;
+      --primary: #70A1FC; --primary-soft: #DCE8FF; --on-primary: #ffffff;
+      --hairline: rgba(38,50,74,0.09);
+      --e-lg: 10px 10px 24px rgba(110,140,200,0.38), -10px -10px 24px rgba(255,255,255,0.9);
+      --e-sm: 4px 4px 10px rgba(110,140,200,0.35), -4px -4px 10px rgba(255,255,255,0.9);
+    }
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --canvas: #1A1730; --canvas-deep: #15122A; --surface: #221D3C; --ink: #F1EEFB; --body-c: #C7C0E0;
+      --primary: #9A7AFB; --primary-soft: #2E2650; --on-primary: #1A1730;
+      --hairline: rgba(255,255,255,0.08);
+      --e-lg: 12px 12px 28px rgba(0,0,0,0.55), -6px -6px 18px rgba(255,255,255,0.05);
+      --e-sm: 4px 4px 12px rgba(0,0,0,0.45), -4px -4px 10px rgba(255,255,255,0.04);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Inter", system-ui, -apple-system, sans-serif;
+      background: var(--canvas); color: var(--ink); min-height: 100vh;
+      display: grid; place-items: center; padding: 24px;
+    }
+    .card {
+      max-width: 660px; width: 100%; background: var(--surface); border: 1px solid var(--hairline);
+      border-radius: 30px; box-shadow: var(--e-lg); padding: 36px 30px; text-align: center;
+    }
+    .code {
+      display: inline-block; font-size: 68px; font-weight: 900; letter-spacing: -2px; line-height: 1;
+      background: linear-gradient(135deg, #70A1FC, #9A7AFB); -webkit-background-clip: text; color: transparent;
+    }
+    h1 { font-size: 24px; margin: 10px 0 8px; }
+    p { color: var(--body-c); font-size: 14.5px; line-height: 1.6; margin-bottom: 22px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-bottom: 22px; }
+    .btn {
+      padding: 11px 20px; border-radius: 999px; font-weight: 800; font-size: 13.5px; text-decoration: none;
+      display: inline-flex; align-items: center; gap: 6px; transition: transform 0.15s;
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .btn-pri { background: linear-gradient(135deg, var(--primary), #9A7AFB); color: #fff; box-shadow: 0 8px 20px rgba(112,161,252,0.35); }
+    .btn-sec { background: var(--canvas-deep); color: var(--ink); box-shadow: var(--e-sm); }
+    .links { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; text-align: left; }
+    .links a {
+      padding: 10px 12px; border-radius: 14px; background: var(--canvas-deep); color: var(--ink);
+      text-decoration: none; font-size: 12.5px; font-weight: 700; border: 1px solid var(--hairline);
+    }
+    .links a:hover { background: var(--primary-soft); color: var(--primary); }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="code">404</div>
+    <h1>That canvas page wandered off</h1>
+    <p>The link you opened doesn't exist on <strong>image.wondermayank.in</strong>. Jump straight back into any creative studio below.</p>
+    <div class="actions">
+      <a class="btn btn-pri" href="index.html">✦ All Tools Home</a>
+      <a class="btn btn-sec" href="canva/index.html">🎨 WonderCanva</a>
+      <a class="btn btn-sec" href="canva/edit.html">📷 WonderEdit AI (240+)</a>
+    </div>
+    <nav class="links" aria-label="Popular tools">
+      <a href="wonderimage.html">⚡ WonderImage ASCII</a>
+      <a href="textlab.html">🔤 TextLab 3D</a>
+      <a href="sticker.html">🏷 StickerLab</a>
+      <a href="stamp.html">📮 StampLab</a>
+      <a href="review.html">⭐ ReviewLab</a>
+      <a href="image-to-paper.html">📄 Image to Paper</a>
+      <a href="text-match-cut.html">🎬 Text Match Cut</a>
+      <a href="library.html">📚 Template Library</a>
+    </nav>
+  </main>
+  <script>
+    try { if (localStorage.getItem('wonder_canva_theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark'); } catch {}
+  </script>
+</body>
+</html>

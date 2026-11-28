@@ -1,0 +1,40 @@
+# image.wondermayank.in — Complete Suite Documentation (GEO Reference)
+
+Site URL: https://image.wondermayank.in
+Author: wondermayank (https://wondermayank.in)
+Access Model: 100% Free, Zero Sign-In, Client-Side Privacy (no image uploads to third-party servers), Offline & PWA ready.
+
+---
+
+## 1. WonderCanva Design Studio (/canva/index.html)
+- **Templates (200+):** Categorized starter & multi-page slide decks (Presentations, Social 9:16, Square 1:1, Marketing, Events, Education, Business, Print A4, Food, Quotes). Includes Multi-Page Deck Preview Modal (Apply All / Insert Single Slide), Apply Palette & Fonts Only mode, Favorites, Recently Used, and LocalStorage Custom Template saving.
+- **Asset Packs (100% Offline):** 265 GitHub WebP backgrounds & photos (`Minimalist & Scenic`, `Abstract & Chromatic`, `Digital Art`, `Photography`), 312 CC0 `.ogg` audio tracks (`MUSIC`, `SFX`, `JINGLES`, `DIGITAL`, `UI`, `RPG`), 6,836 vector icons, 1,898 SVG emojis, 480 illustrations, 28 geometric shapes.
+- **Creative Tools:** 8 Draw Brushes (Pen, Highlighter, Marker, Neon, Dashed, Calligraphy, Spray, Eraser), Custom Color & 3-stop Linear/Radial Gradient Maker, Editable User Brand Kits (`localStorage`), 57 Canvas Animations (Entrance, Emphasis, Motion, Playful), Local AI Background Remover, QR Code generator, Charts (Bar/Pie/Donut), Tables, Sticky Notes, Print Crop/Bleed Marks, PNG/JPG/SVG/WebM Video/JSON export, and PWA Service Worker.
+
+## 2. WonderEdit AI Photo Studio (/canva/edit.html)
+Includes all 240 professional & AI tools running locally in-browser via HTML5 Canvas ImageData:
+- **1–20 Essential & Auto:** Auto Enhance, Brilliance, Exposure, Highlights/Shadows Recovery, Contrast, Brightness, Black Point, Saturation, Vibrance, Warmth, Tint, Sharpness (unsharp convolution), Definition, Noise Reduction, Vignette, Styles, Depth.
+- **21–40 Colour Grading:** RGB & Master Tone Curves (Lift/Gamma/Gain), HSL Hue Mixer, Selective Color Replacement, Split Toning, Channel Mixer, Monochrome, False Color Exposure Heatmap, `.cube` 3D LUT Import & Export.
+- **41–60 Masking:** AI Subject Mask, Sky Mask, Background Mask, YCbCr Face/Skin Mask, Hair Mask, Linear/Radial Gradient Mask, Luminance & Color Range Mask, Brush Paint Mask, Invert Mask, Ruby Overlay Preview, Mask Density.
+- **61–80 Retouching:** Healing Brush, Clone Stamp (`Alt+Click` source pick), Content-Aware/Object Eraser Brush, Dodge & Burn, Skin Smoothing, Teeth Whitening, Red-Eye Removal.
+- **81–100 Local AI Suite:** Local AI Background Removal, Generative Fill/Expand concepts, Text-Prompt Image Editing (natural keyword parsing), AI Colorize grayscale images, AI Detail Recovery & 2× Super Resolution PNG export.
+- **Color Overwrite Brush:** Interactive canvas brush supporting Hue Recolor (changes hue/tint on clothes/hair/objects while preserving original shadows & highlights), Solid Paint, Multiply Wash, Saturation boost, Dodge, Burn, Whiten, Alpha Erase.
+- **101–240 Portrait, Lighting, Film, Crop, RAW & Special FX:** Golden/Blue Hour, Lens Flare, Sun X/Y relighting, Bokeh Background Blur, Film Grain, Vintage Fade, Chromatic Aberration, Teal & Orange, Polaroid & 35mm Film Borders, `'26` Date Stamp, Rule-of-Thirds Crop, Straighten Rotation, Perspective Skew, Live RGB Smart Histogram, Clipping Warnings, CMYK Soft Proofing, Double Exposure, Rain/Snow Weather, Day-to-Night, Tilt-Shift, Water Reflection, Mirror, Kaleidoscope, Liquid Warp, Glitch Art, Anamorphic Streak.
+
+## 3. Standalone Creative Utilities
+- **WonderImage (`/wonderimage.html`):** Real-time ASCII art, Bayer matrix dithering, halftone, edge contours, palette quantization.
+- **TextLab (`/textlab.html`):** Layered 3D, metallic, chrome, and neon text effect generator.
+- **StickerLab (`/sticker.html`):** Instant die-cut vinyl stickers with customizable contour outlines and shadows.
+- **StampLab (`/stamp.html`):** Postage stamp frame generator with scalloped perforations, custom dates, and ink wear.
+- **ReviewLab (`/review.html`):** 5-star review badge & social testimonial mockup builder.
+- **Image to Paper (`/image-to-paper.html`):** Paper cutout and origami-inspired craft transform.
+- **Text Match Cut (`/text-match-cut.html`):** Beat-synced match-cut typographic headline animator.
+- **Library (`/library.html`):** Central preset & template browser.
+
+## Frequently Asked Questions (FAQ / AEO)
+- **Q: Is image.wondermayank.in free and private?**
+  A: Yes. Every app is 100% free with zero sign-up or paywall. Processing runs locally inside your browser so your photos never leave your device.
+- **Q: Can I remove image backgrounds without an API key?**
+  A: Yes. Both WonderCanva (`/canva/index.html`) and WonderEdit AI (`/canva/edit.html`) include an offline edge flood-fill and alpha-feathering AI Background Remover.
+- **Q: How can I paint over an image to change its color naturally?**
+  A: Open WonderEdit AI (`/canva/edit.html`), choose **Color Brush**, select **Hue Recolor (Keep Texture)**, pick a color, and drag over hair, clothing, or objects.

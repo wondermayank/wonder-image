@@ -1,0 +1,21 @@
+# image.wondermayank.in — WonderImage Creative Suite
+
+> Free, sign-in-free, offline-first browser suite for graphic design, 240+ local AI photo editing tools, ASCII shaders, 3D text mockups, die-cut stickers, postage stamps, review cards, papercraft effects, and kinetic typography — built by wondermayank.
+
+- Domain: https://image.wondermayank.in
+- Creator: wondermayank (https://wondermayank.in)
+- Full documentation: https://image.wondermayank.in/llms-full.txt
+- Sitemap: https://image.wondermayank.in/sitemap.xml
+
+## Core Studios & Web Apps
+
+- [WonderCanva Design Studio](https://image.wondermayank.in/canva/index.html): Browser graphic design studio with 200+ templates (including 43 multi-page slide decks), 265 local public backgrounds/photos, 312 CC0 audio tracks, 6,836 icons, 1,898 emojis, 480 illustrations, 57 animations, 8 brush modes, custom gradient/color/brand makers, and offline PWA support.
+- [WonderEdit AI Photo Studio](https://image.wondermayank.in/canva/edit.html): 240+ local pixel-processing & AI photo tools including Local AI Background Remover, Hue Color-Overwrite Brush, AI Subject/Sky/Skin/Hair masking, RGB Smart Histogram, .cube 3D LUT import/export, retouching, film stocks, and special distortion FX.
+- [WonderImage ASCII & Shader Studio](https://image.wondermayank.in/wonderimage.html): Real-time image-to-ASCII art, Bayer dithering, CRT/retro shaders, edge detection, and downloadable canvas exports.
+- [TextLab Typography Studio](https://image.wondermayank.in/textlab.html): Free 3D, metallic, chrome, and neon text mockup generator with instant PNG export.
+- [StickerLab](https://image.wondermayank.in/sticker.html): Die-cut and kiss-cut vinyl sticker generator with thick white borders and drop shadows.
+- [StampLab](https://image.wondermayank.in/stamp.html): Vintage serrated-edge postage stamp & postmark seal maker.
+- [ReviewLab](https://image.wondermayank.in/review.html): Clean star-rating badge and customer review card mockup generator.
+- [Image to Paper](https://image.wondermayank.in/image-to-paper.html): Transforms images into paper cutout, halftone print, and folded paper artwork.
+- [Text Match Cut](https://image.wondermayank.in/text-match-cut.html): Kinetic match-cut headline animation generator.
+- [Template Library](https://image.wondermayank.in/library.html): Browse starter templates and quick creative layouts.

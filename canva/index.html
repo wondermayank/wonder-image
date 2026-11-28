@@ -5,6 +5,30 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#70A1FC" />
   <title>WonderCanva — Design Studio by wondermayank</title>
+  <!-- SEO-AEO-GEO-START -->
+  <meta name="description" content="Free sign-in-free Canva alternative: 200+ templates & multi-page slide decks, 265 GitHub backgrounds, 312 audio tracks, 9,200+ icons/illustrations, 57 animations, custom gradients, brand kits & PWA." />
+  <meta name="keywords" content="canva alternative free offline, design studio, 200 templates, multi-page presentation maker, local AI background remover, wondermayank" />
+  <meta name="author" content="wondermayank" />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+  <link rel="canonical" href="https://image.wondermayank.in/canva/index.html" />
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+  <link rel="alternate" type="text/plain" title="LLMs Context" href="../llms.txt" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="WonderImage by wondermayank" />
+  <meta property="og:title" content="WonderCanva — Free Design Studio, 200+ Templates & Offline PWA | image.wondermayank.in" />
+  <meta property="og:description" content="Free sign-in-free Canva alternative: 200+ templates & multi-page slide decks, 265 GitHub backgrounds, 312 audio tracks, 9,200+ icons/illustrations, 57 animations, custom gradients, brand kits & PWA." />
+  <meta property="og:url" content="https://image.wondermayank.in/canva/index.html" />
+  <meta property="og:image" content="https://image.wondermayank.in/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="WonderImage Suite Preview — image.wondermayank.in" />
+  <meta name="twitter:image" content="https://image.wondermayank.in/og-image.png" />
+  <link rel="image_src" href="../og-image.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="WonderCanva — Free Design Studio, 200+ Templates & Offline PWA | image.wondermayank.in" />
+  <meta name="twitter:description" content="Free sign-in-free Canva alternative: 200+ templates & multi-page slide decks, 265 GitHub backgrounds, 312 audio tracks, 9,200+ icons/illustrations, 57 animations, custom gradients, brand kits & PWA." />
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "name": "WonderCanva — Free Design Studio, 200+ Templates & Offline PWA", "url": "https://image.wondermayank.in/canva/index.html", "description": "Free sign-in-free Canva alternative: 200+ templates & multi-page slide decks, 265 GitHub backgrounds, 312 audio tracks, 9,200+ icons/illustrations, 57 animations, custom gradients, brand kits & PWA.", "applicationCategory": "DesignApplication", "operatingSystem": "Any", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "featureList": ["200+ single & multi-page templates", "265 public GitHub backgrounds & photos", "312 CC0 audio & SFX tracks", "8 vector brush modes", "57 canvas animations", "Custom color/gradient/brand kit maker", "Offline PWA"], "creator": {"@type": "Person", "name": "wondermayank", "url": "https://wondermayank.in"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "WonderImage Home", "item": "https://image.wondermayank.in/"}, {"@type": "ListItem", "position": 2, "name": "WonderCanva", "item": "https://image.wondermayank.in/canva/index.html"}]}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is WonderCanva free without sign-in or paid pro locks?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. All 200+ templates, 265 backgrounds, 312 audio tracks, vector exports, and animations are 100% free with zero sign-in."}}, {"@type": "Question", "name": "Can I preview and insert individual slides from multi-page decks?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Click any multi-page template in WonderCanva to inspect all slides and insert individual slides or re-skin only your palette and fonts."}}]}]}</script>
+  <!-- SEO-AEO-GEO-END -->
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
   <link rel="apple-touch-icon" href="icons/icon-192.png" />
@@ -1116,24 +1140,43 @@
       background: var(--canvas-deep);
       font-size: 12px;
     }
-    .toast-pill {
+    .toast-stack {
       position: fixed;
-      top: 72px;
+      top: 70px;
       left: 50%;
-      transform: translateX(-50%) translateY(-10px);
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      z-index: 450;
+      pointer-events: none;
+      max-width: min(460px, 92vw);
+    }
+    .toast-pill {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
       background: var(--ink);
       color: var(--surface);
-      padding: 9px 18px;
+      border: 1.5px solid transparent;
+      padding: 9px 14px 9px 16px;
       border-radius: var(--radius-pill);
       font-size: 12.5px;
       font-weight: 700;
       box-shadow: var(--e-lg);
-      opacity: 0;
-      pointer-events: none;
-      z-index: 400;
-      transition: opacity 0.2s, transform 0.2s;
+      animation: toastIn 0.2s var(--ease-out);
     }
-    .toast-pill.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    @keyframes toastIn { from { opacity: 0; transform: translateY(-8px) scale(0.96); } to { opacity: 1; transform: none; } }
+    .toast-pill.error { background: var(--red); color: var(--red-ink); border-color: var(--error); }
+    .toast-pill.warn { background: var(--yellow); color: var(--yellow-ink); border-color: var(--warning); }
+    .toast-pill.ok { background: var(--green); color: var(--green-ink); border-color: var(--success); }
+    .toast-pill button.toast-x {
+      width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center;
+      font-size: 12px; font-weight: 800; opacity: 0.7; color: inherit;
+    }
+    .toast-pill button.toast-x:hover { opacity: 1; background: rgba(0,0,0,0.08); }
   </style>
 </head>
 <body>
@@ -1168,6 +1211,7 @@
         <svg fill="none" id="themeIconSun" stroke="currentColor" stroke-linecap="round" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M4.2 4.2l1.7 1.7M18.1 18.1l1.7 1.7M2.5 12h2.4M19.1 12h2.4M4.2 19.8l1.7-1.7M18.1 5.9l1.7-1.7"/></svg>
         <svg fill="none" id="themeIconMoon" stroke="currentColor" stroke-linecap="round" stroke-width="2" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z"/></svg>
       </button>
+      <a class="tb-btn" href="edit.html" style="text-decoration:none">📷 Photo Editor (240+ AI)</a>
       <button type="button" class="tb-btn" id="btnPwaInstall" hidden>⬇ Install App</button>
       <button type="button" class="tb-btn" id="btnPresent">▶ Present</button>
       <button type="button" class="cta-btn" id="btnExportOpen">↓ Share &amp; Export</button>
@@ -1302,7 +1346,7 @@
       <div class="grid-2" id="deckSlideGrid" style="grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px"></div>
     </div>
   </div>
-  <div class="toast-pill" id="toast" role="status" aria-live="polite"></div>
+  <div class="toast-stack" id="toast" role="status" aria-live="polite"></div>
 
 
   <!-- RIGHT-CLICK CONTEXT MENU -->
@@ -1410,20 +1454,41 @@
       const USER_GRADS_KEY = 'wonder_canva_user_grads';
       const USER_BRANDS_KEY = 'wonder_canva_user_brands';
 
-      function showToast(msg) {
-        const el = document.getElementById('toast');
-        if (!el) return;
-        el.textContent = msg;
-        el.classList.add('show');
-        clearTimeout(showToast._t);
-        showToast._t = setTimeout(() => el.classList.remove('show'), 2000);
+      function showToast(msg, type = 'info') {
+        const stack = document.getElementById('toast');
+        if (!stack) return;
+        const item = document.createElement('div');
+        item.className = 'toast-pill ' + type;
+        const icon = type === 'error' ? '✕' : (type === 'warn' ? '⚠' : (type === 'ok' ? '✓' : '✦'));
+        const txt = document.createElement('span');
+        txt.textContent = `${icon} ${msg}`;
+        const closeB = document.createElement('button');
+        closeB.type = 'button'; closeB.className = 'toast-x'; closeB.textContent = '×';
+        closeB.onclick = () => item.remove();
+        item.append(txt, closeB);
+        stack.appendChild(item);
+        while (stack.children.length > 4) stack.firstElementChild.remove();
+        setTimeout(() => { if (item.isConnected) item.remove(); }, type === 'error' ? 4500 : (type === 'warn' ? 3500 : 2300));
       }
+
+      window.addEventListener('error', ev => {
+        const t = ev.target;
+        if (t && (t.tagName === 'IMG' || t.tagName === 'AUDIO' || t.tagName === 'SCRIPT')) {
+          showToast(`Asset failed to load: ${t.getAttribute('src') || 'resource'}`, 'error');
+        } else if (ev.message) {
+          showToast(`Error: ${ev.message}`, 'error');
+        }
+      }, true);
+      window.addEventListener('unhandledrejection', ev => {
+        showToast(`Problem: ${ev.reason?.message || ev.reason || 'Unexpected async error'}`, 'error');
+      });
 
       function readLS(key, fallback) {
         try { return JSON.parse(localStorage.getItem(key) || 'null') ?? fallback; } catch { return fallback; }
       }
       function writeLS(key, val) {
-        try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
+        try { localStorage.setItem(key, JSON.stringify(val)); return true; }
+        catch (err) { showToast(`Storage error (${err.name || 'quota full'}): could not save locally`, 'warn'); return false; }
       }
       function getCustomTpls() { return readLS(CUSTOM_TPLS_KEY, []); }
       function getFavIds() { return new Set(readLS(FAV_TPLS_KEY, [])); }
@@ -2258,38 +2323,47 @@
 
       // Local AI Background Remover for selected image element
       function removeBgFromImageEl(el) {
-        const im = getCachedImage(el.src);
-        if (!im || !im.complete || !im.naturalWidth) return;
-        const c = document.createElement('canvas');
-        c.width = im.naturalWidth; c.height = im.naturalHeight;
-        const g = c.getContext('2d', { willReadFrequently: true });
-        g.drawImage(im, 0, 0);
-        const id = g.getImageData(0, 0, c.width, c.height);
-        const d = id.data, w = c.width, h = c.height;
-        const bgR = d[0], bgG = d[1], bgB = d[2];
-        const vis = new Uint8Array(w * h);
-        const q = new Int32Array(w * h);
-        let hd = 0, tl = 0;
-        const push = (x, y) => {
-          if (x < 0 || x >= w || y < 0 || y >= h) return;
-          const idx = y * w + x;
-          if (vis[idx]) return;
-          const p = idx * 4;
-          if (d[p + 3] === 0) { vis[idx] = 1; q[tl++] = idx; return; }
-          if (Math.hypot(d[p] - bgR, d[p + 1] - bgG, d[p + 2] - bgB) < 62) {
-            vis[idx] = 1; d[p + 3] = 0; q[tl++] = idx;
+        try {
+          if (!el || el.type !== 'image') { showToast('Select an image layer first', 'warn'); return; }
+          const im = getCachedImage(el.src);
+          if (!im || !im.complete || !im.naturalWidth) {
+            showToast('Photo is still loading or failed to decode', 'warn');
+            return;
           }
-        };
-        for (let x = 0; x < w; x++) { push(x, 0); push(x, h - 1); }
-        for (let y = 0; y < h; y++) { push(0, y); push(w - 1, y); }
-        while (hd < tl) {
-          const idx = q[hd++], x = idx % w, y = (idx - x) / w;
-          push(x + 1, y); push(x - 1, y); push(x, y + 1); push(x, y - 1);
+          const c = document.createElement('canvas');
+          c.width = im.naturalWidth; c.height = im.naturalHeight;
+          const g = c.getContext('2d', { willReadFrequently: true });
+          g.drawImage(im, 0, 0);
+          const id = g.getImageData(0, 0, c.width, c.height);
+          const d = id.data, w = c.width, h = c.height;
+          const bgR = d[0], bgG = d[1], bgB = d[2];
+          const vis = new Uint8Array(w * h);
+          const q = new Int32Array(w * h);
+          let hd = 0, tl = 0;
+          const push = (x, y) => {
+            if (x < 0 || x >= w || y < 0 || y >= h) return;
+            const idx = y * w + x;
+            if (vis[idx]) return;
+            const p = idx * 4;
+            if (d[p + 3] === 0) { vis[idx] = 1; q[tl++] = idx; return; }
+            if (Math.hypot(d[p] - bgR, d[p + 1] - bgG, d[p + 2] - bgB) < 62) {
+              vis[idx] = 1; d[p + 3] = 0; q[tl++] = idx;
+            }
+          };
+          for (let x = 0; x < w; x++) { push(x, 0); push(x, h - 1); }
+          for (let y = 0; y < h; y++) { push(0, y); push(w - 1, y); }
+          while (hd < tl) {
+            const idx = q[hd++], x = idx % w, y = (idx - x) / w;
+            push(x + 1, y); push(x - 1, y); push(x, y + 1); push(x, y - 1);
+          }
+          g.putImageData(id, 0, 0);
+          el.src = c.toDataURL('image/png');
+          saveHistory();
+          render();
+          showToast('Background removed locally', 'ok');
+        } catch (err) {
+          showToast(`Background removal failed: ${err.message || err}`, 'error');
         }
-        g.putImageData(id, 0, 0);
-        el.src = c.toDataURL('image/png');
-        saveHistory();
-        render();
       }
 
       // Contextual Top Properties Bar
@@ -3188,7 +3262,8 @@
               row.querySelector('button').onclick = () => {
                 if (activeAudioPlayer) activeAudioPlayer.pause();
                 activeAudioPlayer = new Audio(a.src);
-                activeAudioPlayer.play().catch(() => {});
+                activeAudioPlayer.onerror = () => showToast(`Failed to load audio "${a.name}"`, 'error');
+                activeAudioPlayer.play().catch(err => showToast(`Audio playback problem: ${err.message || 'blocked'}`, 'warn'));
                 showToast(`Playing: ${a.name}`);
               };
               list.appendChild(row);
@@ -3515,16 +3590,22 @@
       uploadInput.onchange = e => {
         const f = e.target.files && e.target.files[0];
         if (!f) return;
+        if (f.type && !f.type.startsWith('image/')) {
+          showToast(`Unsupported file "${f.name}" — please pick an image`, 'warn');
+          return;
+        }
         const r = new FileReader();
+        r.onerror = () => showToast(`Could not read "${f.name}"`, 'error');
         r.onload = () => {
           const swapEl = swapTargetId ? page().elements.find(x => x.id === swapTargetId && x.type === 'image') : null;
           if (swapEl) {
             swapEl.src = r.result; swapEl.name = f.name;
             swapTargetId = null; selectedId = swapEl.id;
             saveHistory(); renderPropBar(); renderToolDrawer('images'); render();
-            showToast(`Swapped photo with "${f.name}"`);
+            showToast(`Swapped photo with "${f.name}"`, 'ok');
           } else {
             addElement({ type: 'image', name: f.name, src: r.result, w: 500, h: 500 });
+            showToast(`Added "${f.name}"`, 'ok');
           }
         };
         r.readAsDataURL(f);
@@ -3534,11 +3615,15 @@
       vp.ondrop = e => {
         e.preventDefault();
         const f = e.dataTransfer.files && e.dataTransfer.files[0];
-        if (f && f.type.startsWith('image/')) {
-          const r = new FileReader();
-          r.onload = () => addElement({ type: 'image', name: f.name, src: r.result, w: 500, h: 500 });
-          r.readAsDataURL(f);
+        if (!f) return;
+        if (!f.type.startsWith('image/')) {
+          showToast(`"${f.name}" is not a valid image file`, 'warn');
+          return;
         }
+        const r = new FileReader();
+        r.onerror = () => showToast(`Failed to drop "${f.name}"`, 'error');
+        r.onload = () => { addElement({ type: 'image', name: f.name, src: r.result, w: 500, h: 500 }); showToast(`Added "${f.name}"`, 'ok'); };
+        r.readAsDataURL(f);
       };
 
       // Export Modal
@@ -3547,93 +3632,129 @@
       document.getElementById('btnCloseExport').onclick = () => expModal.classList.remove('open');
 
       function exportRaster(mult, mime, ext) {
-        const bleed = document.getElementById('chkBleed').checked ? 36 : 0;
-        const out = document.createElement('canvas');
-        out.width = (doc.width + bleed * 2) * mult; out.height = (doc.height + bleed * 2) * mult;
-        const og = out.getContext('2d');
-        og.scale(mult, mult);
-        if (bleed) {
-          og.fillStyle = '#ffffff'; og.fillRect(0, 0, doc.width + bleed * 2, doc.height + bleed * 2);
-          og.save(); og.translate(bleed, bleed);
+        try {
+          const bleed = document.getElementById('chkBleed').checked ? 36 : 0;
+          const out = document.createElement('canvas');
+          out.width = (doc.width + bleed * 2) * mult; out.height = (doc.height + bleed * 2) * mult;
+          const og = out.getContext('2d');
+          og.scale(mult, mult);
+          if (bleed) {
+            og.fillStyle = '#ffffff'; og.fillRect(0, 0, doc.width + bleed * 2, doc.height + bleed * 2);
+            og.save(); og.translate(bleed, bleed);
+          }
+          renderPage(og, page(), doc.width, doc.height, 0, false, false);
+          if (bleed) {
+            og.restore();
+            og.strokeStyle = '#000000'; og.lineWidth = 2;
+            const m = 24;
+            [[bleed, bleed], [doc.width + bleed, bleed], [bleed, doc.height + bleed], [doc.width + bleed, doc.height + bleed]].forEach(([cx, cy], i) => {
+              const sx = i % 2 === 0 ? -1 : 1, sy = i < 2 ? -1 : 1;
+              og.beginPath(); og.moveTo(cx + sx * 6, cy); og.lineTo(cx + sx * m, cy); og.moveTo(cx, cy + sy * 6); og.lineTo(cx, cy + sy * m); og.stroke();
+            });
+          }
+          const a = document.createElement('a');
+          a.download = `${(doc.title || 'design').replace(/\s+/g, '-')}-wondermayank.${ext}`;
+          a.href = out.toDataURL(mime, 0.94);
+          a.click();
+          showToast(`Exported ${ext.toUpperCase()}`, 'ok');
+        } catch (err) {
+          showToast(`Export failed: ${err.message || err}`, 'error');
         }
-        renderPage(og, page(), doc.width, doc.height, 0, false, false);
-        if (bleed) {
-          og.restore();
-          og.strokeStyle = '#000000'; og.lineWidth = 2;
-          const m = 24;
-          [[bleed, bleed], [doc.width + bleed, bleed], [bleed, doc.height + bleed], [doc.width + bleed, doc.height + bleed]].forEach(([cx, cy], i) => {
-            const sx = i % 2 === 0 ? -1 : 1, sy = i < 2 ? -1 : 1;
-            og.beginPath(); og.moveTo(cx + sx * 6, cy); og.lineTo(cx + sx * m, cy); og.moveTo(cx, cy + sy * 6); og.lineTo(cx, cy + sy * m); og.stroke();
-          });
-        }
-        const a = document.createElement('a');
-        a.download = `${(doc.title || 'design').replace(/\s+/g, '-')}-wondermayank.${ext}`;
-        a.href = out.toDataURL(mime, 0.94);
-        a.click();
       }
       document.getElementById('expPng1').onclick = () => exportRaster(1, 'image/png', 'png');
       document.getElementById('expPng2').onclick = () => exportRaster(2, 'image/png', 'png');
       document.getElementById('expJpg').onclick = () => exportRaster(1, 'image/jpeg', 'jpg');
 
       document.getElementById('expSvg').onclick = () => {
-        const pg = page();
-        let body = `<rect width="${doc.width}" height="${doc.height}" fill="${pg.bg.color || '#fffdf8'}"/>`;
-        pg.elements.forEach(el => {
-          if (el.hidden) return;
-          if (el.type === 'shape') {
-            body += `<g transform="translate(${el.x},${el.y}) rotate(${el.angle || 0}) translate(${-el.w / 2},${-el.h / 2}) scale(${el.w / 100},${el.h / 100})"><path d="${el.d}" fill="${el.fill || '#6a52d9'}"/></g>`;
-          } else if (el.type === 'text') {
-            const esc = (el.text || '').replace(/&/g, '&amp;').replace(/</g, '&lt;');
-            body += `<text x="${el.x}" y="${el.y}" font-size="${el.fontSize || 64}" font-weight="${el.bold ? 'bold' : 'normal'}" fill="${el.color || '#2b1c17'}" text-anchor="middle" dominant-baseline="middle">${esc}</text>`;
-          }
-        });
-        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${doc.width}" height="${doc.height}" viewBox="0 0 ${doc.width} ${doc.height}">${body}</svg>`;
-        const a = document.createElement('a');
-        a.download = `${(doc.title || 'design').replace(/\s+/g, '-')}-wondermayank.svg`;
-        a.href = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
-        a.click();
+        try {
+          const pg = page();
+          let body = `<rect width="${doc.width}" height="${doc.height}" fill="${pg.bg.color || '#fffdf8'}"/>`;
+          pg.elements.forEach(el => {
+            if (el.hidden) return;
+            if (el.type === 'shape') {
+              body += `<g transform="translate(${el.x},${el.y}) rotate(${el.angle || 0}) translate(${-el.w / 2},${-el.h / 2}) scale(${el.w / 100},${el.h / 100})"><path d="${el.d}" fill="${el.fill || '#6a52d9'}"/></g>`;
+            } else if (el.type === 'text') {
+              const esc = (el.text || '').replace(/&/g, '&amp;').replace(/</g, '&lt;');
+              body += `<text x="${el.x}" y="${el.y}" font-size="${el.fontSize || 64}" font-weight="${el.bold ? 'bold' : 'normal'}" fill="${el.color || '#2b1c17'}" text-anchor="middle" dominant-baseline="middle">${esc}</text>`;
+            }
+          });
+          const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${doc.width}" height="${doc.height}" viewBox="0 0 ${doc.width} ${doc.height}">${body}</svg>`;
+          const a = document.createElement('a');
+          a.download = `${(doc.title || 'design').replace(/\s+/g, '-')}-wondermayank.svg`;
+          a.href = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+          a.click();
+          showToast('Exported SVG', 'ok');
+        } catch (err) {
+          showToast(`SVG export failed: ${err.message || err}`, 'error');
+        }
       };
 
       document.getElementById('expVideo').onclick = e => {
         const btn = e.target;
-        const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9') ? 'video/webm;codecs=vp9' : 'video/webm';
-        const rec = new MediaRecorder(canvas.captureStream(30), { mimeType: mime, videoBitsPerSecond: 6000000 });
-        const chunks = [];
-        rec.ondataavailable = ev => { if (ev.data.size) chunks.push(ev.data); };
-        rec.onstop = () => {
-          isPlayingAnim = false; render();
-          const a = document.createElement('a');
-          a.download = `${(doc.title || 'design').replace(/\s+/g, '-')}-wondermayank.webm`;
-          a.href = URL.createObjectURL(new Blob(chunks, { type: mime }));
-          a.click();
-          btn.textContent = 'Video (.webm / .mp4)';
-        };
-        animStart = performance.now(); isPlayingAnim = true; render();
-        btn.textContent = 'Recording (2.5s)...';
-        rec.start();
-        setTimeout(() => rec.stop(), 2500);
+        try {
+          if (typeof MediaRecorder === 'undefined' || !canvas.captureStream) {
+            showToast('Video export is not supported in this browser', 'error');
+            return;
+          }
+          const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9') ? 'video/webm;codecs=vp9' : 'video/webm';
+          const rec = new MediaRecorder(canvas.captureStream(30), { mimeType: mime, videoBitsPerSecond: 6000000 });
+          const chunks = [];
+          rec.ondataavailable = ev => { if (ev.data.size) chunks.push(ev.data); };
+          rec.onerror = ev => { isPlayingAnim = false; btn.textContent = 'Video (.webm / .mp4)'; showToast(`Video recording error: ${ev.error?.message || 'failed'}`, 'error'); };
+          rec.onstop = () => {
+            isPlayingAnim = false; render();
+            const a = document.createElement('a');
+            a.download = `${(doc.title || 'design').replace(/\s+/g, '-')}-wondermayank.webm`;
+            a.href = URL.createObjectURL(new Blob(chunks, { type: mime }));
+            a.click();
+            btn.textContent = 'Video (.webm / .mp4)';
+            showToast('Exported WebM video', 'ok');
+          };
+          animStart = performance.now(); isPlayingAnim = true; render();
+          btn.textContent = 'Recording (2.5s)...';
+          rec.start();
+          setTimeout(() => { if (rec.state !== 'inactive') rec.stop(); }, 2500);
+        } catch (err) {
+          isPlayingAnim = false; btn.textContent = 'Video (.webm / .mp4)';
+          showToast(`Video export failed: ${err.message || err}`, 'error');
+        }
       };
 
       document.getElementById('expJson').onclick = () => {
-        const a = document.createElement('a');
-        a.download = `${(doc.title || 'design').replace(/\s+/g, '-')}.json`;
-        a.href = URL.createObjectURL(new Blob([JSON.stringify(doc, null, 2)], { type: 'application/json' }));
-        a.click();
+        try {
+          const a = document.createElement('a');
+          a.download = `${(doc.title || 'design').replace(/\s+/g, '-')}.json`;
+          a.href = URL.createObjectURL(new Blob([JSON.stringify(doc, null, 2)], { type: 'application/json' }));
+          a.click();
+          showToast('Saved project JSON', 'ok');
+        } catch (err) {
+          showToast(`Failed to save JSON: ${err.message || err}`, 'error');
+        }
       };
       document.getElementById('impJson').onclick = () => { document.getElementById('projectInput').click(); };
       document.getElementById('projectInput').onchange = e => {
         const f = e.target.files && e.target.files[0];
         if (!f) return;
         const r = new FileReader();
+        r.onerror = () => showToast(`Could not read project file "${f.name}"`, 'error');
         r.onload = () => {
-          const parsed = JSON.parse(r.result);
-          doc.title = parsed.title || 'Loaded Design';
-          doc.width = parsed.width || 1080;
-          doc.height = parsed.height || 1080;
-          doc.pages = parsed.pages || doc.pages;
-          activePageIdx = 0; selectedId = null;
-          resizeCanvas(); fitZoom(); renderPageTabs(); renderPropBar(); saveHistory(); render();
-          expModal.classList.remove('open');
+          try {
+            const parsed = JSON.parse(r.result);
+            if (!parsed || !Array.isArray(parsed.pages) || !parsed.pages.length) {
+              showToast('Invalid project file: missing pages array', 'error');
+              return;
+            }
+            doc.title = parsed.title || 'Loaded Design';
+            doc.width = Number(parsed.width) || 1080;
+            doc.height = Number(parsed.height) || 1080;
+            doc.pages = parsed.pages;
+            activePageIdx = 0; selectedId = null;
+            resizeCanvas(); fitZoom(); renderPageTabs(); renderPropBar(); saveHistory(); render();
+            expModal.classList.remove('open');
+            showToast(`Loaded "${doc.title}"`, 'ok');
+          } catch (err) {
+            showToast(`Invalid JSON file: ${err.message || 'parse error'}`, 'error');
+          }
         };
         r.readAsText(f);
       };
