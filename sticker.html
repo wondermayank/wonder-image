@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StickerLab — Die-Cut Sticker Maker by wondermayank</title>
+  <style>
+    :root {
+      --bg: #101012;
+      --surface: #18181c;
+      --surface-soft: rgba(255, 255, 255, 0.06);
+      --border: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.18);
+      --text: #f8fafc;
+      --text-muted: rgba(255, 255, 255, 0.54);
+      --accent: #ff5a1f;
+      --active-blue: #0a84ff;
+      --checker-bg: #1c1c1e;
+      --checker-sq: #242428;
+    }
+
+    :root.light {
+      --bg: #ebebef;
+      --surface: #ffffff;
+      --surface-soft: rgba(0, 0, 0, 0.05);
+      --border: rgba(0, 0, 0, 0.08);
+      --border-strong: rgba(0, 0, 0, 0.16);
+      --text: #0a0a0a;
+      --text-muted: rgba(0, 0, 0, 0.54);
+      --checker-bg: #ffffff;
+      --checker-sq: #f0f0f3;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      color: inherit;
+    }
+
+    /* TOP PILL BAR */
+    .topbar {
+      height: 54px;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .top-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .brand-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: conic-gradient(#ff5a1f, #ffcc00, #34c759, #0a84ff, #af52de, #ff5a1f);
+    }
+
+    .pill-btn {
+      height: 30px;
+      padding: 0 12px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.14s;
+    }
+    .pill-btn:hover { border-color: var(--border-strong); }
+
+    .btn-orange {
+      height: 34px;
+      padding: 0 16px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #ff6d38, #ff5a1f);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 4px 14px rgba(255, 90, 31, 0.35);
+    }
+    .btn-orange:hover { filter: brightness(1.06); }
+    .btn-orange:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    /* 3-COLUMN STUDIO */
+    .studio {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 268px minmax(320px, 500px) 288px;
+      justify-content: center;
+      align-items: start;
+      gap: 20px;
+      padding: 12px 20px 28px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .section-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .seg {
+      display: flex;
+      background: var(--surface-soft);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .seg button {
+      flex: 1;
+      padding: 6px 6px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      transition: all 0.14s;
+    }
+    .seg button.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+    }
+
+    .ctrl-col {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .ctrl-col label {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .ctrl-col label span {
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      font-size: 12px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .swatch-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .swatch {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.18);
+      cursor: pointer;
+      transition: transform 0.12s;
+    }
+    .swatch:hover { transform: scale(1.1); }
+    .swatch.active { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--active-blue); }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 500;
+    }
+
+    .switch {
+      width: 36px;
+      height: 20px;
+      border-radius: 999px;
+      background: rgba(120, 120, 128, 0.35);
+      position: relative;
+      transition: background 0.18s;
+    }
+    .switch.on { background: var(--accent); }
+    .switch::after {
+      content: "";
+      position: absolute;
+      top: 2px; left: 2px;
+      width: 16px; height: 16px;
+      border-radius: 50%;
+      background: #fff;
+      transition: transform 0.18s;
+    }
+    .switch.on::after { transform: translateX(16px); }
+
+    /* CENTER STAGE */
+    .center-col {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .stage-box {
+      width: 100%;
+      max-width: 500px;
+      aspect-ratio: 1 / 1;
+      border-radius: 24px;
+      border: 1px solid var(--border);
+      background-color: var(--checker-bg);
+      background-image:
+        linear-gradient(45deg, var(--checker-sq) 25%, transparent 25%),
+        linear-gradient(-45deg, var(--checker-sq) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, var(--checker-sq) 75%),
+        linear-gradient(-45deg, transparent 75%, var(--checker-sq) 75%);
+      background-size: 28px 28px;
+      background-position: 0 0, 0 14px, 14px -14px, -14px 0;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .stage-box.dragover { outline: 2px dashed var(--accent); outline-offset: -10px; }
+
+    canvas#stage {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .sample-strip {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 8px 12px;
+      flex-wrap: wrap;
+    }
+
+    .action-bar {
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* RIGHT PRESETS PANEL */
+    .presets-card {
+      height: 560px;
+      padding: 12px;
+    }
+
+    .presets-grid {
+      flex: 1;
+      overflow-y: auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding-right: 4px;
+    }
+
+    .preset-item {
+      border: 2px solid var(--border);
+      background: var(--surface-soft);
+      border-radius: 12px;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      text-align: left;
+      transition: border-color 0.14s;
+    }
+    .preset-item:hover { border-color: var(--border-strong); }
+    .preset-item.active { border-color: var(--active-blue); }
+
+    .preset-thumb {
+      width: 100%;
+      height: 68px;
+      border-radius: 8px;
+      background-color: var(--checker-bg);
+      background-image:
+        linear-gradient(45deg, var(--checker-sq) 25%, transparent 25%),
+        linear-gradient(-45deg, var(--checker-sq) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, var(--checker-sq) 75%),
+        linear-gradient(-45deg, transparent 75%, var(--checker-sq) 75%);
+      background-size: 16px 16px;
+      background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+      overflow: hidden;
+    }
+    .preset-thumb canvas { width: 100%; height: 100%; display: block; }
+    .preset-name { font-size: 11.5px; font-weight: 600; padding: 0 2px; }
+
+    select {
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      padding: 6px 10px;
+      border-radius: 9px;
+      font-size: 12.5px;
+      outline: none;
+    }
+
+    select option { background: var(--surface); color: var(--text); }
+
+    @media (max-width: 1080px) {
+      .studio { grid-template-columns: 1fr; max-width: 520px; margin: 0 auto; }
+      .presets-card { height: 380px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div style="display:flex;align-items:center;gap:8px">
+      <div class="top-pill">
+        <div class="brand-dot"></div>
+        <span>StickerLab</span>
+      </div>
+      <button type="button" class="pill-btn" id="btnTheme">Light mode</button>
+    </div>
+
+    <div style="font-size:12px;color:var(--text-muted)">
+      made by <a href="https://wondermayank.in" target="_blank" rel="noopener" style="color:var(--text);font-weight:700;text-decoration:none">wondermayank.in</a>
+    </div>
+  </header>
+
+  <main class="studio">
+    <!-- LEFT PANEL: STICKER CONTROLS -->
+    <aside class="card">
+      <div class="section-title">
+        <span>Active Look</span>
+        <span id="activePresetLabel" style="color:var(--active-blue)">Classic</span>
+      </div>
+
+      <div class="ctrl-col">
+        <label>Shape</label>
+        <div class="seg" id="shapeSeg">
+          <button type="button" class="active" data-shape="diecut">Die-cut</button>
+          <button type="button" data-shape="circle">Circle</button>
+          <button type="button" data-shape="squircle">Squircle</button>
+          <button type="button" data-shape="rounded">Rounded</button>
+        </div>
+      </div>
+
+      <div class="ctrl-col">
+        <label>Border <span id="valBorder">5.2%</span></label>
+        <input type="range" id="borderRange" min="0" max="12" step="0.2" value="5.2" />
+      </div>
+
+      <div class="ctrl-col">
+        <label>Border color</label>
+        <div class="swatch-row" id="borderSwatches">
+          <button type="button" class="swatch active" data-color="#ffffff" style="background:#ffffff" title="Classic white"></button>
+          <button type="button" class="swatch" data-color="#111114" style="background:#111114" title="Black"></button>
+          <button type="button" class="swatch" data-color="#fde047" style="background:#fde047" title="Yellow"></button>
+          <button type="button" class="swatch" data-color="#f472b6" style="background:#f472b6" title="Pink"></button>
+          <button type="button" class="swatch" data-color="#38bdf8" style="background:#38bdf8" title="Sky"></button>
+          <button type="button" class="swatch" data-color="#6ee7b7" style="background:#6ee7b7" title="Mint"></button>
+          <button type="button" class="swatch" data-color="#d6b286" style="background:#d6b286" title="Kraft"></button>
+          <input type="color" id="customBorderColor" value="#ffffff" title="Custom color" style="width:22px;height:22px;border:none;background:none;cursor:pointer" />
+        </div>
+      </div>
+
+      <div class="ctrl-col">
+        <label>Outline <span id="valOutline">Off</span></label>
+        <input type="range" id="outlineRange" min="0" max="4" step="0.2" value="0" />
+      </div>
+
+      <div class="ctrl-col" id="outlineColorWrap" style="display:none">
+        <label>Outline color</label>
+        <div class="swatch-row" id="outlineSwatches">
+          <button type="button" class="swatch active" data-color="#111114" style="background:#111114" title="Black"></button>
+          <button type="button" class="swatch" data-color="#ffffff" style="background:#ffffff" title="White"></button>
+          <button type="button" class="swatch" data-color="#0a84ff" style="background:#0a84ff" title="Blue"></button>
+          <button type="button" class="swatch" data-color="#ef4444" style="background:#ef4444" title="Red"></button>
+          <button type="button" class="swatch" data-color="#22c55e" style="background:#22c55e" title="Neon"></button>
+          <input type="color" id="customOutlineColor" value="#111114" style="width:22px;height:22px;border:none;background:none;cursor:pointer" />
+        </div>
+      </div>
+
+      <div class="ctrl-col">
+        <label>Peel <span id="valPeel">22%</span></label>
+        <input type="range" id="peelRange" min="0" max="60" value="22" />
+      </div>
+
+      <div class="section-title" style="margin-top:4px"><span>Finish</span></div>
+
+      <div class="ctrl-col">
+        <label>Gloss <span id="valGloss">35%</span></label>
+        <input type="range" id="glossRange" min="0" max="100" value="35" />
+      </div>
+
+      <div class="toggle-row">
+        <span>Drop shadow</span>
+        <button type="button" class="switch on" id="togShadow"></button>
+      </div>
+
+      <div class="toggle-row">
+        <span>Auto-Remove BG (Local AI)</span>
+        <button type="button" class="switch on" id="togBgRemove"></button>
+      </div>
+
+      <div class="ctrl-col" id="bgTolWrap">
+        <label>BG Tolerance <span id="valTol">36</span></label>
+        <input type="range" id="tolRange" min="10" max="90" value="36" />
+      </div>
+    </aside>
+
+    <!-- CENTER PREVIEW -->
+    <section class="center-col">
+      <div class="stage-box" id="stageBox">
+        <canvas id="stage" width="900" height="900"></canvas>
+        <input type="file" id="fileInput" accept="image/*" hidden />
+      </div>
+
+      <div class="sample-strip">
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+          <button type="button" class="pill-btn" id="btnChoose">Choose photo</button>
+          <span style="font-size:11.5px;color:var(--text-muted)">Samples:</span>
+          <button type="button" class="pill-btn" data-sample="dog">🐶 Dog</button>
+          <button type="button" class="pill-btn" data-sample="star">⭐ Star</button>
+          <button type="button" class="pill-btn" data-sample="eyes">👀 Eyes</button>
+          <button type="button" class="pill-btn" data-sample="wow">wow!!!</button>
+        </div>
+      </div>
+
+      <div class="action-bar">
+        <div style="display:flex;gap:8px;align-items:center">
+          <button type="button" class="pill-btn" id="btnRandomLook">Random look</button>
+          <div class="seg" id="qualSeg" style="width:130px">
+            <button type="button" class="active" data-q="1">HD</button>
+            <button type="button" data-q="2">2K</button>
+            <button type="button" data-q="3">4K</button>
+          </div>
+        </div>
+        <button type="button" class="btn-orange" id="btnDownload">Download PNG</button>
+      </div>
+    </section>
+
+    <!-- RIGHT PANEL: 22+ PRESETS -->
+    <aside class="card presets-card">
+      <div class="section-title">
+        <span>Looks</span>
+        <select id="catFilter">
+          <option value="All">All looks</option>
+          <option value="Die-cut">Die-cut</option>
+          <option value="Outline">Outline</option>
+          <option value="Color">Color</option>
+          <option value="Shapes">Shapes</option>
+          <option value="Finish">Finish</option>
+        </select>
+      </div>
+      <div class="presets-grid" id="presetsGrid"></div>
+    </aside>
+  </main>
+
+  <script>
+    (() => {
+      const stage = document.getElementById('stage');
+      const ctx = stage.getContext('2d');
+      const stageBox = document.getElementById('stageBox');
+      const fileInput = document.getElementById('fileInput');
+
+      const state = {
+        preset: 'Classic',
+        shape: 'diecut',
+        border: 5.2,
+        borderColor: '#ffffff',
+        outline: 0,
+        outlineColor: '#111114',
+        peel: 22,
+        peelAngle: 0.28 * Math.PI,
+        gloss: 35,
+        shadow: true,
+        autoBg: true,
+        bgTol: 36,
+        quality: 1,
+      };
+
+      const PRESETS = [
+        // Die-cut
+        { name: 'Classic', cat: 'Die-cut', shape: 'diecut', border: 5.2, borderColor: '#ffffff', outline: 0, peel: 22, gloss: 35, shadow: true },
+        { name: 'Flat', cat: 'Die-cut', shape: 'diecut', border: 5.0, borderColor: '#ffffff', outline: 0, peel: 0, gloss: 0, shadow: true },
+        { name: 'Chunky', cat: 'Die-cut', shape: 'diecut', border: 9.2, borderColor: '#ffffff', outline: 0, peel: 22, gloss: 35, shadow: true },
+        { name: 'Slim', cat: 'Die-cut', shape: 'diecut', border: 2.6, borderColor: '#ffffff', outline: 0, peel: 16, gloss: 35, shadow: true },
+        { name: 'Big peel', cat: 'Die-cut', shape: 'diecut', border: 5.2, borderColor: '#ffffff', outline: 0, peel: 50, gloss: 45, shadow: true },
+        { name: 'No border', cat: 'Die-cut', shape: 'diecut', border: 0, borderColor: '#ffffff', outline: 0, peel: 18, gloss: 30, shadow: true },
+        // Outline
+        { name: 'Ink ring', cat: 'Outline', shape: 'diecut', border: 4.4, borderColor: '#ffffff', outline: 1.4, outlineColor: '#111114', peel: 22, gloss: 30, shadow: true },
+        { name: 'Double', cat: 'Outline', shape: 'diecut', border: 5.6, borderColor: '#ffffff', outline: 2.0, outlineColor: '#0a84ff', peel: 20, gloss: 35, shadow: true },
+        { name: 'Black', cat: 'Outline', shape: 'diecut', border: 5.2, borderColor: '#111114', outline: 1.2, outlineColor: '#ffffff', peel: 22, gloss: 40, shadow: true },
+        { name: 'Neon', cat: 'Outline', shape: 'diecut', border: 3.2, borderColor: '#111114', outline: 2.6, outlineColor: '#22c55e', peel: 20, gloss: 55, shadow: true },
+        // Color
+        { name: 'Yellow', cat: 'Color', shape: 'diecut', border: 5.6, borderColor: '#fde047', outline: 0, peel: 22, gloss: 35, shadow: true },
+        { name: 'Pink', cat: 'Color', shape: 'diecut', border: 5.6, borderColor: '#f472b6', outline: 0, peel: 22, gloss: 35, shadow: true },
+        { name: 'Sky', cat: 'Color', shape: 'diecut', border: 5.6, borderColor: '#38bdf8', outline: 0, peel: 22, gloss: 35, shadow: true },
+        { name: 'Mint', cat: 'Color', shape: 'diecut', border: 5.6, borderColor: '#6ee7b7', outline: 0, peel: 22, gloss: 35, shadow: true },
+        { name: 'Red', cat: 'Color', shape: 'diecut', border: 5.6, borderColor: '#ef4444', outline: 0, peel: 22, gloss: 35, shadow: true },
+        { name: 'Kraft', cat: 'Color', shape: 'diecut', border: 6.0, borderColor: '#d6b286', outline: 0, peel: 24, gloss: 0, shadow: true },
+        // Shapes
+        { name: 'Circle', cat: 'Shapes', shape: 'circle', border: 5.2, borderColor: '#ffffff', outline: 0, peel: 20, gloss: 35, shadow: true },
+        { name: 'Badge', cat: 'Shapes', shape: 'circle', border: 4.8, borderColor: '#ffffff', outline: 1.8, outlineColor: '#0a84ff', peel: 14, gloss: 40, shadow: true },
+        { name: 'Squircle', cat: 'Shapes', shape: 'squircle', border: 5.2, borderColor: '#ffffff', outline: 0, peel: 20, gloss: 35, shadow: true },
+        { name: 'Rounded', cat: 'Shapes', shape: 'rounded', border: 5.2, borderColor: '#ffffff', outline: 0, peel: 20, gloss: 35, shadow: true },
+        // Finish
+        { name: 'Matte', cat: 'Finish', shape: 'diecut', border: 5.2, borderColor: '#ffffff', outline: 0, peel: 18, gloss: 0, shadow: true },
+        { name: 'Glossy', cat: 'Finish', shape: 'diecut', border: 5.2, borderColor: '#ffffff', outline: 0, peel: 26, gloss: 100, shadow: true },
+      ];
+
+      let sourceImg = null;
+
+      function makeSample(kind) {
+        const c = document.createElement('canvas');
+        c.width = 600; c.height = 600;
+        const g = c.getContext('2d');
+        if (kind === 'star') {
+          g.fillStyle = '#facc15';
+          g.beginPath();
+          for (let i = 0; i < 10; i++) {
+            const r = i % 2 === 0 ? 220 : 98;
+            const a = (i * Math.PI) / 5 - Math.PI / 2;
+            const x = 300 + Math.cos(a) * r, y = 300 + Math.sin(a) * r;
+            i === 0 ? g.moveTo(x, y) : g.lineTo(x, y);
+          }
+          g.closePath(); g.fill();
+          g.fillStyle = '#0f172a';
+          g.beginPath(); g.arc(255, 280, 18, 0, Math.PI * 2); g.arc(345, 280, 18, 0, Math.PI * 2); g.fill();
+        } else if (kind === 'eyes') {
+          [210, 390].forEach(cx => {
+            g.fillStyle = '#ffffff'; g.beginPath(); g.ellipse(cx, 300, 82, 120, 0, 0, Math.PI * 2); g.fill();
+            g.strokeStyle = '#0f172a'; g.lineWidth = 10; g.stroke();
+            g.fillStyle = '#0f172a'; g.beginPath(); g.arc(cx + 16, 305, 36, 0, Math.PI * 2); g.fill();
+          });
+        } else if (kind === 'wow') {
+          g.fillStyle = '#0a84ff';
+          g.beginPath(); g.roundRect(80, 200, 440, 200, 100); g.fill();
+          g.fillStyle = '#ffffff'; g.font = '900 100px system-ui, sans-serif';
+          g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('wow!!!', 300, 304);
+        } else {
+          // Cute blue dog
+          g.fillStyle = '#2563eb';
+          g.beginPath(); g.ellipse(155, 290, 58, 120, 0.25, 0, Math.PI * 2); g.fill();
+          g.beginPath(); g.ellipse(445, 290, 58, 120, -0.25, 0, Math.PI * 2); g.fill();
+          g.fillStyle = '#38bdf8';
+          g.beginPath(); g.arc(300, 290, 155, 0, Math.PI * 2); g.fill();
+          g.fillStyle = '#0f172a';
+          g.beginPath(); g.arc(245, 260, 22, 0, Math.PI * 2); g.arc(355, 260, 22, 0, Math.PI * 2); g.fill();
+          g.beginPath(); g.ellipse(300, 315, 28, 20, 0, 0, Math.PI * 2); g.fill();
+          g.fillStyle = '#ef4444';
+          g.beginPath(); g.roundRect(276, 342, 48, 66, 24); g.fill();
+        }
+        return c;
+      }
+
+      const samples = {
+        dog: makeSample('dog'),
+        star: makeSample('star'),
+        eyes: makeSample('eyes'),
+        wow: makeSample('wow'),
+      };
+
+      function buildSubjectCanvas(img, size, useBgRemove) {
+        const sc = document.createElement('canvas');
+        sc.width = size; sc.height = size;
+        const sg = sc.getContext('2d', { willReadFrequently: true });
+        const pad = size * 0.16;
+        const maxD = size - pad * 2;
+        const sw = img.width || img.naturalWidth, sh = img.height || img.naturalHeight;
+        const scale = Math.min(maxD / sw, maxD / sh);
+        const dw = sw * scale, dh = sh * scale;
+        const dx = (size - dw) / 2, dy = (size - dh) / 2;
+        sg.drawImage(img, dx, dy, dw, dh);
+
+        if (useBgRemove) {
+          const id = sg.getImageData(0, 0, size, size);
+          const d = id.data;
+          const x0 = Math.max(0, dx | 0), x1 = Math.min(size - 1, (dx + dw) | 0);
+          const y0 = Math.max(0, dy | 0), y1 = Math.min(size - 1, (dy + dh) | 0);
+          // Sample all 4 border edges for robust background color estimation
+          let rS = 0, gS = 0, bS = 0, cnt = 0;
+          for (let x = x0; x <= x1; x += 4) {
+            for (const y of [y0, y1]) {
+              const p = (y * size + x) * 4;
+              if (d[p + 3] > 20) { rS += d[p]; gS += d[p + 1]; bS += d[p + 2]; cnt++; }
+            }
+          }
+          for (let y = y0; y <= y1; y += 4) {
+            for (const x of [x0, x1]) {
+              const p = (y * size + x) * 4;
+              if (d[p + 3] > 20) { rS += d[p]; gS += d[p + 1]; bS += d[p + 2]; cnt++; }
+            }
+          }
+          if (cnt > 0) {
+            const bgR = rS / cnt, bgG = gS / cnt, bgB = bS / cnt;
+            const tol = (state.bgTol || 36) * 2.1;
+            const vis = new Uint8Array(size * size);
+            const q = new Int32Array(size * size);
+            let hd = 0, tl = 0;
+            const push = (x, y) => {
+              if (x < x0 || x > x1 || y < y0 || y > y1) return;
+              const idx = y * size + x;
+              if (vis[idx]) return;
+              const p = idx * 4;
+              if (d[p + 3] === 0) { vis[idx] = 1; q[tl++] = idx; return; }
+              const dist = Math.hypot(d[p] - bgR, d[p + 1] - bgG, d[p + 2] - bgB);
+              if (dist <= tol) {
+                vis[idx] = 1; d[p + 3] = 0; q[tl++] = idx;
+              } else if (dist <= tol + 22) {
+                vis[idx] = 1;
+                d[p + 3] = Math.round(((dist - tol) / 22) * d[p + 3]);
+              }
+            };
+            for (let x = x0; x <= x1; x++) { push(x, y0); push(x, y1); }
+            for (let y = y0; y <= y1; y++) { push(x0, y); push(x1, y); }
+            while (hd < tl) {
+              const idx = q[hd++], x = idx % size, y = (idx - x) / size;
+              push(x + 1, y); push(x - 1, y); push(x, y + 1); push(x, y - 1);
+            }
+            // Despeckle isolated 1-2px noise dots so die-cut border stays smooth
+            for (let y = y0 + 1; y < y1; y++) {
+              for (let x = x0 + 1; x < x1; x++) {
+                const idx = y * size + x;
+                if (d[idx * 4 + 3] > 128) {
+                  let nb = 0;
+                  if (d[(idx - 1) * 4 + 3] > 128) nb++;
+                  if (d[(idx + 1) * 4 + 3] > 128) nb++;
+                  if (d[(idx - size) * 4 + 3] > 128) nb++;
+                  if (d[(idx + size) * 4 + 3] > 128) nb++;
+                  if (nb <= 1) d[idx * 4 + 3] = 0;
+                }
+              }
+            }
+            sg.putImageData(id, 0, 0);
+          }
+        }
+        return sc;
+      }
+
+      function renderSticker(g, size, img, cfg) {
+        g.clearRect(0, 0, size, size);
+        if (!img) return;
+        const subj = buildSubjectCanvas(img, size, cfg.autoBg);
+
+        // Build sticker layer
+        const st = document.createElement('canvas');
+        st.width = size; st.height = size;
+        const sg = st.getContext('2d');
+
+        const borderPx = (cfg.border / 100) * size;
+        const outlinePx = (cfg.outline / 100) * size;
+
+        if (cfg.shape === 'diecut') {
+          // Smooth continuous silhouette dilation (blur + alpha threshold, zero spiky artifacts)
+          const dilateMask = (color, radius) => {
+            if (radius <= 0) return;
+            const sil = document.createElement('canvas');
+            sil.width = size; sil.height = size;
+            const xg = sil.getContext('2d', { willReadFrequently: true });
+            // Cleanly thicken alpha by drawing multi-pass blur then thresholding
+            xg.filter = `blur(${Math.max(1, radius * 0.48).toFixed(1)}px)`;
+            xg.drawImage(subj, 0, 0);
+            xg.drawImage(subj, 0, 0);
+            xg.filter = 'none';
+            const id = xg.getImageData(0, 0, size, size);
+            const d = id.data;
+            const cr = parseInt(color.slice(1, 3), 16) || 255;
+            const cg = parseInt(color.slice(3, 5), 16) || 255;
+            const cb = parseInt(color.slice(5, 7), 16) || 255;
+            for (let i = 0; i < d.length; i += 4) {
+              if (d[i + 3] > 28) {
+                d[i] = cr; d[i + 1] = cg; d[i + 2] = cb;
+                d[i + 3] = d[i + 3] > 48 ? 255 : Math.round(((d[i + 3] - 28) / 20) * 255);
+              } else {
+                d[i + 3] = 0;
+              }
+            }
+            xg.putImageData(id, 0, 0);
+            sg.drawImage(sil, 0, 0);
+          };
+          if (outlinePx > 0) dilateMask(cfg.outlineColor, borderPx + outlinePx);
+          if (borderPx > 0) dilateMask(cfg.borderColor, borderPx);
+          sg.drawImage(subj, 0, 0);
+        } else {
+          // Geometric shape sticker (circle / squircle / rounded)
+          const pad = size * 0.11;
+          const box = size - pad * 2;
+          const r = cfg.shape === 'circle' ? box / 2 : (cfg.shape === 'squircle' ? box * 0.28 : box * 0.14);
+          if (outlinePx > 0) {
+            sg.fillStyle = cfg.outlineColor;
+            sg.beginPath(); sg.roundRect(pad - outlinePx, pad - outlinePx, box + outlinePx * 2, box + outlinePx * 2, r + outlinePx); sg.fill();
+          }
+          sg.fillStyle = cfg.borderColor;
+          sg.beginPath(); sg.roundRect(pad, pad, box, box, r); sg.fill();
+          sg.save();
+          const inset = borderPx * 0.55;
+          sg.beginPath(); sg.roundRect(pad + inset, pad + inset, box - inset * 2, box - inset * 2, Math.max(8, r - inset)); sg.clip();
+          sg.drawImage(subj, 0, 0);
+          sg.restore();
+        }
+
+        // Exact StickerLab peel + flap curl + cast shadow + drop shadow + gloss
+        let body = st;
+        let flap = null;
+        let peelInfo = null;
+
+        if (cfg.peel > 0) {
+          const stData = sg.getImageData(0, 0, size, size).data;
+          let minX = size, minY = size, maxX = 0, maxY = 0;
+          let sumX = 0, sumY = 0, cnt = 0;
+          for (let y = 0; y < size; y += 3) {
+            for (let x = 0; x < size; x += 3) {
+              if (stData[(y * size + x) * 4 + 3] > 20) {
+                if (x < minX) minX = x; if (x > maxX) maxX = x;
+                if (y < minY) minY = y; if (y > maxY) maxY = y;
+                sumX += x; sumY += y; cnt++;
+              }
+            }
+          }
+          if (cnt > 0 && maxX > minX && maxY > minY) {
+            const cx = sumX / cnt, cy = sumY / cnt;
+            const ang = cfg.peelAngle ?? 0.28 * Math.PI;
+            const ux = Math.cos(ang), uy = Math.sin(ang);
+            const vx = -uy, vy = ux;
+
+            // Raycast from center along (ux, uy) to find outer sticker edge
+            let reach = 0;
+            const maxStep = size * 0.72;
+            for (let t = 0; t < maxStep; t += 2) {
+              const rx = Math.round(cx + ux * t), ry = Math.round(cy + uy * t);
+              if (rx < 0 || rx >= size || ry < 0 || ry >= size) break;
+              if (stData[(ry * size + rx) * 4 + 3] > 20) reach = t;
+            }
+
+            const typicalReach = Math.max(maxX - minX, maxY - minY) * 0.48;
+            const peelFrac = Math.max(0.05, Math.min(0.6, cfg.peel / 100));
+            const depth = Math.min(peelFrac * typicalReach, 0.5 * reach);
+            const foldBase = reach - depth;
+            const lift = 0.94;
+
+            if (depth > 2) {
+              peelInfo = { cx, cy, ux, uy, vx, vy, foldBase, depth, lift, reach };
+              const drawHalfPlane = (ctx2) => {
+                const L = size * 1.6;
+                const sx = cx + ux * foldBase, sy = cy + uy * foldBase;
+                ctx2.beginPath();
+                ctx2.moveTo(sx + vx * L, sy + vy * L);
+                ctx2.lineTo(sx - vx * L, sy - vy * L);
+                ctx2.lineTo(sx - vx * L + ux * L, sy - vy * L + uy * L);
+                ctx2.lineTo(sx + vx * L + ux * L, sy + vy * L + uy * L);
+                ctx2.closePath();
+              };
+
+              // Body with peeled corner cut out
+              body = document.createElement('canvas');
+              body.width = size; body.height = size;
+              const bg = body.getContext('2d');
+              bg.drawImage(st, 0, 0);
+              bg.save();
+              bg.globalCompositeOperation = 'destination-out';
+              bg.fillStyle = '#000';
+              drawHalfPlane(bg);
+              bg.fill();
+              bg.restore();
+
+              // Cut corner piece
+              const cut = document.createElement('canvas');
+              cut.width = size; cut.height = size;
+              const cg = cut.getContext('2d');
+              cg.drawImage(st, 0, 0);
+              cg.save();
+              cg.globalCompositeOperation = 'destination-in';
+              cg.fillStyle = '#000';
+              drawHalfPlane(cg);
+              cg.fill();
+              cg.restore();
+
+              // Reflect & shade flap
+              flap = document.createElement('canvas');
+              flap.width = size; flap.height = size;
+              const fg = flap.getContext('2d');
+              const ax = cx + ux * foldBase, ay = cy + uy * foldBase;
+              fg.save();
+              fg.translate(ax, ay);
+              fg.rotate(ang);
+              fg.scale(-lift, 1);
+              fg.rotate(-ang);
+              fg.translate(-ax, -ay);
+              fg.drawImage(cut, 0, 0);
+              fg.restore();
+
+              // 6-stop realistic paper-curl gradient (#F4F4F6 base)
+              const gradLen = Math.max(4, depth * lift);
+              const fGrad = fg.createLinearGradient(ax, ay, ax - ux * gradLen, ay - uy * gradLen);
+              const stop = (pos, k) => {
+                const r = Math.min(255, (244 * k) | 0);
+                const gr = Math.min(255, (244 * k) | 0);
+                const b = Math.min(255, (246 * k) | 0);
+                fGrad.addColorStop(pos, `rgb(${r},${gr},${b})`);
+              };
+              stop(0, 0.91);
+              stop(0.07, 0.85);
+              stop(0.30, 0.99);
+              stop(0.55, 1.05);
+              stop(0.80, 1.00);
+              stop(1.00, 0.95);
+              fg.save();
+              fg.globalCompositeOperation = 'source-in';
+              fg.fillStyle = fGrad;
+              fg.fillRect(0, 0, size, size);
+              fg.restore();
+            }
+          }
+        }
+
+        // Composite drop shadow + body + flap cast shadow + flap + gloss
+        const comp = document.createElement('canvas');
+        comp.width = size; comp.height = size;
+        const cg2 = comp.getContext('2d');
+
+        if (cfg.shadow) {
+          const sil = document.createElement('canvas');
+          sil.width = size; sil.height = size;
+          const sg2 = sil.getContext('2d');
+          sg2.drawImage(body, 0, 0);
+          if (flap) sg2.drawImage(flap, 0, 0);
+          sg2.globalCompositeOperation = 'source-in';
+          sg2.fillStyle = 'rgba(15, 17, 26, 0.32)';
+          sg2.fillRect(0, 0, size, size);
+          cg2.save();
+          cg2.filter = `blur(${Math.max(1, 0.026 * size).toFixed(1)}px)`;
+          cg2.drawImage(sil, 0, 0.016 * size);
+          cg2.restore();
+        }
+
+        cg2.drawImage(body, 0, 0);
+
+        if (flap && peelInfo) {
+          const fs = document.createElement('canvas');
+          fs.width = size; fs.height = size;
+          const fsg = fs.getContext('2d');
+          fsg.drawImage(flap, 0, 0);
+          fsg.globalCompositeOperation = 'source-in';
+          fsg.fillStyle = 'rgba(12, 14, 20, 0.20)';
+          fsg.fillRect(0, 0, size, size);
+
+          const cast = document.createElement('canvas');
+          cast.width = size; cast.height = size;
+          const castG = cast.getContext('2d');
+          const off = 0.009 * size;
+          castG.filter = `blur(${Math.max(1, 0.019 * size).toFixed(1)}px)`;
+          castG.drawImage(fs, -peelInfo.ux * off, -peelInfo.uy * off);
+          castG.filter = 'none';
+          castG.globalCompositeOperation = 'destination-in';
+          castG.drawImage(body, 0, 0);
+          cg2.drawImage(cast, 0, 0);
+          cg2.drawImage(flap, 0, 0);
+        }
+
+        if (cfg.gloss > 0) {
+          const gl = document.createElement('canvas');
+          gl.width = size; gl.height = size;
+          const glg = gl.getContext('2d');
+          const ga = cfg.gloss / 100;
+          const gr = glg.createLinearGradient(0, 0, size, size);
+          gr.addColorStop(0, `rgba(255,255,255,${0.34 * ga})`);
+          gr.addColorStop(0.42, 'rgba(255,255,255,0)');
+          gr.addColorStop(0.62, `rgba(255,255,255,${0.16 * ga})`);
+          gr.addColorStop(1, 'rgba(255,255,255,0)');
+          glg.fillStyle = gr;
+          glg.fillRect(0, 0, size, size);
+          glg.globalCompositeOperation = 'destination-in';
+          glg.drawImage(body, 0, 0);
+          if (flap) glg.drawImage(flap, 0, 0);
+          cg2.drawImage(gl, 0, 0);
+        }
+
+        g.drawImage(comp, 0, 0);
+      }
+
+      function drawMain() {
+        renderSticker(ctx, stage.width, sourceImg, state);
+      }
+
+      function renderPresets() {
+        const grid = document.getElementById('presetsGrid');
+        const cat = document.getElementById('catFilter').value;
+        grid.innerHTML = '';
+
+        // Random card
+        const randBtn = document.createElement('button');
+        randBtn.type = 'button';
+        randBtn.className = 'preset-item';
+        randBtn.innerHTML = `<div class="preset-thumb" style="display:grid;place-items:center;font-size:24px">🎲</div><div class="preset-name">Random</div>`;
+        randBtn.addEventListener('click', () => document.getElementById('btnRandomLook').click());
+        grid.appendChild(randBtn);
+
+        const sampleList = [samples.dog, samples.star, samples.eyes, samples.wow];
+        PRESETS.filter(p => cat === 'All' || p.cat === cat).forEach((p, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'preset-item' + (state.preset === p.name ? ' active' : '');
+          const wrap = document.createElement('div');
+          wrap.className = 'preset-thumb';
+          const c = document.createElement('canvas');
+          c.width = 160; c.height = 120;
+          renderSticker(c.getContext('2d'), 120, sampleList[idx % sampleList.length], { ...state, ...p, autoBg: false });
+          wrap.appendChild(c);
+          const nm = document.createElement('div');
+          nm.className = 'preset-name';
+          nm.textContent = p.name;
+          btn.append(wrap, nm);
+          btn.addEventListener('click', () => applyPreset(p));
+          grid.appendChild(btn);
+        });
+      }
+
+      function applyPreset(p) {
+        state.preset = p.name;
+        state.shape = p.shape;
+        state.border = p.border;
+        state.borderColor = p.borderColor;
+        state.outline = p.outline;
+        if (p.outlineColor) state.outlineColor = p.outlineColor;
+        state.peel = p.peel;
+        state.gloss = p.gloss;
+        state.shadow = p.shadow;
+        syncUI();
+        renderPresets();
+        drawMain();
+      }
+
+      function syncUI() {
+        document.getElementById('activePresetLabel').textContent = state.preset;
+        document.querySelectorAll('#shapeSeg button').forEach(b => b.classList.toggle('active', b.dataset.shape === state.shape));
+        document.getElementById('borderRange').value = state.border;
+        document.getElementById('valBorder').textContent = state.border === 0 ? 'Off' : state.border.toFixed(1) + '%';
+        document.getElementById('outlineRange').value = state.outline;
+        document.getElementById('valOutline').textContent = state.outline === 0 ? 'Off' : state.outline.toFixed(1) + '%';
+        document.getElementById('outlineColorWrap').style.display = state.outline > 0 ? 'flex' : 'none';
+        document.getElementById('peelRange').value = state.peel;
+        document.getElementById('valPeel').textContent = state.peel + '%';
+        document.getElementById('glossRange').value = state.gloss;
+        document.getElementById('valGloss').textContent = state.gloss === 0 ? 'Matte' : state.gloss + '%';
+        document.getElementById('togShadow').classList.toggle('on', state.shadow);
+        document.getElementById('togBgRemove').classList.toggle('on', state.autoBg);
+      }
+
+      // Wire controls
+      document.querySelectorAll('#shapeSeg button').forEach(b => b.addEventListener('click', () => { state.shape = b.dataset.shape; syncUI(); drawMain(); }));
+      document.getElementById('borderRange').addEventListener('input', e => { state.border = Number(e.target.value); syncUI(); drawMain(); });
+      document.getElementById('outlineRange').addEventListener('input', e => { state.outline = Number(e.target.value); syncUI(); drawMain(); });
+      document.getElementById('peelRange').addEventListener('input', e => { state.peel = Number(e.target.value); syncUI(); drawMain(); });
+      document.getElementById('glossRange').addEventListener('input', e => { state.gloss = Number(e.target.value); syncUI(); drawMain(); });
+      document.getElementById('togShadow').addEventListener('click', () => { state.shadow = !state.shadow; syncUI(); drawMain(); });
+      document.getElementById('togBgRemove').addEventListener('click', () => { state.autoBg = !state.autoBg; syncUI(); drawMain(); });
+      document.getElementById('tolRange').addEventListener('input', e => {
+        state.bgTol = Number(e.target.value);
+        document.getElementById('valTol').textContent = state.bgTol;
+        drawMain();
+      });
+
+      document.querySelectorAll('#borderSwatches .swatch').forEach(s => s.addEventListener('click', () => {
+        document.querySelectorAll('#borderSwatches .swatch').forEach(x => x.classList.remove('active'));
+        s.classList.add('active');
+        state.borderColor = s.dataset.color;
+        drawMain();
+      }));
+      document.getElementById('customBorderColor').addEventListener('input', e => { state.borderColor = e.target.value; drawMain(); });
+
+      document.querySelectorAll('#outlineSwatches .swatch').forEach(s => s.addEventListener('click', () => {
+        document.querySelectorAll('#outlineSwatches .swatch').forEach(x => x.classList.remove('active'));
+        s.classList.add('active');
+        state.outlineColor = s.dataset.color;
+        drawMain();
+      }));
+      document.getElementById('customOutlineColor').addEventListener('input', e => { state.outlineColor = e.target.value; drawMain(); });
+
+      document.getElementById('catFilter').addEventListener('change', renderPresets);
+      document.getElementById('btnRandomLook').addEventListener('click', () => applyPreset(PRESETS[Math.floor(Math.random() * PRESETS.length)]));
+
+      document.querySelectorAll('#qualSeg button').forEach(b => b.addEventListener('click', () => {
+        document.querySelectorAll('#qualSeg button').forEach(x => x.classList.remove('active'));
+        b.classList.add('active');
+        state.quality = Number(b.dataset.q);
+      }));
+
+      document.getElementById('btnTheme').addEventListener('click', e => {
+        const isLight = document.documentElement.classList.toggle('light');
+        e.target.textContent = isLight ? 'Dark mode' : 'Light mode';
+      });
+
+      document.querySelectorAll('[data-sample]').forEach(b => b.addEventListener('click', () => {
+        sourceImg = samples[b.dataset.sample];
+        drawMain();
+      }));
+
+      function loadFile(f) {
+        if (!f) return;
+        const r = new FileReader();
+        r.onload = () => {
+          const img = new Image();
+          img.onload = () => { sourceImg = img; drawMain(); };
+          img.src = r.result;
+        };
+        r.readAsDataURL(f);
+      }
+
+      document.getElementById('btnChoose').addEventListener('click', () => { fileInput.value = ''; fileInput.click(); });
+      fileInput.addEventListener('change', e => { if (e.target.files[0]) loadFile(e.target.files[0]); });
+      ['dragenter', 'dragover'].forEach(ev => stageBox.addEventListener(ev, e => { e.preventDefault(); stageBox.classList.add('dragover'); }));
+      ['dragleave', 'drop'].forEach(ev => stageBox.addEventListener(ev, e => { e.preventDefault(); stageBox.classList.remove('dragover'); }));
+      stageBox.addEventListener('drop', e => { if (e.dataTransfer.files[0]) loadFile(e.dataTransfer.files[0]); });
+
+      document.getElementById('btnDownload').addEventListener('click', () => {
+        if (!sourceImg) return;
+        const outSize = 900 * state.quality;
+        const out = document.createElement('canvas');
+        out.width = outSize; out.height = outSize;
+        renderSticker(out.getContext('2d'), outSize, sourceImg, state);
+        const a = document.createElement('a');
+        a.download = `sticker-${state.preset.toLowerCase().replace(/\s+/g, '-')}-wondermayank.png`;
+        a.href = out.toDataURL('image/png');
+        a.click();
+      });
+
+      // Drag anywhere on stage to rotate peel angle around the sticker edge
+      let draggingPeel = false;
+      stage.style.cursor = 'grab';
+      function updatePeelAngle(e) {
+        const rect = stage.getBoundingClientRect();
+        const x = ((e.clientX - rect.left) / rect.width) * stage.width - stage.width / 2;
+        const y = ((e.clientY - rect.top) / rect.height) * stage.height - stage.height / 2;
+        state.peelAngle = Math.atan2(y, x);
+        drawMain();
+      }
+      stage.addEventListener('pointerdown', e => { if (state.peel > 0) { draggingPeel = true; stage.style.cursor = 'grabbing'; updatePeelAngle(e); } });
+      window.addEventListener('pointermove', e => { if (draggingPeel) updatePeelAngle(e); });
+      window.addEventListener('pointerup', () => { draggingPeel = false; stage.style.cursor = 'grab'; });
+
+      sourceImg = samples.dog;
+      syncUI();
+      renderPresets();
+      drawMain();
+    })();
+  </script>
+</body>
+</html>

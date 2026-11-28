@@ -1,0 +1,25 @@
+{
+  "name": "WonderCanva \u2014 Design Studio",
+  "short_name": "WonderCanva",
+  "description": "Offline-first design, animation, templates, drawing, and audio studio by wondermayank.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#70A1FC",
+  "background_color": "#EEF3FF",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

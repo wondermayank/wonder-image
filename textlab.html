@@ -1,0 +1,1227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TextLab — Free Text Mockup Generator by wondermayank</title>
+  <style>
+    :root {
+      --bg: #ebebef;
+      --surface: #ffffff;
+      --surface-soft: rgba(0, 0, 0, 0.048);
+      --border: rgba(0, 0, 0, 0.075);
+      --border-strong: rgba(0, 0, 0, 0.16);
+      --text: #0a0a0a;
+      --text-muted: rgba(0, 0, 0, 0.52);
+      --accent: #0a7aff;
+      --seg-thumb: #ffffff;
+      --artboard-shadow: 0 8px 24px -8px rgba(0, 0, 0, 0.12), 0 0 0 1px rgba(0, 0, 0, 0.04);
+      --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+      --checker-bg: #ffffff;
+      --checker-sq: #f0f0f3;
+      --radius: 16px;
+    }
+
+    :root.ui-dark {
+      --bg: #101010;
+      --surface: #18181b;
+      --surface-soft: rgba(255, 255, 255, 0.065);
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.18);
+      --text: #fafafa;
+      --text-muted: rgba(255, 255, 255, 0.55);
+      --seg-thumb: #3a3a3c;
+      --artboard-shadow: 0 24px 60px -16px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.06);
+      --card-shadow: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 1px 2px rgba(0, 0, 0, 0.45);
+      --checker-bg: #1c1c1e;
+      --checker-sq: #232326;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      color: inherit;
+    }
+
+    /* TOP BAR */
+    .topbar {
+      height: 56px;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: -0.3px;
+    }
+
+    .brand-icon {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      background: #0a0a0a;
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 13px;
+      font-weight: 800;
+    }
+    :root.ui-dark .brand-icon { background: #fff; color: #0a0a0a; }
+
+    .seg {
+      display: inline-flex;
+      background: var(--surface-soft);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .seg button {
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-muted);
+      transition: all 0.16s;
+    }
+
+    .seg button.active {
+      background: var(--seg-thumb);
+      color: var(--text);
+      box-shadow: var(--card-shadow);
+    }
+
+    .top-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .top-right a {
+      color: var(--text);
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    /* CENTERED 3-COLUMN STUDIO GRID */
+    .studio {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 196px minmax(320px, 480px) 280px;
+      justify-content: center;
+      align-items: start;
+      gap: 24px;
+      padding: 18px 24px 32px;
+    }
+
+    /* LEFT COLUMN: COMPACT CONTROLS */
+    .left-col {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+    }
+
+    .ctrl-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 32px;
+      padding: 0 6px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    .switch {
+      width: 36px;
+      height: 20px;
+      border-radius: 999px;
+      background: rgba(120, 120, 128, 0.28);
+      position: relative;
+      transition: background 0.18s;
+      flex-shrink: 0;
+    }
+
+    .switch.on { background: var(--accent); }
+    .switch::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+      transition: transform 0.18s;
+    }
+    .switch.on::after { transform: translateX(16px); }
+
+    .divider { height: 1px; background: var(--border); margin: 2px 0; }
+
+    .accent-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+      padding: 0 6px;
+    }
+
+    .accent-dots {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 2px 6px 4px;
+      flex-wrap: wrap;
+    }
+
+    .dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      cursor: pointer;
+      transition: transform 0.14s;
+      box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.14), 0 1px 2px rgba(15, 23, 42, 0.14);
+    }
+
+    .dot:hover { transform: scale(1.1); }
+    .dot.active { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3.5px var(--text); }
+
+    .left-btn {
+      width: 100%;
+      height: 32px;
+      padding: 0 10px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text);
+      background: transparent;
+      transition: background 0.15s;
+    }
+
+    .left-btn:hover { background: var(--surface-soft); }
+
+    /* CENTER COLUMN: 480x480 PREVIEW + BOTTOM CONTROLS */
+    .center-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .preview-square {
+      width: 100%;
+      max-width: 480px;
+      aspect-ratio: 1 / 1;
+      border-radius: 24px;
+      border: 1px solid var(--border);
+      background-color: var(--checker-bg);
+      background-image:
+        linear-gradient(45deg, var(--checker-sq) 25%, transparent 25%),
+        linear-gradient(-45deg, var(--checker-sq) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, var(--checker-sq) 75%),
+        linear-gradient(-45deg, transparent 75%, var(--checker-sq) 75%);
+      background-size: 32px 32px;
+      background-position: 0 0, 0 16px, 16px -16px, -16px 0;
+      box-shadow: var(--artboard-shadow);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    canvas#stage {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .text-inputs {
+      width: 100%;
+      display: flex;
+      gap: 8px;
+    }
+
+    .text-inputs input {
+      flex: 1;
+      height: 38px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 0 14px;
+      font-size: 13.5px;
+      outline: none;
+    }
+
+    .text-inputs input:focus { border-color: var(--accent); }
+
+    .action-bar {
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .pill-btn {
+      height: 34px;
+      padding: 0 13px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.14s;
+    }
+
+    .pill-btn:hover { border-color: var(--border-strong); }
+
+    .btn-download {
+      height: 34px;
+      padding: 0 18px;
+      border-radius: 999px;
+      background: #0a0a0a;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    :root.ui-dark .btn-download { background: #ffffff; color: #0a0a0a; }
+    .btn-download:hover { opacity: 0.88; }
+
+    /* RIGHT COLUMN: STYLE PICKER (480px tall) */
+    .right-col {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      height: 480px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+    }
+
+    .right-head {
+      padding: 10px 10px 8px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .right-head input {
+      width: 100%;
+      height: 32px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      padding: 0 10px;
+      font-size: 12.5px;
+      outline: none;
+    }
+
+    .cat-strip {
+      display: flex;
+      gap: 4px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .cat-strip::-webkit-scrollbar { display: none; }
+
+    .cat-pill {
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--text-muted);
+      background: var(--surface-soft);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .cat-pill.active {
+      background: #0a0a0a;
+      color: #fff;
+    }
+    :root.ui-dark .cat-pill.active { background: #fff; color: #0a0a0a; }
+
+    .right-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px 10px;
+    }
+
+    .styles-list {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .styles-list.grid-view {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .style-item {
+      padding: 8px 10px;
+      border-radius: 10px;
+      text-align: left;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      transition: background 0.12s;
+    }
+
+    .style-item:hover { background: var(--surface-soft); }
+    .style-item.active {
+      background: rgba(10, 122, 255, 0.12);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .style-item span.tag {
+      font-size: 10px;
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    /* CHAT STACK EDITOR */
+    .chat-box {
+      display: none;
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .chat-box.open { display: flex; }
+
+    .chat-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .chat-row input {
+      flex: 1;
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      padding: 0 10px;
+      font-size: 12px;
+      outline: none;
+    }
+
+    @media (max-width: 1020px) {
+      .studio {
+        grid-template-columns: 1fr;
+        max-width: 520px;
+        margin: 0 auto;
+      }
+      .right-col { height: 340px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">T</div>
+      <span>TextLab</span>
+    </div>
+
+    <div class="seg" id="modeSeg">
+      <button type="button" class="active" data-mode="styles">Styles</button>
+      <button type="button" data-mode="chat">Chat</button>
+      <button type="button" data-mode="animate">Animate</button>
+    </div>
+
+    <div class="top-right">
+      <span>made by <a href="https://wondermayank.in" target="_blank" rel="noopener">wondermayank</a></span>
+    </div>
+  </header>
+
+  <main class="studio">
+    <!-- LEFT COLUMN -->
+    <aside class="left-col">
+      <div class="ctrl-row">
+        <span>Typewriter</span>
+        <button type="button" class="switch" id="togTypewriter" aria-label="Typewriter"></button>
+      </div>
+      <div class="ctrl-row">
+        <span>Dark mode</span>
+        <button type="button" class="switch" id="togDark" aria-label="Dark mode"></button>
+      </div>
+
+      <div class="divider"></div>
+      <div class="accent-label">Accent</div>
+      <div class="accent-dots" id="accentDots">
+        <button type="button" class="dot" data-color="#FF3B30" style="background:#FF3B30"></button>
+        <button type="button" class="dot" data-color="#FFCC00" style="background:#FFCC00"></button>
+        <button type="button" class="dot" data-color="#34C759" style="background:#34C759"></button>
+        <button type="button" class="dot active" data-color="#0A7AFF" style="background:#0A7AFF"></button>
+        <button type="button" class="dot" data-color="#AF52DE" style="background:#AF52DE"></button>
+        <input type="color" id="customAccent" value="#0A7AFF" title="Custom color" style="width:20px;height:20px;border:none;background:none;cursor:pointer" />
+      </div>
+
+      <div class="divider"></div>
+      <button type="button" class="left-btn" id="btnRandom">
+        <span>Random Style</span>
+        <span style="opacity:.45">↻</span>
+      </button>
+
+      <div class="seg" id="viewSeg" style="width:100%">
+        <button type="button" class="active" data-view="list" style="flex:1">List</button>
+        <button type="button" data-view="grid" style="flex:1">Grid</button>
+      </div>
+      <div class="divider"></div>
+      <div class="accent-label" style="display:flex;justify-content:space-between"><span>Mockup Scale</span><span id="valScale">100%</span></div>
+      <input type="range" id="scaleSlider" min="50" max="150" value="100" style="width:100%;accent-color:var(--accent);cursor:pointer" />
+      <button type="button" class="left-btn" id="btnResetPos"><span>Reset Position</span><span style="opacity:.45">⌖</span></button>
+    </aside>
+
+    <!-- CENTER COLUMN (480x480) -->
+    <section class="center-col">
+      <div class="preview-square">
+        <canvas id="stage" width="960" height="960"></canvas>
+      </div>
+
+      <div class="text-inputs">
+        <input type="text" id="mainText" value="hello world" placeholder="Type mockup text..." />
+        <input type="text" id="subText" value="@wondermayank · 9:41 AM" placeholder="Handle / Time" style="max-width:190px" />
+      </div>
+
+      <div class="chat-box" id="chatBox">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <strong style="font-size:12px">Chat Conversation</strong>
+          <button type="button" class="pill-btn" id="btnAddChat" style="height:26px;font-size:11.5px">+ Bubble</button>
+        </div>
+        <div id="chatList" style="display:flex;flex-direction:column;gap:5px"></div>
+      </div>
+
+      <div class="action-bar">
+        <div style="display:flex;gap:8px;align-items:center">
+          <button type="button" class="pill-btn" id="btnAddPhoto">Add to photo</button>
+          <input type="file" id="photoInput" accept="image/*" hidden />
+          <div class="seg" id="qualSeg">
+            <button type="button" data-q="1">HD</button>
+            <button type="button" class="active" data-q="2">2K</button>
+            <button type="button" data-q="3">4K</button>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px"><button type="button" class="pill-btn" id="btnVideo">Export Video</button><button type="button" class="btn-download" id="btnDownload">Download PNG</button></div>
+      </div>
+    </section>
+
+    <!-- RIGHT COLUMN: STYLES -->
+    <aside class="right-col">
+      <div class="right-head">
+        <input type="text" id="searchInput" placeholder="Search 66 styles..." />
+        <div class="cat-strip" id="catStrip"></div>
+      </div>
+      <div class="right-scroll">
+        <div class="styles-list" id="stylesList"></div>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    (() => {
+      const stage = document.getElementById('stage');
+      const ctx = stage.getContext('2d');
+      const mainText = document.getElementById('mainText');
+      const subText = document.getElementById('subText');
+      const searchInput = document.getElementById('searchInput');
+      const stylesList = document.getElementById('stylesList');
+      const catStrip = document.getElementById('catStrip');
+
+      const STYLES = [
+        // Message (16)
+        ['imsg-sent', 'Message, Sent', 'Message', 'bubble-sent'],
+        ['imsg-recv', 'Message, Received', 'Message', 'bubble-recv'],
+        ['sms-green', 'SMS, Green bubble', 'Message', 'bubble-sms'],
+        ['classic-sent', 'Classic SMS, Sent', 'Message', 'bubble-classic-sent'],
+        ['classic-recv', 'Classic SMS, Received', 'Message', 'bubble-classic-recv'],
+        ['wa-sent', 'WhatsApp, Sent', 'Message', 'bubble-wa-sent'],
+        ['wa-recv', 'WhatsApp, Received', 'Message', 'bubble-wa-recv'],
+        ['tapback', 'Tapback reaction', 'Message', 'tapback'],
+        ['emoji-react', 'Emoji reactions', 'Message', 'emoji-react'],
+        ['ig-sent', 'Instagram DM, Sent', 'Message', 'bubble-ig-sent'],
+        ['ig-recv', 'Instagram DM, Received', 'Message', 'bubble-ig-recv'],
+        ['msg-notif', 'Messages notification', 'Message', 'notif'],
+        ['ig-comment', 'Instagram comment', 'Message', 'social-comment'],
+        ['tt-reply', 'TikTok reply', 'Message', 'tiktok-reply'],
+        ['yt-comment', 'YouTube comment', 'Message', 'social-comment'],
+        ['tom-reply', 'Tom reply', 'Message', 'social-comment'],
+
+        // Text (9)
+        ['yellow-hl', 'Yellow highlight', 'Text', 'highlight'],
+        ['text-sel', 'Text selection', 'Text', 'selection'],
+        ['sel-box', 'Selection box', 'Text', 'selbox'],
+        ['link-txt', 'Link', 'Text', 'link'],
+        ['action-pill', 'Action pill', 'Text', 'pill-solid'],
+        ['trait-pill', 'Trait pill', 'Text', 'pill-soft'],
+        ['caption-pill', 'Caption pill', 'Text', 'pill-caption'],
+        ['caret-field', 'Text field with caret', 'Text', 'caret-field'],
+        ['mono-txt', 'Monospace', 'Text', 'mono'],
+
+        // Media (9)
+        ['np-compact', 'Now Playing, compact', 'Media', 'now-playing'],
+        ['np-exp', 'Now Playing, expanded', 'Media', 'now-playing-exp'],
+        ['np-tile', 'Now Playing, tile', 'Media', 'now-playing-tile'],
+        ['facetime', 'FaceTime call', 'Media', 'facetime'],
+        ['maps-route', 'Maps, route', 'Media', 'maps'],
+        ['maps-exp', 'Maps, expanded', 'Media', 'maps'],
+        ['notes-app', 'Notes', 'Media', 'notes'],
+        ['airdrop', 'AirDrop sheet', 'Media', 'alert'],
+        ['safari-bar', 'Safari search bar', 'Media', 'search'],
+
+        // Interface (16)
+        ['google-search', 'Google search', 'Interface', 'google'],
+        ['search-inp', 'Search input', 'Interface', 'search'],
+        ['alert-dlg', 'Alert dialog', 'Interface', 'alert'],
+        ['alert-inp', 'Alert, input', 'Interface', 'alert'],
+        ['alert-ok', 'Alert, Okay', 'Interface', 'alert'],
+        ['toast-pill', 'Toast pill', 'Interface', 'toast'],
+        ['toggle-on', 'Toggle row', 'Interface', 'toggle-on'],
+        ['toggle-off', 'Toggle row, off', 'Interface', 'toggle-off'],
+        ['lock-notif', 'Lock-screen notification', 'Interface', 'notif'],
+        ['reminder', 'Reminder', 'Interface', 'reminder'],
+        ['reminder-done', 'Reminder, done', 'Interface', 'reminder-done'],
+        ['mail-row', 'Mail row', 'Interface', 'mail'],
+        ['cal-event', 'Calendar event', 'Interface', 'cal-event'],
+        ['cal-widget', 'Calendar widget', 'Interface', 'cal-widget'],
+        ['super-react', 'Super-react bar', 'Interface', 'emoji-react'],
+        ['captcha', 'Captcha', 'Interface', 'captcha'],
+
+        // Menus (3)
+        ['edit-menu', 'Edit menu', 'Menus', 'edit-menu'],
+        ['ctx-menu', 'Context menu', 'Menus', 'ctx-menu'],
+        ['tooltip', 'Tooltip', 'Menus', 'tooltip'],
+
+        // Windows (7)
+        ['mac-win', 'macOS window', 'Windows', 'window-mac'],
+        ['mac-sq', 'macOS window, square', 'Windows', 'window-sq'],
+        ['mac-vert', 'macOS window, vertical', 'Windows', 'window-vert'],
+        ['browser-sh', 'Browser sheet', 'Windows', 'window-browser'],
+        ['browser-sq', 'Browser sheet, square', 'Windows', 'window-sq'],
+        ['browser-vert', 'Browser sheet, vertical', 'Windows', 'window-vert'],
+        ['mail-comp', 'Mail compose', 'Windows', 'mail-comp'],
+
+        // Files (3)
+        ['folder-file', 'Folder + filename', 'Files', 'folder'],
+        ['note-card', 'Note card', 'Files', 'notes'],
+        ['desk-file', 'Desktop file', 'Files', 'file-icon'],
+
+        // Calendar (3)
+        ['cal-day', 'Calendar, day strip', 'Calendar', 'cal-event'],
+        ['cal-hour', 'Calendar, hour block', 'Calendar', 'cal-event'],
+        ['todo-list', 'To-do list', 'Calendar', 'reminder'],
+
+        // Cartoony (2)
+        ['comic-bubble', 'Comic bubble', 'Cartoony', 'comic'],
+        ['sticker-letters', 'Sticker letters', 'Cartoony', 'sticker'],
+      ];
+
+      let activeStyle = STYLES[0];
+      let activeCat = 'Message';
+      let mode = 'styles';
+      let typewriterOn = false;
+      let mockDark = false;
+      let accent = '#0A7AFF';
+      let quality = 2;
+      let bgPhoto = null;
+      let mockX = 0, mockY = 0, mockScale = 1;
+      let isGridView = false;
+      let animStart = performance.now();
+      let chatMessages = [
+        { side: 'recv', text: 'hey, did you see TextLab?' },
+        { side: 'sent', text: 'hello world' },
+      ];
+
+      function renderCats() {
+        const cats = ['All', ...new Set(STYLES.map(s => s[2]))];
+        catStrip.innerHTML = '';
+        cats.forEach(c => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'cat-pill' + (activeCat === c ? ' active' : '');
+          b.textContent = c;
+          b.addEventListener('click', () => { activeCat = c; renderCats(); renderStyles(); });
+          catStrip.appendChild(b);
+        });
+      }
+
+      function renderStyles() {
+        const q = searchInput.value.trim().toLowerCase();
+        stylesList.innerHTML = '';
+        STYLES.filter(([, name, cat]) => (activeCat === 'All' || cat === activeCat) && (!q || name.toLowerCase().includes(q) || cat.toLowerCase().includes(q)))
+          .forEach(st => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'style-item' + (activeStyle[0] === st[0] ? ' active' : '');
+            if (isGridView) {
+              b.style.flexDirection = 'column';
+              b.style.alignItems = 'stretch';
+              const c = document.createElement('canvas');
+              c.width = 160; c.height = 100;
+              c.style.width = '100%'; c.style.height = '64px'; c.style.borderRadius = '6px';
+              c.style.background = mockDark ? '#1c1c1e' : '#f0f0f3';
+              const prevActive = activeStyle;
+              activeStyle = st;
+              drawMockup(c.getContext('2d'), 160, 100, performance.now(), 160 / 960, true);
+              activeStyle = prevActive;
+              const lbl = document.createElement('span');
+              lbl.textContent = st[1];
+              lbl.style.fontSize = '11px'; lbl.style.whiteSpace = 'nowrap'; lbl.style.overflow = 'hidden'; lbl.style.textOverflow = 'ellipsis';
+              b.append(c, lbl);
+            } else {
+              b.innerHTML = `<span>${st[1]}</span><span class="tag">${st[2]}</span>`;
+            }
+            b.addEventListener('click', () => { activeStyle = st; animStart = performance.now(); renderStyles(); draw(performance.now()); });
+            stylesList.appendChild(b);
+          });
+      }
+
+      function renderChatList() {
+        const list = document.getElementById('chatList');
+        list.innerHTML = '';
+        chatMessages.forEach((m, idx) => {
+          const row = document.createElement('div');
+          row.className = 'chat-row';
+          const sideBtn = document.createElement('button');
+          sideBtn.type = 'button';
+          sideBtn.className = 'pill-btn';
+          sideBtn.style.height = '30px';
+          sideBtn.textContent = m.side === 'sent' ? 'Sent' : 'Recv';
+          sideBtn.addEventListener('click', () => { m.side = m.side === 'sent' ? 'recv' : 'sent'; renderChatList(); draw(performance.now()); });
+          const inp = document.createElement('input');
+          inp.value = m.text;
+          inp.addEventListener('input', e => { m.text = e.target.value; draw(performance.now()); });
+          const del = document.createElement('button');
+          del.type = 'button';
+          del.textContent = '✕';
+          del.addEventListener('click', () => { if (chatMessages.length > 1) { chatMessages.splice(idx, 1); renderChatList(); draw(performance.now()); } });
+          row.append(sideBtn, inp, del);
+          list.appendChild(row);
+        });
+      }
+
+      function roundRectPath(g, x, y, w, h, r) {
+        g.beginPath();
+        if (g.roundRect) g.roundRect(x, y, w, h, r);
+        else g.rect(x, y, w, h);
+      }
+
+      function wrapLines(g, text, maxW) {
+        const words = text.split(/\s+/);
+        const lines = [];
+        let cur = '';
+        for (const wd of words) {
+          const test = cur ? cur + ' ' + wd : wd;
+          if (g.measureText(test).width > maxW && cur) {
+            lines.push(cur);
+            cur = wd;
+          } else {
+            cur = test;
+          }
+        }
+        if (cur) lines.push(cur);
+        return lines.length ? lines : [''];
+      }
+
+      function drawMockup(g, w, h, now, scaleFactor = 1, isThumb = false) {
+        g.save();
+        g.scale(scaleFactor, scaleFactor);
+        const bw = w / scaleFactor, bh = h / scaleFactor;
+        g.clearRect(0, 0, bw, bh);
+
+        if (bgPhoto && !isThumb) {
+          const sc = Math.max(bw / bgPhoto.width, bh / bgPhoto.height);
+          const dw = bgPhoto.width * sc, dh = bgPhoto.height * sc;
+          g.drawImage(bgPhoto, (bw - dw) / 2, (bh - dh) / 2, dw, dh);
+        }
+
+        const rawText = (mainText.value || 'hello world').trim();
+        const sub = (subText.value || '@wondermayank · 9:41 AM').trim();
+        const elapsed = now - animStart;
+
+        let txt = rawText;
+        let popScale = 1, alpha = 1, slideY = 0;
+        if (typewriterOn && !isThumb) {
+          const chars = Math.max(1, Math.min(rawText.length, Math.floor((elapsed % 2800) / 85) + 1));
+          txt = rawText.slice(0, chars) + (Math.floor(elapsed / 400) % 2 === 0 ? '|' : '');
+        }
+        if (mode === 'animate' && !isThumb) {
+          const t = Math.min(1, elapsed / 500);
+          const ease = 1 - Math.pow(1 - t, 3);
+          popScale = 0.78 + 0.22 * ease;
+          alpha = ease;
+          slideY = (1 - ease) * 20;
+        }
+
+        const dark = mockDark;
+        const cardBg = dark ? '#1c1c1e' : '#ffffff';
+        const cardSoft = dark ? '#2c2c2e' : '#f2f2f7';
+        const fg = dark ? '#ffffff' : '#0a0a0a';
+        const muted = dark ? '#98989d' : '#64748b';
+        const kind = activeStyle[3];
+
+        g.save();
+        g.globalAlpha = alpha;
+        const ox = isThumb ? 0 : mockX;
+        const oy = isThumb ? 0 : mockY;
+        const scUser = isThumb ? 1 : mockScale;
+        g.translate(bw / 2 + ox, bh / 2 + slideY + oy);
+        g.scale(popScale * scUser, popScale * scUser);
+
+        if (mode === 'chat' && !isThumb) {
+          let y = -((chatMessages.length - 1) * 52);
+          chatMessages.forEach(m => {
+            g.font = '500 34px -apple-system, BlinkMacSystemFont, sans-serif';
+            const tw = Math.min(720, g.measureText(m.text).width + 64);
+            const isSent = m.side === 'sent';
+            const bx = isSent ? 340 - tw : -340;
+            g.fillStyle = isSent ? accent : (dark ? '#2c2c2e' : '#e5e5ea');
+            roundRectPath(g, bx, y - 38, tw, 76, 34);
+            g.fill();
+            g.fillStyle = isSent ? '#ffffff' : fg;
+            g.textAlign = 'left'; g.textBaseline = 'middle';
+            g.fillText(m.text, bx + 32, y);
+            y += 96;
+          });
+          g.restore(); g.restore(); return;
+        }
+
+        g.font = '500 44px -apple-system, BlinkMacSystemFont, sans-serif';
+        const lines = wrapLines(g, txt, 620);
+        const maxLineW = Math.max(...lines.map(l => g.measureText(l).width));
+        const lineH = 54;
+
+        if (kind.startsWith('bubble-')) {
+          const pw = Math.max(240, maxLineW + 76);
+          const ph = Math.max(108, lines.length * lineH + 54);
+          const isSent = kind.includes('sent') || kind.includes('sms');
+          let fill = accent;
+          let txtColor = isSent ? '#ffffff' : fg;
+          if (kind === 'bubble-sms') fill = '#6ace4f';
+          else if (kind === 'bubble-wa-sent') { fill = dark ? '#005c4b' : '#e7ffdb'; txtColor = dark ? '#ffffff' : '#111b21'; }
+          else if (kind === 'bubble-wa-recv') { fill = dark ? '#202c33' : '#ffffff'; txtColor = dark ? '#ffffff' : '#111b21'; }
+          else if (kind === 'bubble-ig-sent') fill = '#8b5cf6';
+          else if (!isSent) fill = dark ? '#2c2c2e' : '#e9e9eb';
+
+          let bubbleFill = fill;
+          if (isSent && fill.toUpperCase() === '#0A7AFF') {
+            const grad = g.createLinearGradient(0, -ph / 2, 0, ph / 2);
+            grad.addColorStop(0, '#2a9cff'); grad.addColorStop(1, '#0a7aff');
+            bubbleFill = grad;
+          }
+
+          g.shadowColor = 'rgba(0,0,0,0.16)'; g.shadowBlur = 28; g.shadowOffsetY = 8;
+          g.fillStyle = fill;
+          const tailPath = new Path2D('M16.8869 20.1846C11.6869 20.9846 6.55352 18.1212 4.88685 16.2879C6.60472 12.1914 -4.00107 2.24186 2.99893 2.24148C4.61754 2.24148 6 -1.9986 11.8869 1.1846C11.9081 2.47144 11.8869 6.92582 11.8869 7.6842C11.8869 18.1842 17.8869 19.5813 16.8869 20.1846Z');
+          g.save();
+          const ts = 2.0;
+          if (isSent) { g.translate(pw / 2 - 12 * ts, ph / 2 - 21 * ts); g.scale(ts, ts); }
+          else { g.translate(-pw / 2 + 12 * ts, ph / 2 - 21 * ts); g.scale(-ts, ts); }
+          g.fill(tailPath);
+          g.restore();
+
+          g.fillStyle = bubbleFill;
+          roundRectPath(g, -pw / 2, -ph / 2, pw, ph, 44);
+          g.fill();
+          g.shadowColor = 'transparent';
+          g.fillStyle = txtColor;
+          g.textAlign = 'center'; g.textBaseline = 'middle';
+          lines.forEach((ln, idx) => g.fillText(ln, 0, (idx - (lines.length - 1) / 2) * lineH));
+
+        } else if (kind === 'tapback' || kind === 'emoji-react') {
+          const pw = Math.max(260, maxLineW + 76), ph = Math.max(104, lines.length * lineH + 50);
+          g.shadowColor = 'rgba(0,0,0,0.14)'; g.shadowBlur = 28; g.shadowOffsetY = 8;
+          g.fillStyle = accent; roundRectPath(g, -pw / 2, -ph / 2, pw, ph, 44); g.fill();
+          g.shadowColor = 'transparent';
+          g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle';
+          lines.forEach((ln, idx) => g.fillText(ln, 0, (idx - (lines.length - 1) / 2) * lineH));
+          g.fillStyle = cardBg; roundRectPath(g, pw / 2 - 104, -ph / 2 - 28, 126, 52, 26); g.fill();
+          g.font = '28px sans-serif'; g.fillText(kind === 'tapback' ? '❤️ 👍' : '🔥 😂 ❤️', pw / 2 - 41, -ph / 2 - 2);
+
+        } else if (kind === 'toggle-on' || kind === 'toggle-off') {
+          const on = kind === 'toggle-on';
+          const pw = 620, ph = 116;
+          g.shadowColor = 'rgba(0,0,0,0.12)'; g.shadowBlur = 24; g.shadowOffsetY = 8;
+          g.fillStyle = cardBg; roundRectPath(g, -pw / 2, -ph / 2, pw, ph, 24); g.fill();
+          g.shadowColor = 'transparent';
+          g.fillStyle = fg; g.font = '500 32px sans-serif'; g.textAlign = 'left'; g.textBaseline = 'middle';
+          g.fillText(lines[0], -pw / 2 + 34, 0);
+          g.fillStyle = on ? '#34C759' : (dark ? '#39393d' : '#e9e9eb');
+          roundRectPath(g, pw / 2 - 134, -30, 100, 60, 30); g.fill();
+          g.fillStyle = '#fff'; g.beginPath(); g.arc(on ? pw / 2 - 64 : pw / 2 - 104, 0, 24, 0, Math.PI * 2); g.fill();
+
+        } else if (kind === 'reminder' || kind === 'reminder-done') {
+          const done = kind === 'reminder-done';
+          const pw = 620, ph = 136;
+          g.shadowColor = 'rgba(0,0,0,0.12)'; g.shadowBlur = 24; g.shadowOffsetY = 8;
+          g.fillStyle = cardBg; roundRectPath(g, -pw / 2, -ph / 2, pw, ph, 24); g.fill();
+          g.shadowColor = 'transparent';
+          g.strokeStyle = done ? accent : muted; g.lineWidth = 5;
+          g.beginPath(); g.arc(-pw / 2 + 52, -10, 22, 0, Math.PI * 2); g.stroke();
+          if (done) { g.fillStyle = accent; g.beginPath(); g.arc(-pw / 2 + 52, -10, 14, 0, Math.PI * 2); g.fill(); }
+          g.fillStyle = done ? muted : fg; g.font = '600 32px sans-serif'; g.textAlign = 'left'; g.textBaseline = 'middle';
+          g.fillText(lines[0], -pw / 2 + 96, -14);
+          g.fillStyle = '#ef4444'; g.font = '500 20px sans-serif'; g.fillText(sub, -pw / 2 + 96, 26);
+
+        } else if (kind === 'google' || kind === 'search' || kind === 'caret-field') {
+          const pw = 680, ph = 104;
+          g.shadowColor = 'rgba(0,0,0,0.14)'; g.shadowBlur = 28; g.shadowOffsetY = 10;
+          g.fillStyle = cardBg; roundRectPath(g, -pw / 2, -ph / 2, pw, ph, 52); g.fill();
+          g.shadowColor = 'transparent';
+          if (kind === 'google') {
+            g.font = 'bold 38px sans-serif'; g.fillStyle = '#4285F4'; g.textAlign = 'left'; g.textBaseline = 'middle';
+            g.fillText('G', -pw / 2 + 34, 2);
+          } else {
+            g.strokeStyle = muted; g.lineWidth = 4; g.beginPath(); g.arc(-pw / 2 + 46, -4, 14, 0, Math.PI * 2); g.stroke();
+            g.beginPath(); g.moveTo(-pw / 2 + 56, 6); g.lineTo(-pw / 2 + 68, 18); g.stroke();
+          }
+          g.fillStyle = fg; g.font = '500 32px sans-serif'; g.textAlign = 'left'; g.textBaseline = 'middle';
+          g.fillText(lines[0], -pw / 2 + 88, 0);
+          if (kind === 'caret-field') {
+            const cw = g.measureText(lines[0]).width;
+            g.fillStyle = accent; g.fillRect(-pw / 2 + 92 + cw, -22, 4, 44);
+          }
+
+        } else if (kind === 'now-playing' || kind === 'now-playing-exp' || kind === 'now-playing-tile') {
+          const pw = 640, ph = 220;
+          g.shadowColor = 'rgba(0,0,0,0.28)'; g.shadowBlur = 36; g.shadowOffsetY = 14;
+          g.fillStyle = dark ? '#18181b' : '#111827'; roundRectPath(g, -pw / 2, -ph / 2, pw, ph, 32); g.fill();
+          g.shadowColor = 'transparent';
+          g.fillStyle = accent; roundRectPath(g, -pw / 2 + 28, -ph / 2 + 28, 112, 112, 18); g.fill();
+          g.fillStyle = '#fff'; g.font = 'bold 48px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+          g.fillText('♫', -pw / 2 + 84, -ph / 2 + 84);
+          g.textAlign = 'left'; g.font = 'bold 32px sans-serif'; g.fillText(lines[0], -pw / 2 + 162, -ph / 2 + 62);
+          g.fillStyle = '#a1a1aa'; g.font = '500 22px sans-serif'; g.fillText(sub, -pw / 2 + 162, -ph / 2 + 104);
+          // Scrub bar + controls
+          g.fillStyle = 'rgba(255,255,255,0.2)'; roundRectPath(g, -pw / 2 + 28, 52, pw - 56, 8, 4); g.fill();
+          g.fillStyle = '#fff'; roundRectPath(g, -pw / 2 + 28, 52, (pw - 56) * 0.42, 8, 4); g.fill();
+          g.font = '26px sans-serif'; g.textAlign = 'center'; g.fillText('⏮   ⏸   ⏭', 0, 86);
+
+        } else if (kind === 'edit-menu' || kind === 'ctx-menu' || kind === 'tooltip') {
+          const pw = 520, ph = 86;
+          g.shadowColor = 'rgba(0,0,0,0.22)'; g.shadowBlur = 24; g.shadowOffsetY = 8;
+          g.fillStyle = '#1c1c1e'; roundRectPath(g, -pw / 2, -ph / 2, pw, ph, 20); g.fill();
+          g.beginPath(); g.moveTo(-14, ph / 2); g.lineTo(14, ph / 2); g.lineTo(0, ph / 2 + 16); g.closePath(); g.fill();
+          g.shadowColor = 'transparent';
+          g.fillStyle = '#fff'; g.font = '600 24px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+          g.fillText(kind === 'edit-menu' ? 'Cut   |   Copy   |   Look Up   |   Share' : lines[0], 0, 0);
+
+        } else if (kind === 'folder' || kind === 'file-icon') {
+          g.shadowColor = 'rgba(0,0,0,0.18)'; g.shadowBlur = 28; g.shadowOffsetY = 10;
+          if (kind === 'folder') {
+            g.fillStyle = '#38bdf8'; roundRectPath(g, -130, -100, 110, 40, 12); g.fill();
+            g.fillStyle = '#0284c7'; roundRectPath(g, -130, -76, 260, 176, 20); g.fill();
+          } else {
+            g.fillStyle = cardBg; roundRectPath(g, -100, -120, 200, 240, 18); g.fill();
+            g.fillStyle = accent; g.fillRect(-66, -40, 132, 12); g.fillRect(-66, -12, 96, 12);
+          }
+          g.shadowColor = 'transparent';
+          g.fillStyle = fg; g.font = '600 28px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+          g.fillText(lines[0], 0, 148);
+
+        } else if (kind === 'captcha') {
+          const pw = 560, ph = 144;
+          g.shadowColor = 'rgba(0,0,0,0.14)'; g.shadowBlur = 24; g.shadowOffsetY = 8;
+          g.fillStyle = cardBg; roundRectPath(g, -pw / 2, -ph / 2, pw, ph, 14); g.fill();
+          g.shadowColor = 'transparent';
+          g.strokeStyle = muted; g.lineWidth = 4; g.strokeRect(-pw / 2 + 34, -24, 48, 48);
+          g.fillStyle = fg; g.font = '500 28px sans-serif'; g.textAlign = 'left'; g.textBaseline = 'middle';
+          g.fillText(lines[0] || "I'm not a robot", -pw / 2 + 106, 0);
+          g.fillStyle = '#3b82f6'; g.font = 'bold 26px sans-serif'; g.textAlign = 'right'; g.fillText('↻', pw / 2 - 36, -6);
+
+        } else if (kind === 'cal-event' || kind === 'cal-widget') {
+          const pw = 600, ph = 160;
+          g.shadowColor = 'rgba(0,0,0,0.14)'; g.shadowBlur = 26; g.shadowOffsetY = 10;
+          g.fillStyle = cardBg; roundRectPath(g, -pw / 2, -ph / 2, pw, ph, 24); g.fill();
+          g.shadowColor = 'transparent';
+          g.fillStyle = accent; roundRectPath(g, -pw / 2 + 24, -ph / 2 + 24, 14, ph - 48, 7); g.fill();
+          g.fillStyle = '#ef4444'; g.font = '700 20px sans-serif'; g.textAlign = 'left'; g.textBaseline = 'middle';
+          g.fillText('TODAY · 9:41 AM', -pw / 2 + 60, -34);
+          g.fillStyle = fg; g.font = 'bold 34px sans-serif'; g.fillText(lines[0], -pw / 2 + 60, 12);
+          g.fillStyle = muted; g.font = '500 20px sans-serif'; g.fillText(sub, -pw / 2 + 60, 48);
+
+        } else if (kind === 'notes') {
+          const pw = 600, ph = Math.max(320, lines.length * lineH + 180);
+          g.shadowColor = 'rgba(0,0,0,0.16)'; g.shadowBlur = 30; g.shadowOffsetY = 12;
+          g.fillStyle = dark ? '#1c1c1e' : '#fffdf5'; roundRectPath(g, -pw / 2, -ph / 2, pw, ph, 22); g.fill();
+          g.shadowColor = 'transparent';
+          g.fillStyle = '#facc15'; roundRectPath(g, -pw / 2, -ph / 2, pw, 52, [22, 22, 0, 0]); g.fill();
+          g.fillStyle = fg; g.font = '600 34px sans-serif'; g.textAlign = 'left'; g.textBaseline = 'middle';
+          lines.forEach((ln, idx) => g.fillText(ln, -pw / 2 + 38, -ph / 2 + 120 + idx * lineH));
+
+        } else if (kind.startsWith('window-') || kind === 'mail-comp') {
+          const pw = kind === 'window-vert' ? 460 : (kind === 'window-sq' ? 540 : 660);
+          const ph = kind === 'window-vert' ? 660 : (kind === 'window-sq' ? 540 : Math.max(360, lines.length * lineH + 200));
+          g.shadowColor = 'rgba(0,0,0,0.2)'; g.shadowBlur = 36; g.shadowOffsetY = 14;
+          g.fillStyle = cardBg; roundRectPath(g, -pw / 2, -ph / 2, pw, ph, 20); g.fill();
+          g.shadowColor = 'transparent';
+          g.fillStyle = cardSoft; roundRectPath(g, -pw / 2, -ph / 2, pw, 54, [20, 20, 0, 0]); g.fill();
+          ['#ef4444', '#f59e0b', '#22c55e'].forEach((c, i) => {
+            g.fillStyle = c; g.beginPath(); g.arc(-pw / 2 + 28 + i * 24, -ph / 2 + 27, 7, 0, Math.PI * 2); g.fill();
+          });
+          g.fillStyle = fg; g.font = 'bold 36px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+          lines.forEach((ln, idx) => g.fillText(ln, 0, 20 + (idx - (lines.length - 1) / 2) * lineH));
+
+        } else if (kind === 'highlight' || kind === 'selection' || kind === 'selbox' || kind === 'link' || kind === 'mono') {
+          g.font = kind === 'mono' ? 'bold 46px "Courier New", monospace' : 'bold 52px Georgia, serif';
+          const w2 = maxLineW + 40;
+          if (kind === 'highlight') { g.fillStyle = '#fef08a'; g.fillRect(-w2 / 2, -34, w2, 68); }
+          else if (kind === 'selection') { g.fillStyle = 'rgba(10,122,255,0.25)'; g.fillRect(-w2 / 2, -34, w2, 68); g.fillStyle = accent; g.fillRect(w2 / 2 - 4, -38, 5, 76); }
+          else if (kind === 'selbox') { g.strokeStyle = accent; g.lineWidth = 4; g.strokeRect(-w2 / 2, -36, w2, 72); }
+          g.fillStyle = kind === 'link' ? accent : fg;
+          g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(lines[0], 0, 0);
+          if (kind === 'link') { g.fillStyle = accent; g.fillRect(-w2 / 2 + 20, 30, w2 - 40, 4); }
+
+        } else if (kind === 'comic' || kind === 'sticker') {
+          g.font = '900 56px "Arial Black", Impact, sans-serif';
+          const pw = Math.max(280, maxLineW + 110), ph = 134;
+          if (kind === 'comic') {
+            g.fillStyle = '#fff'; g.strokeStyle = '#0a0a0a'; g.lineWidth = 7;
+            roundRectPath(g, -pw / 2, -ph / 2, pw, ph, 60); g.fill(); g.stroke();
+            g.fillStyle = '#0a0a0a'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(lines[0], 0, 0);
+          } else {
+            g.lineWidth = 18; g.strokeStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle';
+            g.strokeText(lines[0], 0, 0); g.fillStyle = accent; g.fillText(lines[0], 0, 0);
+          }
+
+        } else {
+          const pw = 660, ph = Math.max(190, lines.length * lineH + 120);
+          g.shadowColor = 'rgba(0,0,0,0.16)'; g.shadowBlur = 32; g.shadowOffsetY = 12;
+          g.fillStyle = cardBg; roundRectPath(g, -pw / 2, -ph / 2, pw, ph, 26); g.fill();
+          g.shadowColor = 'transparent';
+          g.fillStyle = accent; roundRectPath(g, -pw / 2 + 28, -ph / 2 + 28, 12, 58, 6); g.fill();
+          g.fillStyle = fg; g.font = 'bold 36px sans-serif'; g.textAlign = 'left'; g.textBaseline = 'middle';
+          lines.forEach((ln, idx) => g.fillText(ln, -pw / 2 + 58, -26 + idx * lineH));
+          g.fillStyle = muted; g.font = '500 22px sans-serif'; g.fillText(sub, -pw / 2 + 58, ph / 2 - 44);
+        }
+
+        g.restore();
+        g.restore();
+      }
+
+      function draw(now) {
+        drawMockup(ctx, stage.width, stage.height, now, 1);
+      }
+
+      function loop(now) {
+        if (typewriterOn || mode === 'animate') draw(now);
+        requestAnimationFrame(loop);
+      }
+
+      document.querySelectorAll('#modeSeg button').forEach(b => {
+        b.addEventListener('click', () => {
+          document.querySelectorAll('#modeSeg button').forEach(x => x.classList.remove('active'));
+          b.classList.add('active');
+          mode = b.dataset.mode;
+          animStart = performance.now();
+          document.getElementById('chatBox').classList.toggle('open', mode === 'chat');
+          draw(performance.now());
+        });
+      });
+
+      document.getElementById('togTypewriter').addEventListener('click', e => {
+        typewriterOn = !typewriterOn;
+        e.currentTarget.classList.toggle('on', typewriterOn);
+        animStart = performance.now();
+        draw(performance.now());
+      });
+
+      document.getElementById('togDark').addEventListener('click', e => {
+        mockDark = !mockDark;
+        e.currentTarget.classList.toggle('on', mockDark);
+        document.documentElement.classList.toggle('ui-dark', mockDark);
+        draw(performance.now());
+      });
+
+      document.querySelectorAll('#accentDots .dot').forEach(d => {
+        d.addEventListener('click', () => {
+          document.querySelectorAll('#accentDots .dot').forEach(x => x.classList.remove('active'));
+          d.classList.add('active');
+          accent = d.dataset.color;
+          document.getElementById('customAccent').value = accent;
+          draw(performance.now());
+        });
+      });
+      document.getElementById('customAccent').addEventListener('input', e => { accent = e.target.value; draw(performance.now()); });
+
+      document.querySelectorAll('#viewSeg button').forEach(b => {
+        b.addEventListener('click', () => {
+          document.querySelectorAll('#viewSeg button').forEach(x => x.classList.remove('active'));
+          b.classList.add('active');
+          isGridView = b.dataset.view === 'grid';
+          stylesList.classList.toggle('grid-view', isGridView);
+          renderStyles();
+        });
+      });
+
+      document.querySelectorAll('#qualSeg button').forEach(b => {
+        b.addEventListener('click', () => {
+          document.querySelectorAll('#qualSeg button').forEach(x => x.classList.remove('active'));
+          b.classList.add('active');
+          quality = Number(b.dataset.q);
+        });
+      });
+
+      document.getElementById('btnRandom').addEventListener('click', () => {
+        activeStyle = STYLES[Math.floor(Math.random() * STYLES.length)];
+        activeCat = activeStyle[2];
+        animStart = performance.now();
+  
+      document.getElementById('scaleSlider').addEventListener('input', e => {
+        mockScale = Number(e.target.value) / 100;
+        document.getElementById('valScale').textContent = e.target.value + '%';
+        draw(performance.now());
+      });
+
+      document.getElementById('btnResetPos').addEventListener('click', () => {
+        mockX = 0; mockY = 0; mockScale = 1;
+        document.getElementById('scaleSlider').value = 100;
+        document.getElementById('valScale').textContent = '100%';
+        draw(performance.now());
+      });
+
+      let draggingMock = false, dragStartX = 0, dragStartY = 0, origX = 0, origY = 0;
+      stage.style.cursor = 'grab';
+      stage.addEventListener('pointerdown', e => {
+        draggingMock = true;
+        stage.style.cursor = 'grabbing';
+        dragStartX = e.clientX; dragStartY = e.clientY;
+        origX = mockX; origY = mockY;
+      });
+      window.addEventListener('pointermove', e => {
+        if (!draggingMock) return;
+        const rect = stage.getBoundingClientRect();
+        mockX = origX + ((e.clientX - dragStartX) / rect.width) * stage.width;
+        mockY = origY + ((e.clientY - dragStartY) / rect.height) * stage.height;
+        draw(performance.now());
+      });
+      window.addEventListener('pointerup', () => { draggingMock = false; stage.style.cursor = 'grab'; });
+
+      document.getElementById('btnVideo').addEventListener('click', e => {
+        const btn = e.target;
+        const mime = MediaRecorder.isTypeSupported('video/mp4;codecs=avc1')
+          ? 'video/mp4'
+          : (MediaRecorder.isTypeSupported('video/webm;codecs=vp9') ? 'video/webm;codecs=vp9' : 'video/webm');
+        const ext = mime.includes('mp4') ? 'mp4' : 'webm';
+        const rec = new MediaRecorder(stage.captureStream(30), { mimeType: mime, videoBitsPerSecond: 6000000 });
+        const chunks = [];
+        rec.ondataavailable = ev => { if (ev.data.size > 0) chunks.push(ev.data); };
+        rec.onstop = () => {
+          const a = document.createElement('a');
+          a.download = `textlab-${activeStyle[0]}-wondermayank.${ext}`;
+          a.href = URL.createObjectURL(new Blob(chunks, { type: mime }));
+          a.click();
+          btn.disabled = false;
+          btn.textContent = 'Export Video';
+        };
+        animStart = performance.now();
+        if (!typewriterOn && mode !== 'animate') {
+          mode = 'animate';
+          document.querySelectorAll('#modeSeg button').forEach(x => x.classList.toggle('active', x.dataset.mode === 'animate'));
+        }
+        btn.disabled = true;
+        btn.textContent = 'Recording (2.8s)...';
+        rec.start();
+        setTimeout(() => rec.stop(), 2800);
+      });
+
+      renderCats();
+        renderStyles();
+        draw(performance.now());
+      });
+
+      const photoInput = document.getElementById('photoInput');
+      document.getElementById('btnAddPhoto').addEventListener('click', () => { photoInput.value = ''; photoInput.click(); });
+      photoInput.addEventListener('change', e => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        const r = new FileReader();
+        r.onload = () => {
+          const img = new Image();
+          img.onload = () => { bgPhoto = img; draw(performance.now()); };
+          img.src = r.result;
+        };
+        r.readAsDataURL(f);
+      });
+
+      document.getElementById('btnAddChat').addEventListener('click', () => {
+        chatMessages.push({ side: chatMessages.length % 2 === 0 ? 'recv' : 'sent', text: 'New message' });
+        renderChatList();
+        draw(performance.now());
+      });
+
+      document.getElementById('btnDownload').addEventListener('click', () => {
+        const out = document.createElement('canvas');
+        out.width = stage.width * quality;
+        out.height = stage.height * quality;
+        drawMockup(out.getContext('2d'), out.width, out.height, performance.now(), quality);
+        const a = document.createElement('a');
+        a.download = `textlab-${activeStyle[0]}-wondermayank.png`;
+        a.href = out.toDataURL('image/png');
+        a.click();
+      });
+
+      [mainText, subText].forEach(el => el.addEventListener('input', () => draw(performance.now())));
+      searchInput.addEventListener('input', renderStyles);
+
+      renderCats();
+      renderStyles();
+      renderChatList();
+      draw(performance.now());
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>

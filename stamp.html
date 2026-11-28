@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StampLab — Postage Stamp Generator by wondermayank</title>
+  <style>
+    :root {
+      --bg: #101012;
+      --surface: #18181c;
+      --surface-soft: rgba(255, 255, 255, 0.06);
+      --border: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.18);
+      --text: #f8fafc;
+      --text-muted: rgba(255, 255, 255, 0.54);
+      --accent: #ff5a1f;
+      --active-blue: #0a84ff;
+      --checker-bg: #1c1c1e;
+      --checker-sq: #242428;
+    }
+
+    :root.light {
+      --bg: #ebebef;
+      --surface: #ffffff;
+      --surface-soft: rgba(0, 0, 0, 0.05);
+      --border: rgba(0, 0, 0, 0.08);
+      --border-strong: rgba(0, 0, 0, 0.16);
+      --text: #0a0a0a;
+      --text-muted: rgba(0, 0, 0, 0.54);
+      --checker-bg: #ffffff;
+      --checker-sq: #f0f0f3;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      color: inherit;
+    }
+
+    .topbar {
+      height: 54px;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .top-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .brand-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: conic-gradient(#ff5a1f, #ffcc00, #34c759, #0a84ff, #af52de, #ff5a1f);
+    }
+
+    .pill-btn {
+      height: 30px;
+      padding: 0 12px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.14s;
+    }
+    .pill-btn:hover { border-color: var(--border-strong); }
+
+    .btn-orange {
+      height: 34px;
+      padding: 0 16px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #ff6d38, #ff5a1f);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 4px 14px rgba(255, 90, 31, 0.35);
+    }
+    .btn-orange:hover { filter: brightness(1.06); }
+
+    .studio {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 268px minmax(320px, 500px) 288px;
+      justify-content: center;
+      align-items: start;
+      gap: 20px;
+      padding: 12px 20px 28px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .section-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .ctrl-col {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .ctrl-col label {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 500;
+    }
+
+    .switch {
+      width: 36px;
+      height: 20px;
+      border-radius: 999px;
+      background: rgba(120, 120, 128, 0.35);
+      position: relative;
+      transition: background 0.18s;
+    }
+    .switch.on { background: var(--accent); }
+    .switch::after {
+      content: "";
+      position: absolute;
+      top: 2px; left: 2px;
+      width: 16px; height: 16px;
+      border-radius: 50%;
+      background: #fff;
+      transition: transform 0.18s;
+    }
+    .switch.on::after { transform: translateX(16px); }
+
+    .swatch-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .swatch {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.18);
+      cursor: pointer;
+      transition: transform 0.12s;
+    }
+    .swatch:hover { transform: scale(1.1); }
+    .swatch.active { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--active-blue); }
+
+    select {
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      padding: 7px 10px;
+      border-radius: 9px;
+      font-size: 12.5px;
+      outline: none;
+    }
+    select option { background: var(--surface); color: var(--text); }
+
+    .center-col {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .stage-box {
+      width: 100%;
+      max-width: 500px;
+      aspect-ratio: 1 / 1;
+      border-radius: 24px;
+      border: 1px solid var(--border);
+      background-color: var(--checker-bg);
+      background-image:
+        linear-gradient(45deg, var(--checker-sq) 25%, transparent 25%),
+        linear-gradient(-45deg, var(--checker-sq) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, var(--checker-sq) 75%),
+        linear-gradient(-45deg, transparent 75%, var(--checker-sq) 75%);
+      background-size: 28px 28px;
+      background-position: 0 0, 0 14px, 14px -14px, -14px 0;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .stage-box.dragover { outline: 2px dashed var(--accent); outline-offset: -10px; }
+
+    canvas#stage { width: 100%; height: 100%; display: block; }
+
+    .sample-strip {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 8px 12px;
+      flex-wrap: wrap;
+    }
+
+    .action-bar {
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .seg {
+      display: flex;
+      background: var(--surface-soft);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 2px;
+    }
+    .seg button {
+      flex: 1;
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+    .seg button.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+    }
+
+    .presets-card {
+      height: 540px;
+      padding: 12px;
+    }
+
+    .presets-grid {
+      flex: 1;
+      overflow-y: auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding-right: 4px;
+    }
+
+    .preset-item {
+      border: 2px solid var(--border);
+      background: var(--surface-soft);
+      border-radius: 12px;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      text-align: left;
+      transition: border-color 0.14s;
+    }
+    .preset-item:hover { border-color: var(--border-strong); }
+    .preset-item.active { border-color: var(--active-blue); }
+
+    .preset-thumb {
+      width: 100%;
+      height: 68px;
+      border-radius: 8px;
+      background-color: var(--checker-bg);
+      background-image:
+        linear-gradient(45deg, var(--checker-sq) 25%, transparent 25%),
+        linear-gradient(-45deg, var(--checker-sq) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, var(--checker-sq) 75%),
+        linear-gradient(-45deg, transparent 75%, var(--checker-sq) 75%);
+      background-size: 16px 16px;
+      background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+      overflow: hidden;
+    }
+    .preset-thumb canvas { width: 100%; height: 100%; display: block; }
+    .preset-name { font-size: 11.5px; font-weight: 600; padding: 0 2px; }
+
+    @media (max-width: 1080px) {
+      .studio { grid-template-columns: 1fr; max-width: 520px; margin: 0 auto; }
+      .presets-card { height: 380px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div style="display:flex;align-items:center;gap:8px">
+      <div class="top-pill">
+        <div class="brand-dot"></div>
+        <span>StampLab</span>
+      </div>
+      <button type="button" class="pill-btn" id="btnTheme">Light mode</button>
+    </div>
+
+    <div style="font-size:12px;color:var(--text-muted)">
+      made by <a href="https://wondermayank.in" target="_blank" rel="noopener" style="color:var(--text);font-weight:700;text-decoration:none">wondermayank.in</a>
+    </div>
+  </header>
+
+  <main class="studio">
+    <!-- LEFT PANEL: STAMP CONTROLS -->
+    <aside class="card">
+      <div class="section-title">
+        <span>Active Cut</span>
+        <span id="activeCutLabel" style="color:var(--active-blue)">Square</span>
+      </div>
+
+      <div class="toggle-row">
+        <span>Frame</span>
+        <button type="button" class="switch" id="togFrame"></button>
+      </div>
+
+      <div class="ctrl-col" id="frameColorWrap" style="display:none">
+        <label>Frame color</label>
+        <div class="swatch-row" id="frameSwatches">
+          <button type="button" class="swatch active" data-color="#ffffff" style="background:#ffffff"></button>
+          <button type="button" class="swatch" data-color="#f5efe0" style="background:#f5efe0"></button>
+          <button type="button" class="swatch" data-color="#7C3AED" style="background:#7C3AED"></button>
+          <button type="button" class="swatch" data-color="#FF8A4C" style="background:#FF8A4C"></button>
+          <button type="button" class="swatch" data-color="#E8447F" style="background:#E8447F"></button>
+          <button type="button" class="swatch" data-color="#0A7AFF" style="background:#0A7AFF"></button>
+          <button type="button" class="swatch" data-color="#1D1D1F" style="background:#1D1D1F"></button>
+          <input type="color" id="customFrameColor" value="#7C3AED" style="width:22px;height:22px;border:none;background:none;cursor:pointer" />
+        </div>
+      </div>
+
+      <div class="ctrl-col">
+        <label>Pattern</label>
+        <select id="patternSelect">
+          <option value="none">None</option>
+          <option value="fabric">Fabric</option>
+          <option value="arabesque">Arabesque</option>
+          <option value="arches">Arches</option>
+          <option value="binding">Binding</option>
+          <option value="argyle">Argyle</option>
+          <option value="linen">Linen</option>
+          <option value="scales">Scales</option>
+          <option value="cartographer">Cartographer</option>
+          <option value="paper">Paper</option>
+          <option value="floral">Floral</option>
+          <option value="tile3">3px Tile</option>
+        </select>
+      </div>
+
+      <div class="ctrl-col">
+        <label>Tint</label>
+        <select id="tintSelect">
+          <option value="none">None</option>
+          <option value="kraft">Kraft</option>
+          <option value="vintage">Vintage</option>
+          <option value="sepia">Sepia</option>
+          <option value="warm">Warm</option>
+          <option value="cool">Cool</option>
+          <option value="vellum">Vellum</option>
+        </select>
+      </div>
+
+      <div class="toggle-row">
+        <span>Postmark Cancellation</span>
+        <button type="button" class="switch" id="togPostmark"></button>
+      </div>
+
+      <div class="toggle-row">
+        <span>Drop shadow</span>
+        <button type="button" class="switch on" id="togShadow"></button>
+      </div>
+    </aside>
+
+    <!-- CENTER PREVIEW -->
+    <section class="center-col">
+      <div class="stage-box" id="stageBox">
+        <canvas id="stage" width="900" height="900"></canvas>
+        <input type="file" id="fileInput" accept="image/*" hidden />
+      </div>
+
+      <div class="sample-strip">
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+          <button type="button" class="pill-btn" id="btnChoose">Choose photo</button>
+          <span style="font-size:11.5px;color:var(--text-muted)">Samples:</span>
+          <button type="button" class="pill-btn" data-sample="mountain">🏔️ Mountain</button>
+          <button type="button" class="pill-btn" data-sample="sunset">🌅 Sunset</button>
+          <button type="button" class="pill-btn" data-sample="flower">🌸 Botanical</button>
+        </div>
+      </div>
+
+      <div class="action-bar">
+        <div style="display:flex;gap:8px;align-items:center">
+          <button type="button" class="pill-btn" id="btnRandomCut">Random cut</button>
+          <div class="seg" id="qualSeg" style="width:130px">
+            <button type="button" class="active" data-q="1">HD</button>
+            <button type="button" data-q="2">2K</button>
+            <button type="button" data-q="3">4K</button>
+          </div>
+        </div>
+        <button type="button" class="btn-orange" id="btnDownload">Download PNG</button>
+      </div>
+    </section>
+
+    <!-- RIGHT PANEL: 11 CUT PRESETS -->
+    <aside class="card presets-card">
+      <div class="section-title">
+        <span>Cuts</span>
+        <select id="catFilter">
+          <option value="All">All cuts</option>
+          <option value="Postage">Postage</option>
+          <option value="Shapes">Shapes</option>
+        </select>
+      </div>
+      <div class="presets-grid" id="presetsGrid"></div>
+    </aside>
+  </main>
+
+  <script>
+    (() => {
+      const stage = document.getElementById('stage');
+      const ctx = stage.getContext('2d');
+      const stageBox = document.getElementById('stageBox');
+      const fileInput = document.getElementById('fileInput');
+
+      const CUTS = [
+        // Postage (5)
+        { id: 'square', name: 'Square', cat: 'Postage' },
+        { id: 'vertical', name: 'Vertical', cat: 'Postage' },
+        { id: 'horizontal', name: 'Horizontal', cat: 'Postage' },
+        { id: 'round', name: 'Round', cat: 'Postage' },
+        { id: 'whole', name: 'Whole photo', cat: 'Postage' },
+        // Shapes (6)
+        { id: 'circle', name: 'Circle', cat: 'Shapes' },
+        { id: 'scalloped', name: 'Scalloped', cat: 'Shapes' },
+        { id: 'squircle', name: 'Squircle', cat: 'Shapes' },
+        { id: 'rounded', name: 'Rounded', cat: 'Shapes' },
+        { id: 'hexagon', name: 'Hexagon', cat: 'Shapes' },
+        { id: 'star', name: 'Star', cat: 'Shapes' },
+      ];
+
+      const TINTS = {
+        none: null,
+        kraft: 'rgba(186, 145, 96, 0.28)',
+        vintage: 'rgba(168, 132, 92, 0.24)',
+        sepia: 'rgba(112, 66, 20, 0.32)',
+        warm: 'rgba(255, 140, 66, 0.18)',
+        cool: 'rgba(56, 189, 248, 0.18)',
+        vellum: 'rgba(245, 240, 225, 0.28)',
+      };
+
+      const state = {
+        cut: 'square',
+        frame: false,
+        frameColor: '#ffffff',
+        pattern: 'none',
+        tint: 'none',
+        postmark: false,
+        shadow: true,
+        quality: 1,
+      };
+
+      function makeSample(kind) {
+        const c = document.createElement('canvas');
+        c.width = 720; c.height = 720;
+        const g = c.getContext('2d');
+        if (kind === 'sunset') {
+          const gr = g.createLinearGradient(0, 0, 0, 720);
+          gr.addColorStop(0, '#1e1b4b'); gr.addColorStop(0.55, '#db2777'); gr.addColorStop(1, '#f59e0b');
+          g.fillStyle = gr; g.fillRect(0, 0, 720, 720);
+          g.fillStyle = '#fef08a'; g.beginPath(); g.arc(360, 420, 120, 0, Math.PI * 2); g.fill();
+          g.fillStyle = '#0f172a'; g.fillRect(0, 500, 720, 220);
+        } else if (kind === 'flower') {
+          g.fillStyle = '#ecfeff'; g.fillRect(0, 0, 720, 720);
+          g.fillStyle = '#10b981'; g.fillRect(346, 360, 28, 360);
+          for (let i = 0; i < 8; i++) {
+            const a = (i / 8) * Math.PI * 2;
+            g.fillStyle = i % 2 === 0 ? '#f472b6' : '#fb7185';
+            g.beginPath(); g.ellipse(360 + Math.cos(a) * 110, 310 + Math.sin(a) * 110, 75, 45, a, 0, Math.PI * 2); g.fill();
+          }
+          g.fillStyle = '#facc15'; g.beginPath(); g.arc(360, 310, 58, 0, Math.PI * 2); g.fill();
+        } else {
+          // Mountain
+          const gr = g.createLinearGradient(0, 0, 0, 720);
+          gr.addColorStop(0, '#0ea5e9'); gr.addColorStop(1, '#bae6fd');
+          g.fillStyle = gr; g.fillRect(0, 0, 720, 720);
+          g.fillStyle = '#fef08a'; g.beginPath(); g.arc(540, 180, 64, 0, Math.PI * 2); g.fill();
+          g.fillStyle = '#1e3a8a'; g.beginPath(); g.moveTo(40, 580); g.lineTo(280, 220); g.lineTo(520, 580); g.fill();
+          g.fillStyle = '#1d4ed8'; g.beginPath(); g.moveTo(260, 580); g.lineTo(480, 260); g.lineTo(700, 580); g.fill();
+          g.fillStyle = '#0f172a'; g.fillRect(0, 560, 720, 160);
+        }
+        return c;
+      }
+
+      const samples = {
+        mountain: makeSample('mountain'),
+        sunset: makeSample('sunset'),
+        flower: makeSample('flower'),
+      };
+
+      let sourceImg = samples.mountain;
+
+      function buildStampMask(size, cutId) {
+        const m = document.createElement('canvas');
+        m.width = size; m.height = size;
+        const g = m.getContext('2d');
+
+        let w = size * 0.78, h = size * 0.78;
+        if (cutId === 'vertical') { w = size * 0.62; h = size * 0.84; }
+        else if (cutId === 'horizontal') { w = size * 0.84; h = size * 0.62; }
+        else if (cutId === 'whole' && sourceImg) {
+          const sw = sourceImg.width || sourceImg.naturalWidth;
+          const sh = sourceImg.height || sourceImg.naturalHeight;
+          const r = sw / sh;
+          if (r > 1) { w = size * 0.84; h = w / r; }
+          else { h = size * 0.84; w = h * r; }
+        }
+        const x = (size - w) / 2, y = (size - h) / 2;
+
+        g.fillStyle = '#ffffff';
+        if (cutId === 'circle') {
+          g.beginPath(); g.arc(size / 2, size / 2, size * 0.4, 0, Math.PI * 2); g.fill();
+        } else if (cutId === 'squircle') {
+          g.beginPath(); g.roundRect(x, y, w, h, w * 0.28); g.fill();
+        } else if (cutId === 'rounded') {
+          g.beginPath(); g.roundRect(x, y, w, h, w * 0.12); g.fill();
+        } else if (cutId === 'hexagon') {
+          g.beginPath();
+          for (let i = 0; i < 6; i++) {
+            const a = (i * Math.PI) / 3 - Math.PI / 2;
+            const px = size / 2 + Math.cos(a) * size * 0.41;
+            const py = size / 2 + Math.sin(a) * size * 0.41;
+            i === 0 ? g.moveTo(px, py) : g.lineTo(px, py);
+          }
+          g.closePath(); g.fill();
+        } else if (cutId === 'star') {
+          g.beginPath();
+          for (let i = 0; i < 10; i++) {
+            const r = i % 2 === 0 ? size * 0.43 : size * 0.2;
+            const a = (i * Math.PI) / 5 - Math.PI / 2;
+            const px = size / 2 + Math.cos(a) * r;
+            const py = size / 2 + Math.sin(a) * r;
+            i === 0 ? g.moveTo(px, py) : g.lineTo(px, py);
+          }
+          g.closePath(); g.fill();
+        } else if (cutId === 'round' || cutId === 'scalloped') {
+          const rad = size * 0.39;
+          const teeth = cutId === 'round' ? 28 : 18;
+          g.beginPath(); g.arc(size / 2, size / 2, rad, 0, Math.PI * 2); g.fill();
+          if (cutId === 'round') g.globalCompositeOperation = 'destination-out';
+          const toothR = (Math.PI * 2 * rad) / (teeth * 2.2);
+          for (let i = 0; i < teeth; i++) {
+            const a = (i / teeth) * Math.PI * 2;
+            g.beginPath();
+            g.arc(size / 2 + Math.cos(a) * rad, size / 2 + Math.sin(a) * rad, toothR, 0, Math.PI * 2);
+            g.fill();
+          }
+          g.globalCompositeOperation = 'source-over';
+        } else {
+          // Classic perforated rectangular/square postage stamp
+          g.fillRect(x, y, w, h);
+          g.globalCompositeOperation = 'destination-out';
+          const step = size * 0.044;
+          const pr = step * 0.32;
+          for (let px = x + step * 0.5; px < x + w; px += step) {
+            g.beginPath(); g.arc(px, y, pr, 0, Math.PI * 2); g.fill();
+            g.beginPath(); g.arc(px, y + h, pr, 0, Math.PI * 2); g.fill();
+          }
+          for (let py = y + step * 0.5; py < y + h; py += step) {
+            g.beginPath(); g.arc(x, py, pr, 0, Math.PI * 2); g.fill();
+            g.beginPath(); g.arc(x + w, py, pr, 0, Math.PI * 2); g.fill();
+          }
+          g.globalCompositeOperation = 'source-over';
+        }
+        return { canvas: m, x, y, w, h };
+      }
+
+      function drawPattern(g, size, pattern) {
+        if (pattern === 'none') return;
+        g.save();
+        g.strokeStyle = 'rgba(255,255,255,0.16)';
+        g.fillStyle = 'rgba(255,255,255,0.12)';
+        g.lineWidth = Math.max(1, size * 0.0025);
+        const step = size * 0.035;
+
+        if (pattern === 'fabric' || pattern === 'linen') {
+          for (let i = 0; i < size; i += step * 0.6) {
+            g.beginPath(); g.moveTo(i, 0); g.lineTo(i, size); g.stroke();
+            g.beginPath(); g.moveTo(0, i); g.lineTo(size, i); g.stroke();
+          }
+        } else if (pattern === 'argyle' || pattern === 'binding') {
+          for (let i = -size; i < size * 2; i += step) {
+            g.beginPath(); g.moveTo(i, 0); g.lineTo(i + size, size); g.stroke();
+            g.beginPath(); g.moveTo(i, size); g.lineTo(i + size, 0); g.stroke();
+          }
+        } else if (pattern === 'arches' || pattern === 'scales' || pattern === 'arabesque') {
+          for (let y = 0; y < size + step; y += step * 0.7) {
+            for (let x = 0; x < size + step; x += step) {
+              g.beginPath(); g.arc(x, y, step * 0.5, 0, Math.PI, true); g.stroke();
+            }
+          }
+        } else if (pattern === 'tile3') {
+          for (let y = 0; y < size; y += 8) for (let x = 0; x < size; x += 8) {
+            if (((x + y) / 8) % 2 === 0) g.fillRect(x, y, 4, 4);
+          }
+        } else {
+          // Paper / Cartographer / Floral
+          for (let i = 0; i < 650; i++) {
+            const x = ((i * 7919) % size), y = ((i * 6271) % size);
+            g.fillRect(x, y, 2, 2);
+          }
+        }
+        g.restore();
+      }
+
+      function renderStamp(g, size, img, cfg) {
+        g.clearRect(0, 0, size, size);
+        if (!img) return;
+        const mask = buildStampMask(size, cfg.cut);
+
+        const st = document.createElement('canvas');
+        st.width = size; st.height = size;
+        const sg = st.getContext('2d');
+
+        // 1. Mask shape
+        sg.drawImage(mask.canvas, 0, 0);
+        sg.globalCompositeOperation = 'source-in';
+
+        if (cfg.frame) {
+          sg.fillStyle = cfg.frameColor;
+          sg.fillRect(0, 0, size, size);
+          const inset = size * 0.052;
+          sg.save();
+          sg.beginPath();
+          sg.rect(mask.x + inset, mask.y + inset, mask.w - inset * 2, mask.h - inset * 2);
+          sg.clip();
+        }
+
+        // Draw photo covering stamp area
+        const sw = img.width || img.naturalWidth, sh = img.height || img.naturalHeight;
+        const scale = Math.max(mask.w / sw, mask.h / sh);
+        const dw = sw * scale, dh = sh * scale;
+        sg.drawImage(img, (size - dw) / 2, (size - dh) / 2, dw, dh);
+
+        if (cfg.frame) sg.restore();
+
+        // Tint
+        if (TINTS[cfg.tint]) {
+          sg.fillStyle = TINTS[cfg.tint];
+          sg.fillRect(0, 0, size, size);
+        }
+
+        // Pattern
+        drawPattern(sg, size, cfg.pattern);
+
+        // Optional Postmark cancellation stamp
+        if (cfg.postmark) {
+          sg.save();
+          sg.strokeStyle = 'rgba(15, 23, 42, 0.55)';
+          sg.lineWidth = size * 0.006;
+          sg.beginPath(); sg.arc(size * 0.65, size * 0.34, size * 0.11, 0, Math.PI * 2); sg.stroke();
+          for (let k = 0; k < 4; k++) {
+            sg.beginPath();
+            sg.moveTo(size * 0.45, size * (0.28 + k * 0.035));
+            sg.bezierCurveTo(size * 0.52, size * (0.25 + k * 0.035), size * 0.58, size * (0.31 + k * 0.035), size * 0.66, size * (0.28 + k * 0.035));
+            sg.stroke();
+          }
+          sg.restore();
+        }
+
+        sg.globalCompositeOperation = 'source-over';
+
+        if (cfg.shadow) {
+          g.save();
+          g.shadowColor = 'rgba(0,0,0,0.42)';
+          g.shadowBlur = size * 0.032;
+          g.shadowOffsetY = size * 0.014;
+          g.drawImage(st, 0, 0);
+          g.restore();
+        } else {
+          g.drawImage(st, 0, 0);
+        }
+      }
+
+      function drawMain() {
+        renderStamp(ctx, stage.width, sourceImg, state);
+      }
+
+      function renderCuts() {
+        const grid = document.getElementById('presetsGrid');
+        const cat = document.getElementById('catFilter').value;
+        grid.innerHTML = '';
+
+        const randBtn = document.createElement('button');
+        randBtn.type = 'button';
+        randBtn.className = 'preset-item';
+        randBtn.innerHTML = `<div class="preset-thumb" style="display:grid;place-items:center;font-size:24px">🎲</div><div class="preset-name">Random</div>`;
+        randBtn.addEventListener('click', () => document.getElementById('btnRandomCut').click());
+        grid.appendChild(randBtn);
+
+        CUTS.filter(c => cat === 'All' || c.cat === cat).forEach(cut => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'preset-item' + (state.cut === cut.id ? ' active' : '');
+          const wrap = document.createElement('div');
+          wrap.className = 'preset-thumb';
+          const c = document.createElement('canvas');
+          c.width = 160; c.height = 120;
+          renderStamp(c.getContext('2d'), 120, sourceImg, { ...state, cut: cut.id });
+          wrap.appendChild(c);
+          const nm = document.createElement('div');
+          nm.className = 'preset-name';
+          nm.textContent = cut.name;
+          btn.append(wrap, nm);
+          btn.addEventListener('click', () => {
+            state.cut = cut.id;
+            document.getElementById('activeCutLabel').textContent = cut.name;
+            renderCuts();
+            drawMain();
+          });
+          grid.appendChild(btn);
+        });
+      }
+
+      document.getElementById('togFrame').addEventListener('click', e => {
+        state.frame = !state.frame;
+        e.currentTarget.classList.toggle('on', state.frame);
+        document.getElementById('frameColorWrap').style.display = state.frame ? 'flex' : 'none';
+        renderCuts(); drawMain();
+      });
+
+      document.querySelectorAll('#frameSwatches .swatch').forEach(s => s.addEventListener('click', () => {
+        document.querySelectorAll('#frameSwatches .swatch').forEach(x => x.classList.remove('active'));
+        s.classList.add('active');
+        state.frameColor = s.dataset.color;
+        renderCuts(); drawMain();
+      }));
+      document.getElementById('customFrameColor').addEventListener('input', e => { state.frameColor = e.target.value; renderCuts(); drawMain(); });
+
+      document.getElementById('patternSelect').addEventListener('change', e => { state.pattern = e.target.value; drawMain(); });
+      document.getElementById('tintSelect').addEventListener('change', e => { state.tint = e.target.value; drawMain(); });
+      document.getElementById('togPostmark').addEventListener('click', e => { state.postmark = !state.postmark; e.currentTarget.classList.toggle('on', state.postmark); drawMain(); });
+      document.getElementById('togShadow').addEventListener('click', e => { state.shadow = !state.shadow; e.currentTarget.classList.toggle('on', state.shadow); drawMain(); });
+
+      document.getElementById('catFilter').addEventListener('change', renderCuts);
+      document.getElementById('btnRandomCut').addEventListener('click', () => {
+        const pick = CUTS[Math.floor(Math.random() * CUTS.length)];
+        state.cut = pick.id;
+        document.getElementById('activeCutLabel').textContent = pick.name;
+        renderCuts(); drawMain();
+      });
+
+      document.querySelectorAll('#qualSeg button').forEach(b => b.addEventListener('click', () => {
+        document.querySelectorAll('#qualSeg button').forEach(x => x.classList.remove('active'));
+        b.classList.add('active');
+        state.quality = Number(b.dataset.q);
+      }));
+
+      document.getElementById('btnTheme').addEventListener('click', e => {
+        const isLight = document.documentElement.classList.toggle('light');
+        e.target.textContent = isLight ? 'Dark mode' : 'Light mode';
+      });
+
+      document.querySelectorAll('[data-sample]').forEach(b => b.addEventListener('click', () => {
+        sourceImg = samples[b.dataset.sample];
+        renderCuts(); drawMain();
+      }));
+
+      function loadFile(f) {
+        if (!f) return;
+        const r = new FileReader();
+        r.onload = () => {
+          const img = new Image();
+          img.onload = () => { sourceImg = img; renderCuts(); drawMain(); };
+          img.src = r.result;
+        };
+        r.readAsDataURL(f);
+      }
+
+      document.getElementById('btnChoose').addEventListener('click', () => { fileInput.value = ''; fileInput.click(); });
+      fileInput.addEventListener('change', e => { if (e.target.files[0]) loadFile(e.target.files[0]); });
+      ['dragenter', 'dragover'].forEach(ev => stageBox.addEventListener(ev, e => { e.preventDefault(); stageBox.classList.add('dragover'); }));
+      ['dragleave', 'drop'].forEach(ev => stageBox.addEventListener(ev, e => { e.preventDefault(); stageBox.classList.remove('dragover'); }));
+      stageBox.addEventListener('drop', e => { if (e.dataTransfer.files[0]) loadFile(e.dataTransfer.files[0]); });
+
+      document.getElementById('btnDownload').addEventListener('click', () => {
+        const outSize = 900 * state.quality;
+        const out = document.createElement('canvas');
+        out.width = outSize; out.height = outSize;
+        renderStamp(out.getContext('2d'), outSize, sourceImg, state);
+        const a = document.createElement('a');
+        a.download = `stamp-${state.cut}-wondermayank.png`;
+        a.href = out.toDataURL('image/png');
+        a.click();
+      });
+
+      renderCuts();
+      drawMain();
+    })();
+  </script>
+</body>
+</html>

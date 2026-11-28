@@ -1,0 +1,2493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WonderImage — ASCII &amp; Shader Studio by wondermayank</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg-body: #040406;
+      --bg-preview: #0a0a0d;
+      --bg-panel: #08080b;
+      --bg-control: rgba(255, 255, 255, 0.04);
+      --bg-hover: rgba(255, 255, 255, 0.08);
+      --border: rgba(255, 255, 255, 0.11);
+      --border-control: rgba(255, 255, 255, 0.16);
+      --text-primary: #ffffff;
+      --text-secondary: rgba(255, 255, 255, 0.85);
+      --text-muted: rgba(255, 255, 255, 0.52);
+      --accent: #ffffff;
+      --accent-text: #040406;
+      --slider-track: rgba(255, 255, 255, 0.16);
+      --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    :root.light {
+      color-scheme: light;
+      --bg-body: #f7f7f5;
+      --bg-preview: #efefed;
+      --bg-panel: #fcfcfb;
+      --bg-control: rgba(0, 0, 0, 0.04);
+      --bg-hover: rgba(0, 0, 0, 0.07);
+      --border: rgba(0, 0, 0, 0.12);
+      --border-control: rgba(0, 0, 0, 0.18);
+      --text-primary: #0a0a0a;
+      --text-secondary: rgba(0, 0, 0, 0.85);
+      --text-muted: rgba(0, 0, 0, 0.55);
+      --accent: #0a0a0a;
+      --accent-text: #ffffff;
+      --slider-track: rgba(0, 0, 0, 0.18);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    ::selection { background: #353535; color: #fff; }
+
+    body {
+      background: var(--bg-body);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      font-size: 13px;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      color: inherit;
+      background: transparent;
+      border: none;
+    }
+
+    /* RIGHT PANEL TOP ACTIONS & CONTROLS */
+    .rp-actions-section {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: var(--bg-panel);
+    }
+
+    .rp-brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 700;
+      font-size: 13px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .brand-mark {
+      width: 20px;
+      height: 20px;
+      background: var(--accent);
+      color: var(--accent-text);
+      display: grid;
+      place-items: center;
+      font-size: 11px;
+      font-weight: 800;
+      border-radius: 3px;
+    }
+
+    .brand-sub {
+      font-size: 10.5px;
+      color: var(--text-muted);
+    }
+
+    .rp-btn-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      align-items: center;
+    }
+
+    .seg {
+      display: inline-flex;
+      border: 1px solid var(--border-control);
+      border-radius: 5px;
+      overflow: hidden;
+      background: var(--bg-control);
+    }
+
+    .seg button {
+      padding: 4px 9px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .seg button.active {
+      background: var(--accent);
+      color: var(--accent-text);
+      font-weight: 600;
+    }
+
+    .icon-btn {
+      height: 26px;
+      padding: 0 8px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      background: var(--bg-control);
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11.5px;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .icon-btn:hover { background: var(--bg-hover); border-color: var(--text-muted); }
+    .icon-btn.active { background: var(--accent); color: var(--accent-text); font-weight: 600; border-color: var(--accent); }
+    .icon-btn.primary { background: var(--accent); color: var(--accent-text); font-weight: 700; border-color: transparent; }
+    .icon-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    /* MAIN 3-PANE WORKSPACE */
+    .editor-root {
+      flex: 1;
+      display: flex;
+      min-height: 0;
+      position: relative;
+    }
+
+    /* LEFT SIDEBAR: STYLES */
+    .left-sidebar {
+      width: 264px;
+      flex-shrink: 0;
+      background: var(--bg-panel);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      transition: width 0.2s var(--ease);
+      overflow: hidden;
+    }
+
+    .left-sidebar.collapsed { width: 46px; }
+    .left-sidebar.collapsed .sidebar-body,
+    .left-sidebar.collapsed .sidebar-search-wrap { display: none; }
+
+    .sidebar-head {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .sidebar-search-wrap {
+      padding: 10px 10px 6px;
+    }
+
+    .search-input {
+      width: 100%;
+      background: var(--bg-control);
+      border: 1px solid var(--border-control);
+      color: var(--text-primary);
+      padding: 7px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      outline: none;
+    }
+
+    .search-input:focus { border-color: var(--text-primary); }
+
+    .sidebar-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px 10px 14px;
+    }
+
+    .sidebar-body::-webkit-scrollbar,
+    .right-panel-scroll::-webkit-scrollbar { width: 4px; }
+    .sidebar-body::-webkit-scrollbar-thumb,
+    .right-panel-scroll::-webkit-scrollbar-thumb { background: var(--border-control); border-radius: 2px; }
+
+    .cat-title {
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin: 10px 2px 6px;
+    }
+
+    .styles-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+
+    .style-card {
+      border: 1px solid var(--border);
+      background: var(--bg-control);
+      border-radius: 7px;
+      padding: 8px;
+      text-align: left;
+      transition: border-color 0.15s, background 0.15s;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .style-card:hover { border-color: var(--text-muted); background: var(--bg-hover); }
+    .style-card.active { border-color: var(--accent); background: rgba(255, 255, 255, 0.12); }
+
+    .style-thumb {
+      height: 54px;
+      border-radius: 4px;
+      background: #040406;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      position: relative;
+    }
+    .style-thumb canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+    }
+
+    .style-name {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* CENTER PREVIEW AREA */
+    #preview-area {
+      flex: 1;
+      background: var(--bg-preview);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      min-width: 0;
+    }
+
+    .canvas-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform-origin: center center;
+      transition: transform 0.12s ease-out;
+    }
+
+    #output-canvas {
+      max-width: 86%;
+      max-height: 74vh;
+      object-fit: contain;
+      display: block;
+      border-radius: 4px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    #mask-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+      display: none;
+      z-index: 6;
+    }
+
+    #compare-line {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: #fff;
+      box-shadow: 0 0 10px rgba(0,0,0,0.8);
+      z-index: 8;
+      display: none;
+      cursor: ew-resize;
+    }
+
+    /* FLOW VIEW */
+    #flow-view {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(rgba(255,255,255,0.08) 1px, transparent 1px) 0 0 / 20px 20px,
+        var(--bg-preview);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 28px;
+      padding: 24px;
+      z-index: 15;
+    }
+
+    #flow-view.active { display: flex; flex-wrap: wrap; }
+
+    .flow-node {
+      width: 210px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-control);
+      border-radius: 10px;
+      padding: 12px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.45);
+    }
+
+    .flow-node h4 {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .flow-node p {
+      font-size: 12.5px;
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .flow-arrow { color: var(--text-muted); font-size: 20px; }
+
+    /* BOTTOM FLOATING ACTION DOCK */
+    .floating-dock {
+      position: absolute;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(12, 12, 16, 0.86);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border-control);
+      border-radius: 10px;
+      padding: 6px 8px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      z-index: 20;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    .dock-btn {
+      padding: 6px 11px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
+    .dock-btn:hover { background: var(--bg-hover); color: #fff; }
+    .dock-btn.primary { background: var(--accent); color: var(--accent-text); font-weight: 700; }
+
+    /* RIGHT PROPERTIES PANEL */
+    .right-panel {
+      width: 336px;
+      flex-shrink: 0;
+      background: var(--bg-panel);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .right-panel-head {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .right-panel-head select {
+      flex: 1;
+      background: #121218;
+      color: var(--text-primary);
+      border: 1px solid var(--border-control);
+      border-radius: 6px;
+      padding: 6px 8px;
+      font-size: 12.5px;
+      outline: none;
+    }
+
+    select option {
+      background: #121218;
+      color: #ffffff;
+    }
+
+    :root.light .right-panel-head select,
+    :root.light select.ctrl-select,
+    :root.light select option {
+      background: #ffffff;
+      color: #0a0a0a;
+    }
+
+    .right-body {
+      flex: 1;
+      display: flex;
+      min-height: 0;
+    }
+
+    .icon-rail {
+      width: 44px;
+      flex-shrink: 0;
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 8px 0;
+      gap: 6px;
+    }
+
+    .rail-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 6px;
+      display: grid;
+      place-items: center;
+      font-size: 14px;
+      color: var(--text-muted);
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .rail-btn:hover { background: var(--bg-hover); color: var(--text-primary); }
+    .rail-btn.active { background: var(--accent); color: var(--accent-text); font-weight: 700; }
+
+    .right-panel-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 14px;
+    }
+
+    .prop-pane { display: none; flex-direction: column; gap: 14px; }
+    .prop-pane.active { display: flex; }
+
+    .section-label {
+      font-size: 10.5px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      font-weight: 600;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .ctrl-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .ctrl-row label { font-size: 12px; color: var(--text-secondary); }
+    .ctrl-row .right { display: flex; align-items: center; gap: 6px; }
+    .ctrl-row .val { font-size: 11px; color: var(--text-muted); min-width: 30px; text-align: right; font-variant-numeric: tabular-nums; }
+
+    .ctrl-col { display: flex; flex-direction: column; gap: 5px; }
+    .ctrl-col label { font-size: 11.5px; color: var(--text-muted); }
+
+    input[type="range"] {
+      width: 106px;
+      height: 4px;
+      appearance: none;
+      background: var(--slider-track);
+      border-radius: 2px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      appearance: none;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid var(--bg-panel);
+    }
+
+    select.ctrl-select, input.ctrl-input {
+      background: #121218;
+      color: var(--text-primary);
+      border: 1px solid var(--border-control);
+      border-radius: 5px;
+      padding: 5px 8px;
+      font-size: 12px;
+      outline: none;
+    }
+
+    input.ctrl-input { width: 100%; font-family: "Courier New", monospace; }
+
+    .toggle {
+      width: 34px;
+      height: 18px;
+      border-radius: 999px;
+      background: var(--slider-track);
+      position: relative;
+      cursor: pointer;
+      transition: background 0.15s;
+      flex-shrink: 0;
+    }
+
+    .toggle.active { background: var(--accent); }
+    .toggle::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #fff;
+      transition: transform 0.15s;
+    }
+    .toggle.active::after { transform: translateX(16px); background: var(--accent-text); }
+
+    .btn-full {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--border-control);
+      background: var(--bg-control);
+      color: var(--text-primary);
+      text-align: center;
+    }
+    .btn-full:hover { background: var(--bg-hover); }
+    .btn-full.primary { background: var(--accent); color: var(--accent-text); border-color: transparent; }
+
+    .panel-footer {
+      padding: 10px 14px;
+      border-top: 1px solid var(--border);
+      font-size: 11px;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .panel-footer a { color: var(--text-primary); text-decoration: underline; }
+
+    /* MODAL (RECIPES) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.72);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      width: min(460px, 92vw);
+      background: var(--bg-panel);
+      border: 1px solid var(--border-control);
+      border-radius: 12px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .modal-box h3 { font-size: 15px; font-weight: 600; }
+    .modal-box textarea {
+      width: 100%;
+      min-height: 90px;
+      background: var(--bg-control);
+      border: 1px solid var(--border-control);
+      color: var(--text-primary);
+      padding: 8px;
+      border-radius: 6px;
+      font-family: monospace;
+      font-size: 11.5px;
+    }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
+
+    @media (max-width: 900px) {
+      .left-sidebar { display: none; }
+      .right-panel { width: 280px; }
+    }
+
+    .chip-strip {
+      display: flex;
+      gap: 4px;
+      padding: 0 10px 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .chip-strip::-webkit-scrollbar { display: none; }
+    .cat-chip {
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-control);
+      color: var(--text-muted);
+      font-size: 10.5px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .cat-chip.active { background: var(--accent); color: var(--accent-text); border-color: var(--accent); font-weight: 600; }
+    .style-card { position: relative; }
+    .fav-star {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 20px;
+      height: 20px;
+      border-radius: 4px;
+      background: rgba(4,4,6,0.72);
+      color: rgba(255,255,255,0.5);
+      display: grid;
+      place-items: center;
+      font-size: 11px;
+      z-index: 3;
+      opacity: 0;
+      transition: opacity 0.15s, color 0.15s;
+    }
+    .style-card:hover .fav-star, .fav-star.on { opacity: 1; }
+    .fav-star.on { color: #facc15; }
+    .viz-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .viz-card {
+      background: var(--bg-control);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .viz-card span { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; }
+    .viz-phone { width: 96px; height: 170px; border: 4px solid #334155; border-radius: 16px; overflow: hidden; background: #000; }
+    .viz-browser { width: 100%; height: 110px; border: 1px solid #334155; border-radius: 6px; overflow: hidden; display: flex; flex-direction: column; }
+    .viz-browser-bar { height: 14px; background: #1e293b; display: flex; gap: 3px; align-items: center; padding: 0 6px; }
+    .viz-browser-bar i { width: 5px; height: 5px; border-radius: 50%; background: #64748b; display: block; }
+    .viz-poster { width: 110px; height: 140px; padding: 8px; background: #f8fafc; box-shadow: 0 8px 20px rgba(0,0,0,0.5); }
+    .viz-tee { width: 130px; height: 130px; background: #1e293b; border-radius: 14px; display: grid; place-items: center; padding: 24px; }
+    .viz-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    #preview-area.dragover { outline: 2px dashed var(--accent); outline-offset: -10px; }
+  </style>
+</head>
+<body>
+<!-- MAIN 3-PANE EDITOR -->
+  <div class="editor-root">
+    <!-- LEFT SIDEBAR -->
+    <aside class="left-sidebar" id="leftSidebar">
+      <div class="sidebar-head">
+        <span>/ Styles</span>
+        <button type="button" class="icon-btn" id="btnCollapseLeft" title="Toggle">⇄</button>
+      </div>
+      <div class="sidebar-search-wrap">
+        <input type="text" class="search-input" id="styleSearch" placeholder="Search styles or tags..." />
+      </div>
+      <div class="chip-strip" id="catChips"></div>
+      <div class="sidebar-body" id="stylesContainer"></div>
+    </aside>
+
+    <!-- CENTER PREVIEW -->
+    <main id="preview-area">
+      <div class="canvas-wrap" id="canvasWrap">
+        <canvas id="output-canvas" width="900" height="900"></canvas>
+        <canvas id="mask-canvas"></canvas>
+      </div>
+      <div id="compare-line"></div>
+
+      <!-- FLOW MODE OVERLAY -->
+      <div id="flow-view">
+        <div class="flow-node">
+          <h4>01 / Source</h4>
+          <p id="flowSourceName">Sample Artwork</p>
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-node">
+          <h4>02 / Shader Style</h4>
+          <p id="flowStyleName">Characters (ASCII)</p>
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-node">
+          <h4>03 / Output</h4>
+          <p id="flowOutName">900 × 900 · PNG / TXT / SVG</p>
+        </div>
+      </div>
+
+<input type="file" id="fileInput" accept="image/*,video/mp4,video/webm" hidden />
+    </main>
+
+    <!-- RIGHT PROPERTIES PANEL -->
+    <aside class="right-panel">
+      <div class="rp-actions-section">
+        <div class="rp-brand-row">
+          <div class="brand">
+            <div class="brand-mark">W</div>
+            <span>WonderImage</span>
+          </div>
+          <span class="brand-sub">wondermayank.in</span>
+        </div>
+
+        <div class="rp-btn-grid">
+          <button type="button" class="icon-btn primary" id="btnUpload">Upload</button>
+          <button type="button" class="icon-btn" id="btnSample">Sample</button>
+          <button type="button" class="icon-btn" id="btnShuffle">Shuffle</button>
+          <button type="button" class="icon-btn" id="btnRestyle">Restyle</button>
+          <button type="button" class="icon-btn primary" id="btnExportTop">Export</button>
+        </div>
+
+        <div class="rp-btn-grid">
+          <div class="seg">
+            <button type="button" class="active" id="modeStudio">Studio</button>
+            <button type="button" id="modeFlow">Flow</button>
+          </div>
+          <button type="button" class="icon-btn" id="zoomOut">-</button>
+          <span id="zoomLabel" style="font-size:11px;min-width:34px;text-align:center;color:var(--text-muted)">100%</span>
+          <button type="button" class="icon-btn" id="zoomIn">+</button>
+          <button type="button" class="icon-btn" id="btnCompare">Compare</button>
+          <button type="button" class="icon-btn" id="btnUndo" disabled>Undo</button>
+          <button type="button" class="icon-btn" id="btnRedo" disabled>Redo</button>
+          <button type="button" class="icon-btn" id="btnRecipes">Recipes</button>
+          <button type="button" class="icon-btn" id="btnVisualize">Visualize</button>
+          <button type="button" class="icon-btn" id="btnTheme">Theme</button>
+        </div>
+      </div>
+
+      <div class="right-panel-head">
+        <select id="styleSelect"></select>
+      </div>
+      <div class="right-body">
+        <div class="icon-rail">
+          <button type="button" class="rail-btn active" data-pane="chars" title="Characters">Aa</button>
+          <button type="button" class="rail-btn" data-pane="color" title="Color">◐</button>
+          <button type="button" class="rail-btn" data-pane="postfx" title="Post FX">✦</button>
+          <button type="button" class="rail-btn" data-pane="anim" title="Animation">▶</button>
+          <button type="button" class="rail-btn" data-pane="text" title="Text Overlay">T</button>
+          <button type="button" class="rail-btn" data-pane="mask" title="Mask">◫</button>
+          <button type="button" class="rail-btn" data-pane="export" title="Export">↓</button>
+        </div>
+
+        <div class="right-panel-scroll">
+          <!-- CHARS PANE -->
+          <div class="prop-pane active" id="pane-chars">
+            <div class="section-label">/ Backdrop</div>
+            <div class="ctrl-row">
+              <label>Mode</label>
+              <select class="ctrl-select" id="backdropMode">
+                <option value="blurred">Blurred Image</option>
+                <option value="black">Solid Black</option>
+                <option value="original">Original Image</option>
+                <option value="transparent">Transparent</option>
+              </select>
+            </div>
+            <div class="ctrl-row">
+              <label>Softness</label>
+              <div class="right">
+                <input type="range" id="backdropBlur" min="0" max="40" value="14" />
+                <span class="val" id="v-backdropBlur">14px</span>
+              </div>
+            </div>
+            <div class="ctrl-row">
+              <label>Opacity</label>
+              <div class="right">
+                <input type="range" id="backdropOpacity" min="0" max="100" value="55" />
+                <span class="val" id="v-backdropOpacity">55%</span>
+              </div>
+            </div>
+
+            <div class="section-label">/ ASCII Controls</div>
+            <div class="ctrl-row">
+              <label>Font Size</label>
+              <div class="right">
+                <input type="range" id="fontSize" min="6" max="42" value="12" />
+                <span class="val" id="v-fontSize">12px</span>
+              </div>
+            </div>
+            <div class="ctrl-row">
+              <label>Character Set</label>
+              <select class="ctrl-select" id="charPreset">
+                <option value="standard">Standard</option>
+                <option value="classic">Classic ASCII</option>
+                <option value="blocks">Blocks</option>
+                <option value="braille">Braille</option>
+                <option value="binary">Binary</option>
+                <option value="hacker">Hacker</option>
+                <option value="katakana">Katakana</option>
+                <option value="dots">Dots</option>
+                <option value="geometric">Geometric</option>
+              </select>
+            </div>
+            <div class="ctrl-col">
+              <label>Chars (Dark → Bright)</label>
+              <input type="text" class="ctrl-input" id="customChars" value="@#S08Xx+=-;:." />
+            </div>
+            <div class="ctrl-row">
+              <label>Char Opacity</label>
+              <div class="right">
+                <input type="range" id="charOpacity" min="10" max="100" value="100" />
+                <span class="val" id="v-charOpacity">100%</span>
+              </div>
+            </div>
+            <div class="ctrl-row">
+              <label>Invert Mapping</label>
+              <div class="toggle" id="togInvertMap"></div>
+            </div>
+            <div class="ctrl-row">
+              <label>Brightness</label>
+              <div class="right">
+                <input type="range" id="brightness" min="-80" max="80" value="0" />
+                <span class="val" id="v-brightness">0</span>
+              </div>
+            </div>
+            <div class="ctrl-row">
+              <label>Contrast</label>
+              <div class="right">
+                <input type="range" id="contrast" min="-80" max="80" value="10" />
+                <span class="val" id="v-contrast">10</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- COLOR PANE -->
+          <div class="prop-pane" id="pane-color">
+            <div class="section-label">/ Color Grading</div>
+            <div class="ctrl-row">
+              <label>Preset</label>
+              <select class="ctrl-select" id="colorPreset">
+                <option value="none">Original Color</option>
+                <option value="bw">B&amp;W Mono</option>
+                <option value="matrix">Matrix Green</option>
+                <option value="cyber">Cyber Neon</option>
+                <option value="sepia">Sepia</option>
+                <option value="ice">Ice Blue</option>
+                <option value="fire">Fire Heat</option>
+              </select>
+            </div>
+            <div class="ctrl-row">
+              <label>Saturation</label>
+              <div class="right">
+                <input type="range" id="saturation" min="0" max="200" value="100" />
+                <span class="val" id="v-saturation">100%</span>
+              </div>
+            </div>
+            <div class="ctrl-row">
+              <label>Hue Rotate</label>
+              <div class="right">
+                <input type="range" id="hueRotate" min="0" max="360" value="0" />
+                <span class="val" id="v-hueRotate">0°</span>
+              </div>
+            </div>
+            <div class="ctrl-row">
+              <label>Invert Image</label>
+              <div class="toggle" id="togInvertImg"></div>
+            </div>
+          </div>
+
+          <!-- POST FX PANE -->
+          <div class="prop-pane" id="pane-postfx">
+            <div class="section-label">/ Post FX</div>
+            <div class="ctrl-row">
+              <label>Scan Lines</label>
+              <div class="right">
+                <input type="range" id="fxScanlines" min="0" max="100" value="0" />
+                <span class="val" id="v-fxScanlines">0%</span>
+              </div>
+            </div>
+            <div class="ctrl-row">
+              <label>Vignette</label>
+              <div class="right">
+                <input type="range" id="fxVignette" min="0" max="100" value="15" />
+                <span class="val" id="v-fxVignette">15%</span>
+              </div>
+            </div>
+            <div class="ctrl-row">
+              <label>RGB Split</label>
+              <div class="right">
+                <input type="range" id="fxRgbSplit" min="0" max="100" value="0" />
+                <span class="val" id="v-fxRgbSplit">0%</span>
+              </div>
+            </div>
+            <div class="ctrl-row">
+              <label>Film Grain</label>
+              <div class="right">
+                <input type="range" id="fxGrain" min="0" max="100" value="0" />
+                <span class="val" id="v-fxGrain">0%</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- ANIMATION PANE -->
+          <div class="prop-pane" id="pane-anim">
+            <div class="section-label">/ Animation</div>
+            <div class="ctrl-row">
+              <label>Animated</label>
+              <div class="toggle" id="togAnimated"></div>
+            </div>
+            <div class="ctrl-row">
+              <label>Type</label>
+              <select class="ctrl-select" id="animType">
+                <option value="shimmer">Shimmer</option>
+                <option value="wave">Wave</option>
+                <option value="rain">Matrix Cascade</option>
+              </select>
+            </div>
+            <div class="ctrl-row">
+              <label>Speed</label>
+              <div class="right">
+                <input type="range" id="animSpeed" min="1" max="10" value="4" />
+                <span class="val" id="v-animSpeed">4</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- TEXT OVERLAY PANE -->
+          <div class="prop-pane" id="pane-text">
+            <div class="section-label">/ Add Text (Drag on Canvas)</div>
+            <div class="ctrl-col">
+              <label>Overlay Text</label>
+              <input type="text" class="ctrl-input" id="overlayText" placeholder="Type text to stamp..." />
+            </div>
+            <div class="ctrl-row">
+              <label>Font</label>
+              <select class="ctrl-select" id="overlayFont">
+                <option value="sans">Bold Sans</option>
+                <option value="mono">Pixel / Mono</option>
+                <option value="serif">Editorial Serif</option>
+                <option value="script">Hand / Script</option>
+              </select>
+            </div>
+            <div class="ctrl-row">
+              <label>Size</label>
+              <div class="right">
+                <input type="range" id="overlaySize" min="18" max="120" value="48" />
+                <span class="val" id="v-overlaySize">48px</span>
+              </div>
+            </div>
+            <div class="ctrl-row">
+              <label>Y Position</label>
+              <div class="right">
+                <input type="range" id="overlayY" min="10" max="90" value="84" />
+                <span class="val" id="v-overlayY">84%</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- MASK PANE -->
+          <div class="prop-pane" id="pane-mask">
+            <div class="section-label">/ Brush Mask</div>
+            <div class="ctrl-row">
+              <label>Enable Mask Paint</label>
+              <div class="toggle" id="togMask"></div>
+            </div>
+            <div class="ctrl-row">
+              <label>Brush Size</label>
+              <div class="right">
+                <input type="range" id="maskBrush" min="10" max="120" value="44" />
+                <span class="val" id="v-maskBrush">44px</span>
+              </div>
+            </div>
+            <button type="button" class="btn-full" id="btnClearMask">Clear Mask</button>
+          </div>
+
+          <!-- EXPORT PANE -->
+          <div class="prop-pane" id="pane-export">
+            <div class="section-label">/ Export Artwork</div>
+            <button type="button" class="btn-full primary" id="expPng">Download PNG (1x)</button>
+            <button type="button" class="btn-full" id="expPng2">Download Hi-Res PNG (2x)</button>
+            <button type="button" class="btn-full" id="expPng4">Download Ultra PNG (4x)</button>
+            <button type="button" class="btn-full" id="expJpg">Download JPG</button>
+            <button type="button" class="btn-full" id="expTxt">Download Plain Text (.txt)</button>
+            <button type="button" class="btn-full" id="expHtml">Download Colored HTML (.html)</button>
+            <button type="button" class="btn-full" id="expSvg">Download Vector SVG (.svg)</button>
+            <button type="button" class="btn-full" id="expVideo">Record Video (.webm/.mp4)</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-footer">
+        <span>WonderImage · <strong>wondermayank</strong></span>
+        <a href="https://wondermayank.in" target="_blank" rel="noopener">wondermayank.in</a>
+      </div>
+    </aside>
+  </div>
+
+  <!-- RECIPES MODAL -->
+  <div class="modal-backdrop" id="recipeModal">
+    <div class="modal-box">
+      <h3>Recipes — Share or Apply Settings</h3>
+      <textarea id="recipeCode"></textarea>
+      <div class="modal-actions">
+        <button type="button" class="icon-btn" id="btnApplyRecipe">Apply Code</button>
+        <button type="button" class="icon-btn" id="btnCopyRecipe">Copy Code</button>
+        <button type="button" class="btn-export-top" id="btnCloseRecipe">Close</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- VISUALIZE MODAL -->
+  <div class="modal-backdrop" id="vizModal">
+    <div class="modal-box" style="width:min(620px,94vw)">
+      <h3>Visualize — Mockup Preview</h3>
+      <div class="viz-grid">
+        <div class="viz-card"><div class="viz-phone"><img class="viz-img" id="viz1" /></div><span>Phone</span></div>
+        <div class="viz-card"><div class="viz-browser"><div class="viz-browser-bar"><i></i><i></i><i></i></div><img class="viz-img" id="viz2" style="flex:1" /></div><span>Browser</span></div>
+        <div class="viz-card"><div class="viz-poster"><img class="viz-img" id="viz3" /></div><span>Poster Print</span></div>
+        <div class="viz-card"><div class="viz-tee"><img class="viz-img" id="viz4" style="border-radius:4px" /></div><span>Apparel Tee</span></div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-export-top" id="btnCloseViz">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const canvas = document.getElementById('output-canvas');
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+      const maskCanvas = document.getElementById('mask-canvas');
+      const maskCtx = maskCanvas.getContext('2d');
+      const canvasWrap = document.getElementById('canvasWrap');
+      const compareLine = document.getElementById('compare-line');
+
+      const CHAR_SETS = {
+        standard: '@#S08Xx+=-;:.',
+        classic: '$@B%8&WM#*oahkbdpqwmZO0QLCJUYXzcvunxrjft/\\|()1{}[]?-_+~<>i!lI;:,"^`\'. ',
+        blocks: '█▓▒░ ',
+        braille: '⣿⣾⣽⣻⢿⡿⣟⣯⣷⣶⣦⣤⣄⣀⡀ ',
+        binary: '10 ',
+        hacker: '01#$%&*+=?<>~',
+        katakana: 'アイウエオカキクケコサシスセソタチツテトナニヌネノ',
+        dots: '●◉◎○•· ',
+        geometric: '■▲◆●▪▫· ',
+      };
+
+      const STYLES = [
+        // ASCII & Text (7)
+        { id: 'characters', name: 'Characters', cat: 'ASCII & Text', preview: '@#X+.', engine: 'ascii', set: 'standard' },
+        { id: 'asciiStudio', name: 'ASCII Studio', cat: 'ASCII & Text', preview: '$@B%8', engine: 'ascii', set: 'classic', glow: true },
+        { id: 'keycap', name: 'Keycap ASCII', cat: 'ASCII & Text', preview: '[A][S]', engine: 'keycap', set: 'standard' },
+        { id: 'block-chars', name: 'Block', cat: 'ASCII & Text', preview: '█▓▒░', engine: 'ascii', set: 'blocks' },
+        { id: 'dots', name: 'Dots', cat: 'ASCII & Text', preview: '●◉○·', engine: 'ascii', set: 'dots' },
+        { id: 'mixed', name: 'Mixed', cat: 'ASCII & Text', preview: '█#x:.', engine: 'mixed', set: 'standard' },
+        { id: 'braille', name: 'Braille', cat: 'ASCII & Text', preview: '⣿⣾⣽', engine: 'ascii', set: 'braille' },
+
+        // Pixel & Blocks (6)
+        { id: 'pixel', name: 'Pixel Art', cat: 'Pixel & Blocks', preview: '▪▫■□', engine: 'pixel' },
+        { id: 'mosaic', name: 'Mosaic', cat: 'Pixel & Blocks', preview: '▦▧▤', engine: 'mosaic' },
+        { id: 'lego', name: 'LEGO', cat: 'Pixel & Blocks', preview: '◉◉◉', engine: 'lego' },
+        { id: '3d', name: 'Voxel', cat: 'Pixel & Blocks', preview: '◩◪◫', engine: 'voxel' },
+        { id: 'hexmosaic', name: 'Hex Mosaic', cat: 'Pixel & Blocks', preview: '⬡⬢⬡', engine: 'hexmosaic' },
+        { id: 'ledmatrix', name: 'LED Matrix', cat: 'Pixel & Blocks', preview: '•••', engine: 'ledmatrix' },
+
+        // Print & Paper (18)
+        { id: 'dither', name: 'Dither', cat: 'Print & Paper', preview: '░▒▓', engine: 'dither' },
+        { id: 'stippling', name: 'Stippling', cat: 'Print & Paper', preview: '∴∵∶', engine: 'stipple' },
+        { id: 'risograph', name: 'Risograph', cat: 'Print & Paper', preview: 'RISO', engine: 'riso' },
+        { id: 'comic', name: 'Comic', cat: 'Print & Paper', preview: 'POW!', engine: 'comic' },
+        { id: 'sketch', name: 'Sketch', cat: 'Print & Paper', preview: '///', engine: 'sketch' },
+        { id: 'engraving', name: 'Engraving', cat: 'Print & Paper', preview: '≡≡≡', engine: 'engraving' },
+        { id: 'warhol', name: 'Warhol', cat: 'Print & Paper', preview: 'POP4', engine: 'warhol' },
+        { id: 'blueprint', name: 'Blueprint', cat: 'Print & Paper', preview: '┼─┼', engine: 'blueprint' },
+        { id: 'halftone', name: 'Halftone', cat: 'Print & Paper', preview: '●•·', engine: 'halftone' },
+        { id: 'ukiyoe', name: 'Woodblock', cat: 'Print & Paper', preview: '版画', engine: 'posterize', levels: 5, warm: true },
+        { id: 'posterize', name: 'Posterize', cat: 'Print & Paper', preview: '◐◑◒', engine: 'posterize', levels: 4 },
+        { id: 'mezzotint', name: 'Mezzotint', cat: 'Print & Paper', preview: '▓▒░', engine: 'stipple', dense: true },
+        { id: 'pointillize', name: 'Pointillize', cat: 'Print & Paper', preview: '•◦•', engine: 'stipple', color: true },
+        { id: 'crosshatch', name: 'Crosshatch', cat: 'Print & Paper', preview: '╳╳╳', engine: 'crosshatch' },
+        { id: 'halftonecmyk', name: 'CMYK Drops', cat: 'Print & Paper', preview: 'CMYK', engine: 'cmyk' },
+        { id: 'cyanotype', name: 'Cyanotype', cat: 'Print & Paper', preview: 'CYAN', engine: 'duotone', c1: [12, 34, 72], c2: [186, 230, 253] },
+        { id: 'hexhalftone', name: 'Honeycomb Screen', cat: 'Print & Paper', preview: '⬢⬡⬢', engine: 'hexmosaic' },
+        { id: 'paperstock', name: 'Crumpled Print', cat: 'Print & Paper', preview: 'NEWS', engine: 'paper' },
+
+        // Geometric (15)
+        { id: 'cross', name: 'Cross', cat: 'Geometric', preview: '✚✖✚', engine: 'geom', shape: 'cross' },
+        { id: 'diamond', name: 'Diamond', cat: 'Geometric', preview: '◆◇◈', engine: 'geom', shape: 'diamond' },
+        { id: 'lines', name: 'Lines', cat: 'Geometric', preview: '═══', engine: 'geom', shape: 'lines' },
+        { id: 'diagonal', name: 'Diagonal', cat: 'Geometric', preview: '╱╲╱', engine: 'geom', shape: 'diag' },
+        { id: 'specimen', name: 'Specimen', cat: 'Geometric', preview: 'AaBb', engine: 'ascii', set: 'geometric' },
+        { id: 'lowpoly', name: 'Low Poly', cat: 'Geometric', preview: '△▽△', engine: 'lowpoly' },
+        { id: 'droste', name: 'Droste', cat: 'Geometric', preview: '回回', engine: 'droste' },
+        { id: 'truchet', name: 'Truchet', cat: 'Geometric', preview: '╭╯╮', engine: 'geom', shape: 'truchet' },
+        { id: 'isoextrude', name: 'Iso Extrude', cat: 'Geometric', preview: '◩◪', engine: 'voxel' },
+        { id: 'flowfield', name: 'Flow Field', cat: 'Geometric', preview: '≈≈≈', engine: 'flowfield' },
+        { id: 'lattice', name: 'Lattice', cat: 'Geometric', preview: '╬╬╬', engine: 'geom', shape: 'cross' },
+        { id: 'topography', name: 'Topography', cat: 'Geometric', preview: '◎◎', engine: 'topo' },
+        { id: 'forms', name: 'Forms', cat: 'Geometric', preview: '■▲●', engine: 'geom', shape: 'forms' },
+        { id: 'schematic', name: 'Schematic', cat: 'Geometric', preview: '┌─┐', engine: 'blueprint' },
+        { id: 'neongrid', name: 'Neon Grid', cat: 'Geometric', preview: '┼┼┼', engine: 'neongrid' },
+
+        // Distort (8)
+        { id: 'smudge', name: 'Smudge', cat: 'Distort', preview: '≈~≈', engine: 'warp', warp: 'smudge' },
+        { id: 'pinch', name: 'Pinch', cat: 'Distort', preview: '><', engine: 'warp', warp: 'pinch' },
+        { id: 'spherize', name: 'Spherize', cat: 'Distort', preview: '(O)', engine: 'warp', warp: 'spherize' },
+        { id: 'twirl', name: 'Twirl', cat: 'Distort', preview: '@', engine: 'warp', warp: 'twirl' },
+        { id: 'ripple', name: 'ZigZag', cat: 'Distort', preview: '/\\/\\', engine: 'warp', warp: 'zigzag' },
+        { id: 'zigzag', name: 'Ripple', cat: 'Distort', preview: '~()~', engine: 'warp', warp: 'ripple' },
+        { id: 'polar', name: 'Polar', cat: 'Distort', preview: '◉', engine: 'warp', warp: 'polar' },
+        { id: 'shear', name: 'Shear', cat: 'Distort', preview: '//', engine: 'warp', warp: 'shear' },
+
+        // Blur & Focus (4)
+        { id: 'motionblur', name: 'Motion Blur', cat: 'Blur & Focus', preview: '>>>', engine: 'blur', btype: 'motion' },
+        { id: 'tiltshift', name: 'Tilt-Shift', cat: 'Blur & Focus', preview: '═●═', engine: 'blur', btype: 'tilt' },
+        { id: 'gaussianblur', name: 'Gaussian Blur', cat: 'Blur & Focus', preview: '◌', engine: 'blur', btype: 'gauss' },
+        { id: 'radialblur', name: 'Radial Blur', cat: 'Blur & Focus', preview: '✳', engine: 'blur', btype: 'radial' },
+
+        // Glitch & Signal (10)
+        { id: 'crt', name: 'CRT Screen', cat: 'Glitch & Signal', preview: '===#', engine: 'crt' },
+        { id: 'pixelsort', name: 'Pixel Sort', cat: 'Glitch & Signal', preview: '|||', engine: 'pixelsort' },
+        { id: 'forensics', name: 'Forensics', cat: 'Glitch & Signal', preview: 'EDGE', engine: 'edgeglow', mono: true },
+        { id: 'glitch', name: 'Digital Distortion', cat: 'Glitch & Signal', preview: 'ERR#', engine: 'glitch' },
+        { id: 'datamosh', name: 'Datamosh', cat: 'Glitch & Signal', preview: 'MOSH', engine: 'glitch', mosh: true },
+        { id: 'lofi', name: 'Lofi', cat: 'Glitch & Signal', preview: 'VHS', engine: 'lofi' },
+        { id: 'rgbsplit', name: 'RGB Split', cat: 'Glitch & Signal', preview: 'R|G|B', engine: 'rgbsplit' },
+        { id: 'scanline', name: 'Scanline', cat: 'Glitch & Signal', preview: '≡≡≡', engine: 'crt' },
+        { id: 'thermal', name: 'Thermal', cat: 'Glitch & Signal', preview: 'HEAT', engine: 'thermal' },
+        { id: 'beacon', name: 'Beacon', cat: 'Glitch & Signal', preview: '((•))', engine: 'edgeglow' },
+
+        // Light & Color (11)
+        { id: 'disco', name: 'Disco', cat: 'Light & Color', preview: '✦✧✦', engine: 'disco' },
+        { id: 'anaglyph', name: 'Anaglyph 3D', cat: 'Light & Color', preview: '3D', engine: 'anaglyph' },
+        { id: 'gradientmap', name: 'Gradient Map', cat: 'Light & Color', preview: '▓▒░', engine: 'duotone', c1: [30, 27, 75], c2: [56, 189, 248] },
+        { id: 'prism', name: 'Prism', cat: 'Light & Color', preview: '△🌈', engine: 'rgbsplit', prism: true },
+        { id: 'dreamdust', name: 'Dreamdust', cat: 'Light & Color', preview: '·✦·', engine: 'bloom', dust: true },
+        { id: 'lightwind', name: 'Light Wind', cat: 'Light & Color', preview: '~~~', engine: 'blur', btype: 'motion' },
+        { id: 'starburst', name: 'Kaleidoscope', cat: 'Light & Color', preview: '❋', engine: 'kaleido' },
+        { id: 'warpbloom', name: 'Warpbloom', cat: 'Light & Color', preview: '☀', engine: 'bloom' },
+        { id: 'duotone', name: 'Duotone', cat: 'Light & Color', preview: '◐', engine: 'duotone', c1: [15, 23, 42], c2: [59, 130, 246] },
+        { id: 'edgeglow', name: 'Edge Glow', cat: 'Light & Color', preview: '▢', engine: 'edgeglow' },
+        { id: 'lens', name: 'Aberration', cat: 'Light & Color', preview: '◎', engine: 'rgbsplit' },
+
+        // Glass (16)
+        { id: 'frostedglass', name: 'Frosted Glass', cat: 'Glass', preview: '▒', engine: 'glass', gtype: 'frosted' },
+        { id: 'stainedglass', name: 'Tinted Glass', cat: 'Glass', preview: '◰', engine: 'lowpoly' },
+        { id: 'shatter', name: 'Shatter', cat: 'Glass', preview: '⧖', engine: 'glass', gtype: 'shatter' },
+        { id: 'vitrine', name: 'Vitrine', cat: 'Glass', preview: '▯', engine: 'glass', gtype: 'fluted' },
+        { id: 'glassorb', name: 'Glass Orb', cat: 'Glass', preview: '●', engine: 'warp', warp: 'spherize' },
+        { id: 'flutedglass', name: 'Fluted Glass', cat: 'Glass', preview: '|||', engine: 'glass', gtype: 'fluted' },
+        { id: 'liquidglass-cross', name: 'Cross Reeded', cat: 'Glass', preview: '┼┼', engine: 'glass', gtype: 'crossreed' },
+        { id: 'liquidglass-hammered', name: 'Hammered', cat: 'Glass', preview: '◠◡', engine: 'glass', gtype: 'hammered' },
+        { id: 'liquidglass-diamond', name: 'Diamond Glass', cat: 'Glass', preview: '◇', engine: 'glass', gtype: 'diamond' },
+        { id: 'liquidglass-hex', name: 'Hexagon', cat: 'Glass', preview: '⬡', engine: 'hexmosaic' },
+        { id: 'liquidglass-ripple', name: 'Ripple', cat: 'Glass', preview: '◎', engine: 'warp', warp: 'ripple' },
+        { id: 'liquidglass-ice', name: 'Ice Crackle', cat: 'Glass', preview: '❄', engine: 'glass', gtype: 'shatter' },
+        { id: 'liquidglass-chevron', name: 'Chevron Prism', cat: 'Glass', preview: '〉〉', engine: 'glass', gtype: 'chevron' },
+        { id: 'liquidglass-bubbles', name: 'Seedy Bubbles', cat: 'Glass', preview: '∘○', engine: 'glass', gtype: 'bubbles' },
+        { id: 'liquidglass-pixel', name: 'Glass Pixel', cat: 'Glass', preview: '▫', engine: 'mosaic' },
+        { id: 'liquidglass-jello', name: 'Jello', cat: 'Glass', preview: '~', engine: 'warp', warp: 'zigzag' },
+
+        // Material & Texture (11)
+        { id: 'waves', name: 'Waves', cat: 'Material & Texture', preview: '≈≈', engine: 'warp', warp: 'ripple' },
+        { id: 'oilpaint', name: 'Oil Paint', cat: 'Material & Texture', preview: '🖌', engine: 'posterize', levels: 7 },
+        { id: 'watercolor', name: 'Watercolor', cat: 'Material & Texture', preview: '💧', engine: 'blur', btype: 'gauss' },
+        { id: 'chrome', name: 'Chrome', cat: 'Material & Texture', preview: '◈', engine: 'irid', chrome: true },
+        { id: 'thinfilm', name: 'Thin-Film', cat: 'Material & Texture', preview: '🌈', engine: 'irid' },
+        { id: 'marble', name: 'Marble', cat: 'Material & Texture', preview: '〰', engine: 'topo' },
+        { id: 'molten', name: 'Molten Metal', cat: 'Material & Texture', preview: '🔥', engine: 'thermal' },
+        { id: 'crystallize', name: 'Crystallize', cat: 'Material & Texture', preview: '❖', engine: 'lowpoly' },
+        { id: 'emboss', name: 'Emboss', cat: 'Material & Texture', preview: '◩', engine: 'emboss' },
+        { id: 'oilpool', name: 'Petrol Sheen', cat: 'Material & Texture', preview: '◉', engine: 'irid' },
+        { id: 'anodized', name: 'Heat Tint', cat: 'Material & Texture', preview: '▓', engine: 'irid' },
+      ];
+
+
+      // 204+ Additional Curated Styles (Total 310+)
+      const EXTRA_GROUPS = [
+        ['ASCII & Typography', [
+          ['ascii-term', 'Terminal Green', 'ascii', 'standard', [34, 197, 94]],
+          ['ascii-amber', 'Amber Phosphor', 'ascii', 'classic', [245, 158, 11]],
+          ['ascii-matrix', 'Matrix Rain', 'ascii', 'katakana', [16, 185, 129]],
+          ['ascii-binary-neon', 'Binary Neon', 'ascii', 'binary', [56, 189, 248]],
+          ['ascii-morse', 'Morse Code', 'ascii', 'dots', [226, 232, 240]],
+          ['ascii-hex', 'Hex Dump', 'ascii', 'hacker', [167, 139, 250]],
+          ['ascii-typewriter', 'Typewriter Ink', 'ascii', 'classic', [214, 211, 209]],
+          ['ascii-news', 'Newsprint ASCII', 'ascii', 'standard', [231, 229, 228]],
+          ['ascii-blue', 'Blueprint ASCII', 'ascii', 'standard', [96, 165, 250]],
+          ['ascii-cyber', 'Cyber ASCII', 'ascii', 'hacker', [244, 114, 182]],
+          ['ascii-dense', 'Dense Charcoal', 'ascii', 'classic', [203, 213, 225]],
+          ['ascii-micro', 'Micro Text', 'ascii', 'standard', [248, 250, 252]],
+          ['ascii-box', 'Box Drawing', 'ascii', 'blocks', [148, 163, 184]],
+          ['ascii-braille-bold', 'Braille Bold', 'ascii', 'braille', [255, 255, 255]],
+          ['ascii-braille-cyan', 'Braille Cyan', 'ascii', 'braille', [34, 211, 238]],
+          ['ascii-key-dark', 'Keycap Dark', 'keycap', 'standard', [226, 232, 240]],
+          ['ascii-key-blue', 'Keycap Blue', 'keycap', 'standard', [59, 130, 246]],
+          ['ascii-key-gold', 'Keycap Gold', 'keycap', 'standard', [250, 204, 21]],
+          ['ascii-mix-neon', 'Mixed Neon', 'mixed', 'hacker', [56, 189, 248]],
+          ['ascii-mix-warm', 'Mixed Warm', 'mixed', 'standard', [251, 146, 60]],
+          ['ascii-geom-mono', 'Geom Mono', 'ascii', 'geometric', [226, 232, 240]],
+          ['ascii-dots-fine', 'Micro Dots', 'ascii', 'dots', [147, 197, 253]],
+          ['ascii-crimson', 'Crimson ASCII', 'ascii', 'standard', [248, 113, 113]],
+          ['ascii-violet', 'Violet ASCII', 'ascii', 'classic', [192, 132, 252]],
+        ]],
+        ['Pixel & Retro', [
+          ['px-gameboy', 'GameBoy 4-Color', 'duotone', null, [15, 56, 15], [155, 188, 15]],
+          ['px-nes', 'NES 8-Bit', 'posterize', null, 4],
+          ['px-snes', 'SNES 16-Bit', 'posterize', null, 8],
+          ['px-c64', 'Commodore 64', 'duotone', null, [53, 40, 121], [108, 94, 181]],
+          ['px-cga', 'CGA Magenta', 'duotone', null, [0, 170, 170], [255, 85, 255]],
+          ['px-pico8', 'Pico-8 Palette', 'posterize', null, 6],
+          ['px-micro', 'Micro Pixel', 'pixel', null],
+          ['px-chunky', 'Chunky Pixel', 'mosaic', null],
+          ['px-bevel', 'Beveled Mosaic', 'mosaic', null],
+          ['px-lego-classic', 'LEGO Classic', 'lego', null],
+          ['px-lego-pastel', 'LEGO Pastel', 'lego', null],
+          ['px-iso-voxel', 'Deep Voxel', 'voxel', null],
+          ['px-hex-fine', 'Hex Fine', 'hexmosaic', null],
+          ['px-hex-large', 'Hex Large', 'hexmosaic', null],
+          ['px-led-amber', 'Amber LED', 'ledmatrix', null],
+          ['px-led-rgb', 'RGB LED Wall', 'ledmatrix', null],
+          ['px-arcade', 'Arcade CRT', 'crt', null],
+          ['px-phosphor', 'Phosphor Glow', 'edgeglow', null],
+          ['px-lcd', 'LCD Grid', 'crt', null],
+          ['px-eink', 'E-Ink Display', 'dither', null],
+          ['px-atari', 'Atari Stripes', 'crt', null],
+          ['px-tile-dark', 'Dark Tile', 'mosaic', null],
+          ['px-cube', 'Cube Grid', 'voxel', null],
+          ['px-dot-led', 'Dot Matrix LED', 'ledmatrix', null],
+        ]],
+        ['Print & Editorial', [
+          ['pr-news-cut', 'Newspaper Cutout', 'duotone', null, [28, 25, 23], [223, 217, 200]],
+          ['pr-news-half', 'News Halftone', 'halftone', null],
+          ['pr-zine', 'Vintage Zine', 'dither', null],
+          ['pr-woodcut', 'Woodcut Bold', 'dither', null],
+          ['pr-copper', 'Copperplate', 'engraving', null],
+          ['pr-stipple-fine', 'Stipple Fine', 'stipple', null],
+          ['pr-stipple-ink', 'Stipple Ink', 'stipple', null],
+          ['pr-riso-rb', 'Riso Red/Blue', 'anaglyph', null],
+          ['pr-riso-mc', 'Riso Mint/Coral', 'duotone', null, [19, 78, 74], [251, 113, 133]],
+          ['pr-riso-gn', 'Riso Gold/Navy', 'duotone', null, [15, 23, 42], [250, 204, 21]],
+          ['pr-comic-pop', 'Comic Halftone', 'comic', null],
+          ['pr-manga', 'Manga Screentone', 'halftone', null],
+          ['pr-pop4', 'Pop Art 4x', 'warhol', null],
+          ['pr-cyano-deep', 'Cyanotype Deep', 'duotone', null, [8, 28, 64], [147, 197, 253]],
+          ['pr-sepia-etch', 'Sepia Etching', 'duotone', null, [41, 28, 18], [234, 219, 194]],
+          ['pr-graphite', 'Graphite Sketch', 'sketch', null],
+          ['pr-charcoal', 'Charcoal Rub', 'crosshatch', null],
+          ['pr-linocut', 'Linocut', 'dither', null],
+          ['pr-screen3', 'Screenprint 3-Tone', 'posterize', null, 3],
+          ['pr-letterpress', 'Letterpress', 'emboss', null],
+          ['pr-duo-sunset', 'Duotone Sunset', 'duotone', null, [88, 28, 135], [251, 146, 60]],
+          ['pr-duo-emerald', 'Duotone Emerald', 'duotone', null, [6, 78, 59], [110, 231, 183]],
+          ['pr-duo-royal', 'Duotone Royal', 'duotone', null, [30, 58, 138], [191, 219, 254]],
+          ['pr-duo-crimson', 'Duotone Crimson', 'duotone', null, [69, 10, 10], [252, 165, 165]],
+          ['pr-cmyk-off', 'CMYK Offset', 'cmyk', null],
+          ['pr-hatch-dense', 'Crosshatch Dense', 'crosshatch', null],
+          ['pr-hatch-loose', 'Crosshatch Loose', 'engraving', null],
+          ['pr-blueprint-cad', 'Blueprint CAD', 'blueprint', null],
+        ]],
+        ['Geometric & Vector', [
+          ['geo-tri', 'Triangle Mesh', 'lowpoly', null],
+          ['geo-voronoi', 'Voronoi Glass', 'lowpoly', null],
+          ['geo-mandala', 'Mandala Kaleido', 'kaleido', null],
+          ['geo-octa', 'Octa Kaleidoscope', 'kaleido', null],
+          ['geo-rings', 'Concentric Rings', 'topo', null],
+          ['geo-topo-neon', 'Topo Neon', 'edgeglow', null],
+          ['geo-topo-cream', 'Topo Cream', 'topo', null],
+          ['geo-bauhaus', 'Bauhaus Grid', 'mosaic', null],
+          ['geo-iso', 'Isometric Cube', 'voxel', null],
+          ['geo-diag-hatch', 'Diagonal Hatch', 'geom', null, 'diag'],
+          ['geo-vert-slat', 'Vertical Slats', 'geom', null, 'lines'],
+          ['geo-horiz-blind', 'Horizontal Blinds', 'geom', null, 'lines'],
+          ['geo-diamond-mat', 'Diamond Matrix', 'geom', null, 'diamond'],
+          ['geo-cross-stitch', 'Cross Stitch', 'geom', null, 'cross'],
+          ['geo-truchet-maze', 'Truchet Maze', 'geom', null, 'truchet'],
+          ['geo-circuit', 'Circuit Board', 'blueprint', null],
+          ['geo-radar', 'Radar Sweep', 'topo', null],
+          ['geo-hex-wire', 'Hex Wireframe', 'hexmosaic', null],
+          ['geo-neon-wire', 'Neon Wireframe', 'neongrid', null],
+          ['geo-min-lines', 'Minimalist Lines', 'geom', null, 'lines'],
+          ['geo-droste-deep', 'Droste Deep', 'droste', null],
+          ['geo-prism-vec', 'Prism Vector', 'rgbsplit', null],
+          ['geo-lattice-fine', 'Lattice Fine', 'geom', null, 'cross'],
+          ['geo-shard', 'Crystal Shard', 'lowpoly', null],
+          ['geo-grid-blue', 'Sky Grid', 'neongrid', null],
+          ['geo-forms-bold', 'Bold Forms', 'geom', null, 'forms'],
+        ]],
+        ['Distortion & Optics', [
+          ['dist-fisheye', 'Fish Eye', 'warp', null, 'spherize'],
+          ['dist-blackhole', 'Black Hole Pinch', 'warp', null, 'pinch'],
+          ['dist-vortex', 'Vortex Swirl', 'warp', null, 'twirl'],
+          ['dist-liquid', 'Liquid Wave', 'warp', null, 'ripple'],
+          ['dist-ocean', 'Ocean Ripples', 'warp', null, 'ripple'],
+          ['dist-haze', 'Heat Haze', 'warp', null, 'smudge'],
+          ['dist-shear-l', 'Shear Left', 'warp', null, 'shear'],
+          ['dist-polar-tun', 'Polar Tunnel', 'warp', null, 'polar'],
+          ['dist-kaleido-8', 'Kaleido 8x', 'kaleido', null],
+          ['dist-barrel', 'Barrel Lens', 'warp', null, 'spherize'],
+          ['dist-zigzag-h', 'Zigzag Horizontal', 'warp', null, 'zigzag'],
+          ['dist-slit', 'Slit Scan', 'warp', null, 'smudge'],
+          ['dist-melt', 'Melt Down', 'warp', null, 'smudge'],
+          ['dist-wobble', 'Wobble Jello', 'warp', null, 'ripple'],
+          ['dist-prism-ref', 'Prism Refract', 'rgbsplit', null],
+          ['dist-chroma-lens', 'Chromatic Lens', 'rgbsplit', null],
+          ['dist-radial-z', 'Radial Zoom', 'blur', null, 'radial'],
+          ['dist-dreamy', 'Dreamy Soft', 'blur', null, 'gauss'],
+          ['dist-tilt-mini', 'Tilt Miniature', 'blur', null, 'tilt'],
+          ['dist-motion-h', 'Motion Pan', 'blur', null, 'motion'],
+          ['dist-spiral', 'Spiral Twist', 'warp', null, 'twirl'],
+          ['dist-pinch-deep', 'Deep Pinch', 'warp', null, 'pinch'],
+          ['dist-mirror', 'Mirror Split', 'kaleido', null],
+          ['dist-glass-orb2', 'Orb Refract', 'warp', null, 'spherize'],
+        ]],
+        ['Glitch & Signal', [
+          ['gl-vhs', 'VHS Tracking', 'crt', null],
+          ['gl-bad-sig', 'Bad Signal', 'glitch', null],
+          ['gl-snow', 'Static Snow', 'dither', null],
+          ['gl-rgb-heavy', 'RGB Shift Heavy', 'rgbsplit', null],
+          ['gl-rgb-micro', 'RGB Shift Micro', 'rgbsplit', null],
+          ['gl-3d-rc', 'Cyan/Red 3D', 'anaglyph', null],
+          ['gl-sort-h', 'Pixel Sort H', 'pixelsort', null],
+          ['gl-sort-v', 'Pixel Sort V', 'pixelsort', null],
+          ['gl-mosh-blk', 'Datamosh Blocks', 'mosaic', null],
+          ['gl-scan-heavy', 'Scanline Heavy', 'crt', null],
+          ['gl-scan-amber', 'Scanline Amber', 'duotone', null, [28, 18, 4], [251, 191, 36]],
+          ['gl-nightvis', 'Night Vision', 'duotone', null, [5, 25, 10], [74, 222, 128]],
+          ['gl-thermal-flir', 'Thermal FLIR', 'thermal', null],
+          ['gl-thermal-arc', 'Thermal Arctic', 'duotone', null, [15, 23, 42], [125, 211, 252]],
+          ['gl-infrared', 'Infrared False', 'irid', null],
+          ['gl-xray', 'X-Ray Negative', 'duotone', null, [226, 232, 240], [15, 23, 42]],
+          ['gl-uv', 'Forensics UV', 'edgeglow', null],
+          ['gl-radar-th', 'Radar Thermal', 'thermal', null],
+          ['gl-slice', 'Glitch Slice', 'warp', null, 'smudge'],
+          ['gl-corrupt', 'Corrupted JPEG', 'posterize', null, 5],
+          ['gl-telemetry', 'Telemetry HUD', 'blueprint', null],
+          ['gl-vapor', 'Vaporwave VHS', 'duotone', null, [49, 10, 92], [244, 114, 182]],
+          ['gl-neon-edge', 'Neon Edge', 'edgeglow', null],
+          ['gl-crt-blue', 'CRT Cyan', 'duotone', null, [8, 24, 38], [34, 211, 238]],
+          ['gl-lofi-tape', 'Lo-Fi Tape', 'lofi', null],
+          ['gl-beacon-pulse', 'Beacon Pulse', 'edgeglow', null],
+        ]],
+        ['Glass & Materials', [
+          ['mat-frost-ice', 'Frosted Ice', 'glass', null, 'frosted'],
+          ['mat-heavy-frost', 'Heavy Frost', 'glass', null, 'frosted'],
+          ['mat-cathedral', 'Cathedral Glass', 'lowpoly', null],
+          ['mat-shatter-m', 'Shattered Mirror', 'glass', null, 'shatter'],
+          ['mat-fluted-v', 'Fluted Vertical', 'glass', null, 'fluted'],
+          ['mat-fluted-w', 'Fluted Wide', 'glass', null, 'fluted'],
+          ['mat-reed-fine', 'Cross Reeded Fine', 'glass', null, 'crossreed'],
+          ['mat-hammer-gold', 'Hammered Gold', 'glass', null, 'hammered'],
+          ['mat-hammer-clr', 'Hammered Clear', 'glass', null, 'hammered'],
+          ['mat-diamond-cut', 'Diamond Cut', 'glass', null, 'diamond'],
+          ['mat-bubble', 'Bubble Wrap', 'glass', null, 'bubbles'],
+          ['mat-rain', 'Rainy Window', 'glass', null, 'frosted'],
+          ['mat-oil-slick', 'Oil Slick', 'irid', null],
+          ['mat-chrome-mir', 'Chrome Mirror', 'emboss', null],
+          ['mat-steel', 'Brushed Steel', 'duotone', null, [30, 41, 59], [203, 213, 225]],
+          ['mat-gold-leaf', 'Gold Leaf', 'duotone', null, [66, 32, 6], [253, 224, 71]],
+          ['mat-copper-sh', 'Copper Sheen', 'duotone', null, [67, 20, 7], [253, 186, 116]],
+          ['mat-pearl', 'Iridescent Pearl', 'irid', null],
+          ['mat-anod-blue', 'Anodized Blue', 'duotone', null, [15, 23, 42], [96, 165, 250]],
+          ['mat-anod-vio', 'Anodized Violet', 'duotone', null, [46, 16, 101], [192, 132, 252]],
+          ['mat-mercury', 'Liquid Mercury', 'emboss', null],
+          ['mat-lava', 'Molten Lava', 'thermal', null],
+          ['mat-marble-v', 'Marble Vein', 'topo', null],
+          ['mat-granite', 'Granite Grain', 'stipple', null],
+          ['mat-emboss-hi', 'Emboss High', 'emboss', null],
+          ['mat-bas-relief', 'Bas Relief', 'emboss', null],
+          ['mat-prism-g', 'Glass Prism', 'rgbsplit', null],
+          ['mat-ice-crk', 'Ice Crackle', 'glass', null, 'shatter'],
+        ]],
+        ['Film & Color', [
+          ['flm-kodak', 'Kodachrome', 'duotone', null, [30, 18, 12], [254, 215, 170]],
+          ['flm-polaroid', 'Polaroid 600', 'duotone', null, [24, 34, 48], [241, 245, 249]],
+          ['flm-velvia', 'Fuji Velvia', 'posterize', null, 9],
+          ['flm-cinestill', 'Cinestill 800T', 'duotone', null, [12, 34, 58], [253, 186, 116]],
+          ['flm-noir', 'Noir Contrast', 'duotone', null, [0, 0, 0], [255, 255, 255]],
+          ['flm-silver', 'Silver Gelatin', 'duotone', null, [18, 18, 22], [228, 228, 231]],
+          ['flm-bleach', 'Bleach Bypass', 'posterize', null, 6],
+          ['flm-cross', 'Cross Process', 'irid', null],
+          ['flm-golden', 'Golden Hour', 'duotone', null, [56, 24, 8], [254, 240, 138]],
+          ['flm-bluehr', 'Blue Hour', 'duotone', null, [10, 22, 54], [147, 197, 253]],
+          ['flm-cp2077', 'Cyberpunk 2077', 'duotone', null, [15, 10, 45], [34, 211, 238]],
+          ['flm-synth', 'Synthwave Sunset', 'duotone', null, [74, 4, 78], [251, 146, 60]],
+          ['flm-pastel', 'Pastel Dream', 'duotone', null, [109, 40, 217], [249, 168, 212]],
+          ['flm-toxic', 'Toxic Neon', 'duotone', null, [6, 40, 12], [163, 230, 53]],
+          ['flm-ocean', 'Deep Ocean', 'duotone', null, [8, 47, 73], [103, 232, 249]],
+          ['flm-forest', 'Forest Moss', 'duotone', null, [20, 45, 24], [134, 239, 172]],
+          ['flm-desert', 'Desert Sand', 'duotone', null, [69, 39, 18], [253, 230, 138]],
+          ['flm-solar', 'Solarize', 'irid', null],
+          ['flm-post3', 'Posterize 3-Tone', 'posterize', null, 3],
+          ['flm-post6', 'Posterize 6-Tone', 'posterize', null, 6],
+          ['flm-sky', 'Duotone Sky', 'duotone', null, [12, 74, 110], [224, 242, 254]],
+          ['flm-invert', 'Invert Negative', 'duotone', null, [248, 250, 252], [15, 23, 42]],
+          ['flm-highkey', 'High Key White', 'duotone', null, [100, 116, 139], [255, 255, 255]],
+          ['flm-mono-ink', 'Monochrome Ink', 'duotone', null, [15, 23, 42], [241, 245, 249]],
+        ]],
+      ];
+
+      EXTRA_GROUPS.forEach(([cat, list]) => {
+        list.forEach(([id, name, engine, set, arg1, arg2]) => {
+          const obj = { id, name, cat, engine };
+          if (set) obj.set = set;
+          if (engine === 'duotone' && arg1 && arg2) { obj.c1 = arg1; obj.c2 = arg2; }
+          else if (engine === 'posterize' && typeof arg1 === 'number') obj.levels = arg1;
+          else if (engine === 'warp' && arg1) obj.warp = arg1;
+          else if (engine === 'glass' && arg1) obj.gtype = arg1;
+          else if (engine === 'blur' && arg1) obj.btype = arg1;
+          else if (engine === 'geom' && arg1) obj.shape = arg1;
+          else if (engine === 'ascii' && arg1) obj.tint = arg1;
+          STYLES.push(obj);
+        });
+      });
+
+      const state = {
+        styleId: 'mixed',
+        backdropMode: 'blurred',
+        backdropBlur: 14,
+        backdropOpacity: 55,
+        fontSize: 12,
+        charPreset: 'standard',
+        customChars: CHAR_SETS.standard,
+        charOpacity: 100,
+        invertMap: false,
+        brightness: 0,
+        contrast: 10,
+        colorPreset: 'none',
+        saturation: 100,
+        hueRotate: 0,
+        invertImg: false,
+        fxScanlines: 0,
+        fxVignette: 15,
+        fxRgbSplit: 0,
+        fxGrain: 0,
+        animated: false,
+        animType: 'shimmer',
+        animSpeed: 4,
+        overlayText: '',
+        overlayFont: 'sans',
+        overlaySize: 48,
+        overlayX: 50,
+        overlayY: 84,
+        maskEnabled: false,
+        maskBrush: 44,
+        compare: false,
+        comparePos: 0.5,
+        zoom: 1,
+      };
+
+      let sourceImg = null;
+      let lastAsciiGrid = [];
+      let historyStack = [];
+      let historyIdx = -1;
+      let animTick = 0;
+      let animRaf = null;
+
+      // Populate left styles & right styleSelect
+      const stylesContainer = document.getElementById('stylesContainer');
+      const styleSelect = document.getElementById('styleSelect');
+
+
+      function renderAllStyleThumbs() {
+        if (!sourceImg) return;
+        const tw = 96, th = 54;
+        const sc = document.createElement('canvas');
+        sc.width = tw; sc.height = th;
+        const sg = sc.getContext('2d', { willReadFrequently: true });
+        sg.drawImage(sourceImg, 0, 0, tw, th);
+        const sdata = sg.getImageData(0, 0, tw, th).data;
+
+        const thumbs = Array.from(document.querySelectorAll('canvas[data-thumb]'));
+        let tIdx = 0;
+        function renderBatch() {
+          const end = Math.min(thumbs.length, tIdx + 24);
+          for (; tIdx < end; tIdx++) {
+            const tc = thumbs[tIdx];
+          const st = STYLES.find(x => x.id === tc.dataset.thumb);
+          if (!st) return;
+          const tg = tc.getContext('2d');
+          tg.clearRect(0, 0, tw, th);
+          const eng = st.engine || 'ascii';
+
+          if (eng === 'thermal' || eng === 'irid' || eng === 'duotone' || eng === 'posterize' || eng === 'emboss' || eng === 'edgeglow' || eng === 'anaglyph' || eng === 'rgbsplit' || eng === 'warp' || eng === 'glass' || eng === 'kaleido') {
+            const out = tg.createImageData(tw, th);
+            const od = out.data;
+            for (let y = 0; y < th; y++) {
+              for (let x = 0; x < tw; x++) {
+                let sx = x, sy = y;
+                if (eng === 'warp') {
+                  if (st.warp === 'twirl') sx = (x + Math.sin(y * 0.15) * 10 + tw) % tw;
+                  else if (st.warp === 'ripple' || st.warp === 'zigzag') sy = (y + Math.sin(x * 0.25) * 6 + th) % th;
+                  else if (st.warp === 'shear') sx = (x + y * 0.4) % tw;
+                  else if (st.warp === 'pinch' || st.warp === 'spherize') {
+                    const dx = x - tw / 2, dy = y - th / 2;
+                    sx = Math.max(0, Math.min(tw - 1, tw / 2 + dx * (st.warp === 'pinch' ? 1.3 : 0.7)));
+                    sy = Math.max(0, Math.min(th - 1, th / 2 + dy * (st.warp === 'pinch' ? 1.3 : 0.7)));
+                  }
+                } else if (eng === 'glass') {
+                  sx = Math.max(0, Math.min(tw - 1, x + Math.sin(x * 0.45) * 5));
+                  sy = Math.max(0, Math.min(th - 1, y + Math.cos(y * 0.45) * 4));
+                } else if (eng === 'kaleido') {
+                  sx = x < tw / 2 ? x : tw - 1 - x;
+                  sy = y < th / 2 ? y : th - 1 - y;
+                }
+                const si = ((sy | 0) * tw + (sx | 0)) * 4;
+                const R = sdata[si], G = sdata[si + 1], B = sdata[si + 2];
+                const norm = (0.299 * R + 0.587 * G + 0.114 * B) / 255;
+                const oi = (y * tw + x) * 4;
+                if (eng === 'thermal') {
+                  od[oi] = Math.min(255, norm * 500); od[oi + 1] = Math.max(0, (norm - 0.3) * 380); od[oi + 2] = Math.sin(norm * 3.14) * 200;
+                } else if (eng === 'irid') {
+                  od[oi] = 127 + 127 * Math.sin(norm * 6.28); od[oi + 1] = 127 + 127 * Math.sin(norm * 6.28 + 2.1); od[oi + 2] = 127 + 127 * Math.sin(norm * 6.28 + 4.2);
+                } else if (eng === 'duotone') {
+                  const c1 = st.c1 || [15, 23, 42], c2 = st.c2 || [56, 189, 248];
+                  od[oi] = c1[0] + (c2[0] - c1[0]) * norm; od[oi + 1] = c1[1] + (c2[1] - c1[1]) * norm; od[oi + 2] = c1[2] + (c2[2] - c1[2]) * norm;
+                } else if (eng === 'emboss' || eng === 'edgeglow') {
+                  const si2 = (Math.max(0, y - 1) * tw + Math.max(0, x - 1)) * 4;
+                  const l2 = (0.299 * sdata[si2] + 0.587 * sdata[si2 + 1] + 0.114 * sdata[si2 + 2]) / 255;
+                  const d = Math.abs(norm - l2) * 5;
+                  od[oi] = eng === 'emboss' ? 128 + (norm - l2) * 300 : d * 90;
+                  od[oi + 1] = eng === 'emboss' ? 128 + (norm - l2) * 300 : d * 190;
+                  od[oi + 2] = eng === 'emboss' ? 128 + (norm - l2) * 300 : d * 255;
+                } else if (eng === 'anaglyph' || eng === 'rgbsplit') {
+                  const siL = (y * tw + Math.max(0, x - 4)) * 4, siR = (y * tw + Math.min(tw - 1, x + 4)) * 4;
+                  od[oi] = sdata[siL]; od[oi + 1] = G; od[oi + 2] = sdata[siR + 2];
+                } else if (eng === 'posterize') {
+                  od[oi] = Math.round(R / 64) * 64; od[oi + 1] = Math.round(G / 64) * 64; od[oi + 2] = Math.round(B / 64) * 64;
+                } else {
+                  od[oi] = R; od[oi + 1] = G; od[oi + 2] = B;
+                }
+                od[oi + 3] = 255;
+              }
+            }
+            tg.putImageData(out, 0, 0);
+          } else if (eng === 'blur') {
+            tg.filter = 'blur(2.5px)'; tg.drawImage(sc, 0, 0); tg.filter = 'none';
+          } else if (eng === 'warhol') {
+            const ts = ['#ef4444', '#3b82f6', '#eab308', '#ec4899'];
+            for (let q = 0; q < 4; q++) {
+              const qx = (q % 2) * (tw / 2), qy = Math.floor(q / 2) * (th / 2);
+              tg.drawImage(sc, qx, qy, tw / 2, th / 2);
+              tg.globalCompositeOperation = 'multiply'; tg.fillStyle = ts[q]; tg.fillRect(qx, qy, tw / 2, th / 2); tg.globalCompositeOperation = 'source-over';
+            }
+          } else {
+            const step = 6;
+            const chs = (st.set && CHAR_SETS[st.set]) || '@#X+:.';
+            tg.fillStyle = '#040406'; tg.fillRect(0, 0, tw, th);
+            tg.font = 'bold 6px monospace'; tg.textBaseline = 'top';
+            for (let y = 0; y < th; y += step) {
+              for (let x = 0; x < tw; x += step) {
+                const i = (y * tw + x) * 4;
+                const R = sdata[i], G = sdata[i + 1], B = sdata[i + 2];
+                const norm = (0.299 * R + 0.587 * G + 0.114 * B) / 255;
+                if (eng === 'pixel' || eng === 'mosaic' || eng === 'lego' || eng === 'voxel') {
+                  tg.fillStyle = `rgb(${R},${G},${B})`;
+                  tg.fillRect(x, y, eng === 'mosaic' ? step - 1 : step, eng === 'mosaic' ? step - 1 : step);
+                } else if (eng === 'halftone' || eng === 'ledmatrix' || eng === 'hexmosaic' || eng === 'stipple' || eng === 'cmyk') {
+                  tg.fillStyle = eng === 'halftone' ? '#fff' : `rgb(${R},${G},${B})`;
+                  tg.beginPath(); tg.arc(x + step / 2, y + step / 2, Math.max(1, norm * step * 0.45), 0, Math.PI * 2); tg.fill();
+                } else if (eng === 'dither') {
+                  tg.fillStyle = norm > (((x + y) / step) % 2 === 0 ? 0.42 : 0.62) ? '#fff' : '#040406';
+                  tg.fillRect(x, y, step, step);
+                } else if (eng === 'sketch' || eng === 'engraving' || eng === 'crosshatch' || eng === 'geom') {
+                  tg.strokeStyle = `rgb(${R},${G},${B})`; tg.lineWidth = 1;
+                  tg.beginPath(); tg.moveTo(x, y + step); tg.lineTo(x + step, y); tg.stroke();
+                } else {
+                  const ch = chs[Math.min(chs.length - 1, Math.floor((1 - norm) * (chs.length - 1)))];
+                  tg.fillStyle = `rgb(${R},${G},${B})`;
+                  tg.fillText(ch, x, y);
+                }
+              }
+            }
+          }
+          }
+          if (tIdx < thumbs.length) requestAnimationFrame(renderBatch);
+        }
+        requestAnimationFrame(renderBatch);
+      }
+
+      let activeCat = 'all';
+      let favs = new Set(JSON.parse(localStorage.getItem('wonderimage_favs') || '[]'));
+
+      function renderCatChips() {
+        const wrap = document.getElementById('catChips');
+        wrap.innerHTML = '';
+        const cats = ['all', 'favs', ...new Set(STYLES.map(s => s.cat))];
+        cats.forEach(c => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'cat-chip' + (activeCat === c ? ' active' : '');
+          b.textContent = c === 'all' ? 'All' : (c === 'favs' ? '★ Favs' : c);
+          b.addEventListener('click', () => { activeCat = c; renderCatChips(); buildStyleLists(document.getElementById('styleSearch').value); });
+          wrap.appendChild(b);
+        });
+      }
+
+      function buildStyleLists(filter = '') {
+        stylesContainer.innerHTML = '';
+        styleSelect.innerHTML = '';
+        const q = filter.trim().toLowerCase();
+        const cats = [...new Set(STYLES.map(s => s.cat))];
+        cats.forEach(cat => {
+          if (activeCat !== 'all' && activeCat !== 'favs' && activeCat !== cat) return;
+          const items = STYLES.filter(s => {
+            if (s.cat !== cat) return false;
+            if (activeCat === 'favs' && !favs.has(s.id)) return false;
+            return !q || s.name.toLowerCase().includes(q) || s.cat.toLowerCase().includes(q);
+          });
+          if (!items.length) return;
+          const h = document.createElement('div');
+          h.className = 'cat-title';
+          h.textContent = cat;
+          stylesContainer.appendChild(h);
+          const grid = document.createElement('div');
+          grid.className = 'styles-grid';
+          items.forEach(s => {
+            const card = document.createElement('div');
+            card.className = 'style-card' + (s.id === state.styleId ? ' active' : '');
+            card.style.cursor = 'pointer';
+            card.innerHTML = `<button type="button" class="fav-star ${favs.has(s.id) ? 'on' : ''}" title="Favorite">★</button><div class="style-thumb"><canvas width="96" height="54" data-thumb="${s.id}"></canvas></div><div class="style-name">${s.name}</div>`;
+            card.querySelector('.fav-star').addEventListener('click', ev => {
+              ev.stopPropagation();
+              if (favs.has(s.id)) favs.delete(s.id); else favs.add(s.id);
+              localStorage.setItem('wonderimage_favs', JSON.stringify([...favs]));
+              buildStyleLists(document.getElementById('styleSearch').value);
+            });
+            card.addEventListener('click', () => selectStyle(s.id));
+            grid.appendChild(card);
+          });
+          stylesContainer.appendChild(grid);
+        });
+        STYLES.forEach(s => {
+          const opt = document.createElement('option');
+          opt.value = s.id;
+          opt.textContent = s.name;
+          if (s.id === state.styleId) opt.selected = true;
+          styleSelect.appendChild(opt);
+        });
+        renderAllStyleThumbs();
+      }
+
+      function selectStyle(id) {
+        state.styleId = id;
+        const st = STYLES.find(s => s.id === id) || STYLES[0];
+        if (st.set && CHAR_SETS[st.set]) {
+          state.charPreset = st.set;
+          state.customChars = CHAR_SETS[st.set];
+          document.getElementById('charPreset').value = st.set;
+          document.getElementById('customChars').value = state.customChars;
+        }
+        document.getElementById('flowStyleName').textContent = `${st.name} (${st.cat})`;
+        buildStyleLists(document.getElementById('styleSearch').value);
+        pushHistory();
+        render();
+      }
+
+      function pushHistory() {
+        const snap = JSON.stringify(state);
+        if (historyIdx >= 0 && historyStack[historyIdx] === snap) return;
+        historyStack = historyStack.slice(0, historyIdx + 1);
+        historyStack.push(snap);
+        historyIdx = historyStack.length - 1;
+        document.getElementById('btnUndo').disabled = historyIdx <= 0;
+        document.getElementById('btnRedo').disabled = historyIdx >= historyStack.length - 1;
+      }
+
+      function applySnapshot(snap) {
+        Object.assign(state, JSON.parse(snap));
+        syncUI();
+        buildStyleLists(document.getElementById('styleSearch').value);
+        render();
+      }
+
+      function mapColor(r, g, b) {
+        if (state.colorPreset === 'bw') {
+          const l = Math.round(0.299 * r + 0.587 * g + 0.114 * b);
+          return [l, l, l];
+        }
+        if (state.colorPreset === 'matrix') {
+          const l = Math.round(0.299 * r + 0.587 * g + 0.114 * b);
+          return [Math.round(l * 0.15), Math.min(255, Math.round(l * 1.25)), Math.round(l * 0.35)];
+        }
+        if (state.colorPreset === 'cyber') {
+          return [Math.min(255, Math.round(r * 1.2)), Math.round(g * 0.7), Math.min(255, Math.round(b * 1.35))];
+        }
+        if (state.colorPreset === 'sepia') {
+          return [
+            Math.min(255, Math.round(r * 0.393 + g * 0.769 + b * 0.189)),
+            Math.min(255, Math.round(r * 0.349 + g * 0.686 + b * 0.168)),
+            Math.min(255, Math.round(r * 0.272 + g * 0.534 + b * 0.131)),
+          ];
+        }
+        if (state.colorPreset === 'ice') {
+          return [Math.round(r * 0.65), Math.min(255, Math.round(g * 1.05)), Math.min(255, Math.round(b * 1.35))];
+        }
+        if (state.colorPreset === 'fire') {
+          return [Math.min(255, Math.round(r * 1.35)), Math.round(g * 0.78), Math.round(b * 0.3)];
+        }
+        return [r, g, b];
+      }
+
+      function render() {
+        if (!sourceImg) return;
+        const maxDim = 900;
+        const sw = sourceImg.videoWidth || sourceImg.naturalWidth || sourceImg.width;
+        const sh = sourceImg.videoHeight || sourceImg.naturalHeight || sourceImg.height;
+        if (!sw || !sh) return;
+        const scale = Math.min(maxDim / sw, maxDim / sh, 1);
+        const w = Math.max(200, Math.round(sw * scale));
+        const h = Math.max(200, Math.round(sh * scale));
+        if (canvas.width !== w || canvas.height !== h) {
+          canvas.width = w; canvas.height = h;
+          maskCanvas.width = w; maskCanvas.height = h;
+          document.getElementById('flowOutName').textContent = `${w} × ${h} · PNG / TXT / SVG`;
+        }
+
+        // Sample source pixels
+        const srcC = document.createElement('canvas');
+        srcC.width = w; srcC.height = h;
+        const sctx = srcC.getContext('2d', { willReadFrequently: true });
+        sctx.filter = `saturate(${state.saturation}%) hue-rotate(${state.hueRotate}deg) ${state.invertImg ? 'invert(1)' : ''}`;
+        sctx.drawImage(sourceImg, 0, 0, w, h);
+        const srcData = sctx.getImageData(0, 0, w, h).data;
+
+        ctx.clearRect(0, 0, w, h);
+
+        // Backdrop
+        if (state.backdropMode === 'black') {
+          ctx.fillStyle = '#040406';
+          ctx.fillRect(0, 0, w, h);
+        } else if (state.backdropMode === 'blurred' || state.backdropMode === 'original') {
+          ctx.save();
+          ctx.globalAlpha = state.backdropOpacity / 100;
+          if (state.backdropMode === 'blurred' && state.backdropBlur > 0) {
+            ctx.filter = `blur(${state.backdropBlur}px)`;
+          }
+          ctx.drawImage(srcC, 0, 0, w, h);
+          ctx.restore();
+        }
+
+        const styleObj = STYLES.find(s => s.id === state.styleId) || STYLES[0];
+        const eng = styleObj.engine || 'ascii';
+        const cell = Math.max(5, Number(state.fontSize));
+        const chars = state.customChars || '@#S08Xx+=-;:.';
+        const cFactor = (259 * (state.contrast + 255)) / (255 * (259 - state.contrast));
+        lastAsciiGrid = [];
+
+        const getPx = (px, py) => {
+          const cx = Math.max(0, Math.min(w - 1, px | 0));
+          const cy = Math.max(0, Math.min(h - 1, py | 0));
+          const i = (cy * w + cx) * 4;
+          let [R, G, B] = mapColor(srcData[i], srcData[i + 1], srcData[i + 2]);
+          let lum = 0.299 * R + 0.587 * G + 0.114 * B;
+          lum = Math.max(0, Math.min(255, cFactor * (lum - 128) + 128 + state.brightness));
+          let norm = lum / 255;
+          if (state.invertMap) norm = 1 - norm;
+          return { R, G, B, lum, norm };
+        };
+
+        ctx.save();
+        ctx.globalAlpha = state.charOpacity / 100;
+
+        if (eng === 'warp' || eng === 'glass' || eng === 'emboss' || eng === 'thermal' || eng === 'irid' || eng === 'duotone' || eng === 'posterize' || eng === 'pixelsort' || eng === 'anaglyph' || eng === 'rgbsplit' || eng === 'kaleido' || eng === 'edgeglow') {
+          const out = ctx.createImageData(w, h);
+          const od = out.data;
+          const cx0 = w / 2, cy0 = h / 2, maxR = Math.min(w, h) * 0.5;
+          for (let y = 0; y < h; y++) {
+            for (let x = 0; x < w; x++) {
+              let sx = x, sy = y;
+              if (eng === 'warp') {
+                const dx = x - cx0, dy = y - cy0, dist = Math.hypot(dx, dy), ang = Math.atan2(dy, dx);
+                if (styleObj.warp === 'twirl' && dist < maxR) {
+                  const a2 = ang + (1 - dist / maxR) * 2.4;
+                  sx = cx0 + Math.cos(a2) * dist; sy = cy0 + Math.sin(a2) * dist;
+                } else if (styleObj.warp === 'pinch' && dist < maxR) {
+                  const d2 = Math.pow(dist / maxR, 1.55) * maxR;
+                  sx = cx0 + Math.cos(ang) * d2; sy = cy0 + Math.sin(ang) * d2;
+                } else if (styleObj.warp === 'spherize' && dist < maxR) {
+                  const d2 = Math.pow(dist / maxR, 0.65) * maxR;
+                  sx = cx0 + Math.cos(ang) * d2; sy = cy0 + Math.sin(ang) * d2;
+                } else if (styleObj.warp === 'ripple') {
+                  sx = x + Math.sin(y * 0.06 + animTick * 0.1) * 14;
+                  sy = y + Math.cos(x * 0.06 + animTick * 0.1) * 14;
+                } else if (styleObj.warp === 'zigzag') {
+                  sx = x + Math.sin(dist * 0.08) * 16;
+                } else if (styleObj.warp === 'shear') {
+                  sx = x + (y - cy0) * 0.28;
+                } else if (styleObj.warp === 'polar') {
+                  sx = ((ang + Math.PI) / (2 * Math.PI)) * w;
+                  sy = (dist / maxR) * h;
+                } else if (styleObj.warp === 'smudge') {
+                  sx = x + Math.sin(y * 0.03) * 24;
+                }
+              } else if (eng === 'glass') {
+                const gt = styleObj.gtype;
+                if (gt === 'fluted') sx = x + Math.sin(x * 0.32) * 12;
+                else if (gt === 'crossreed') { sx = x + Math.sin(x * 0.25) * 9; sy = y + Math.sin(y * 0.25) * 9; }
+                else if (gt === 'frosted') { sx = x + ((Math.sin(x * 12.9898 + y * 78.233) * 43758.5453) % 1 - 0.5) * 16; sy = y + ((Math.cos(x * 39.346 + y * 11.135) * 23421.631) % 1 - 0.5) * 16; }
+                else if (gt === 'hammered') { sx = x + Math.sin(x * 0.15) * Math.cos(y * 0.15) * 16; sy = y + Math.cos(x * 0.15) * 14; }
+                else if (gt === 'diamond' || gt === 'chevron') { sx = x + ((Math.abs((x % 32) - 16) - 8) * 1.4); sy = y + ((Math.abs((y % 32) - 16) - 8) * 1.1); }
+                else if (gt === 'shatter') { const b = Math.floor(x / 48) * 7 + Math.floor(y / 48) * 13; sx = x + Math.sin(b) * 18; sy = y + Math.cos(b) * 18; }
+                else { sx = x + Math.sin((x + y) * 0.09) * 11; sy = y + Math.cos((x - y) * 0.09) * 11; }
+              } else if (eng === 'kaleido') {
+                const dx = x - cx0, dy = y - cy0, dist = Math.hypot(dx, dy);
+                let ang = Math.abs(Math.atan2(dy, dx)) % (Math.PI / 3);
+                if (ang > Math.PI / 6) ang = Math.PI / 3 - ang;
+                sx = cx0 + Math.cos(ang) * dist; sy = cy0 + Math.sin(ang) * dist;
+              }
+
+              const { R, G, B, lum, norm } = getPx(sx, sy);
+              const oi = (y * w + x) * 4;
+              if (eng === 'thermal') {
+                od[oi] = Math.min(255, Math.round(norm * 510));
+                od[oi + 1] = Math.min(255, Math.max(0, Math.round((norm - 0.35) * 420)));
+                od[oi + 2] = Math.round(Math.sin(norm * Math.PI) * 220);
+              } else if (eng === 'irid') {
+                od[oi] = Math.round(127 + 127 * Math.sin(norm * 6.28 + 0));
+                od[oi + 1] = Math.round(127 + 127 * Math.sin(norm * 6.28 + 2.09));
+                od[oi + 2] = Math.round(127 + 127 * Math.sin(norm * 6.28 + 4.18));
+              } else if (eng === 'duotone') {
+                const c1 = styleObj.c1 || [15, 23, 42], c2 = styleObj.c2 || [56, 189, 248];
+                od[oi] = Math.round(c1[0] + (c2[0] - c1[0]) * norm);
+                od[oi + 1] = Math.round(c1[1] + (c2[1] - c1[1]) * norm);
+                od[oi + 2] = Math.round(c1[2] + (c2[2] - c1[2]) * norm);
+              } else if (eng === 'posterize') {
+                const lv = styleObj.levels || 4;
+                const q = f => Math.round(Math.floor(f / 255 * lv) / Math.max(1, lv - 1) * 255);
+                od[oi] = q(R); od[oi + 1] = q(G); od[oi + 2] = q(B);
+              } else if (eng === 'emboss' || eng === 'edgeglow') {
+                const p2 = getPx(x - 1, y - 1);
+                const diff = Math.abs(lum - p2.lum) * 2.6;
+                if (eng === 'emboss') {
+                  const v = Math.max(0, Math.min(255, 128 + (lum - p2.lum) * 2));
+                  od[oi] = v; od[oi + 1] = v; od[oi + 2] = v;
+                } else {
+                  od[oi] = styleObj.mono ? diff : Math.min(255, diff * 0.4);
+                  od[oi + 1] = styleObj.mono ? diff : Math.min(255, diff * 0.9);
+                  od[oi + 2] = Math.min(255, diff * 1.4);
+                }
+              } else if (eng === 'anaglyph' || eng === 'rgbsplit') {
+                const off = eng === 'anaglyph' ? 8 : 6;
+                const pL = getPx(x - off, y), pR = getPx(x + off, y);
+                od[oi] = pL.R; od[oi + 1] = G; od[oi + 2] = pR.B;
+              } else {
+                od[oi] = R; od[oi + 1] = G; od[oi + 2] = B;
+              }
+              od[oi + 3] = 255;
+            }
+          }
+          ctx.putImageData(out, 0, 0);
+        } else if (eng === 'blur') {
+          ctx.filter = styleObj.btype === 'gauss' ? 'blur(8px)' : 'blur(4px)';
+          ctx.drawImage(srcC, 0, 0, w, h);
+          ctx.filter = 'none';
+          if (styleObj.btype === 'tilt') {
+            ctx.save();
+            ctx.beginPath(); ctx.rect(0, h * 0.35, w, h * 0.3); ctx.clip();
+            ctx.drawImage(srcC, 0, 0, w, h);
+            ctx.restore();
+          }
+        } else if (eng === 'warhol') {
+          const tints = ['#ef4444', '#3b82f6', '#eab308', '#ec4899'];
+          const hw = w / 2, hh = h / 2;
+          for (let q = 0; q < 4; q++) {
+            const qx = (q % 2) * hw, qy = Math.floor(q / 2) * hh;
+            ctx.drawImage(srcC, qx, qy, hw, hh);
+            ctx.globalCompositeOperation = 'multiply';
+            ctx.fillStyle = tints[q];
+            ctx.fillRect(qx, qy, hw, hh);
+            ctx.globalCompositeOperation = 'source-over';
+          }
+        } else if (eng === 'droste') {
+          ctx.drawImage(srcC, 0, 0, w, h);
+          for (let k = 1; k <= 5; k++) {
+            const s = Math.pow(0.65, k);
+            ctx.drawImage(srcC, (w * (1 - s)) / 2, (h * (1 - s)) / 2, w * s, h * s);
+          }
+        } else {
+          // Grid-based engines: ascii, mixed, keycap, pixel, mosaic, lego, voxel, hexmosaic, ledmatrix, dither, halftone, geom, sketch, etc.
+          ctx.font = `bold ${cell}px "Courier New", monospace`;
+          ctx.textBaseline = 'top';
+          const cols = Math.floor(w / cell);
+          const rows = Math.floor(h / cell);
+          for (let r = 0; r < rows; r++) {
+            const rowArr = [];
+            for (let c = 0; c < cols; c++) {
+              const px = Math.min(w - 1, Math.floor((c + 0.5) * cell));
+              const py = Math.min(h - 1, Math.floor((r + 0.5) * cell));
+              let { R, G, B, norm } = getPx(px, py);
+
+              if (state.animated) {
+                if (state.animType === 'shimmer') norm = Math.max(0, Math.min(1, norm + Math.sin(animTick * 0.12 + c * 0.3 + r * 0.2) * 0.14));
+                else if (state.animType === 'wave') norm = Math.max(0, Math.min(1, norm + Math.sin(animTick * 0.15 + r * 0.35) * 0.18));
+                else if (state.animType === 'rain') norm = Math.max(0, Math.min(1, norm + (((c * 13 + Math.floor(animTick * 0.4)) % 17 === r % 17) ? 0.35 : -0.05)));
+              }
+
+              const chIdx = Math.min(chars.length - 1, Math.max(0, Math.floor((1 - norm) * (chars.length - 1))));
+              const ch = chars[chIdx];
+              const color = `rgb(${R},${G},${B})`;
+              rowArr.push({ ch, color });
+              const x = c * cell, y = r * cell;
+
+              if (eng === 'pixel' || eng === 'mosaic') {
+                ctx.fillStyle = color;
+                ctx.fillRect(x, y, eng === 'mosaic' ? cell - 2 : cell, eng === 'mosaic' ? cell - 2 : cell);
+              } else if (eng === 'lego') {
+                ctx.fillStyle = color;
+                ctx.fillRect(x, y, cell - 1, cell - 1);
+                ctx.fillStyle = 'rgba(255,255,255,0.28)';
+                ctx.beginPath(); ctx.arc(x + cell / 2, y + cell / 2, cell * 0.26, 0, Math.PI * 2); ctx.fill();
+              } else if (eng === 'voxel') {
+                ctx.fillStyle = color;
+                const lift = Math.round(norm * 6);
+                ctx.fillRect(x - lift, y - lift, cell - 1, cell - 1);
+              } else if (eng === 'hexmosaic') {
+                ctx.fillStyle = color;
+                const ox = (r % 2) * (cell * 0.5);
+                ctx.beginPath(); ctx.arc(x + ox + cell / 2, y + cell / 2, cell * 0.52, 0, Math.PI * 2); ctx.fill();
+              } else if (eng === 'ledmatrix') {
+                ctx.fillStyle = '#040406';
+                ctx.fillRect(x, y, cell, cell);
+                ctx.fillStyle = color;
+                ctx.beginPath(); ctx.arc(x + cell / 2, y + cell / 2, cell * 0.38, 0, Math.PI * 2); ctx.fill();
+              } else if (eng === 'halftone' || eng === 'cmyk' || eng === 'stipple') {
+                ctx.fillStyle = eng === 'halftone' ? '#ffffff' : color;
+                ctx.beginPath(); ctx.arc(x + cell / 2, y + cell / 2, Math.max(1, norm * cell * 0.48), 0, Math.PI * 2); ctx.fill();
+              } else if (eng === 'dither') {
+                ctx.fillStyle = norm > ((r + c) % 2 === 0 ? 0.42 : 0.62) ? '#ffffff' : '#040406';
+                ctx.fillRect(x, y, cell, cell);
+              } else if (eng === 'keycap') {
+                ctx.fillStyle = 'rgba(255,255,255,0.1)';
+                ctx.fillRect(x + 1, y + 1, cell - 2, cell - 2);
+                ctx.fillStyle = color;
+                ctx.fillText(ch, x + 1, y + 1);
+              } else if (eng === 'geom') {
+                ctx.strokeStyle = color; ctx.lineWidth = Math.max(1, norm * 2.5);
+                ctx.beginPath();
+                if (styleObj.shape === 'diamond') {
+                  ctx.moveTo(x + cell / 2, y); ctx.lineTo(x + cell, y + cell / 2); ctx.lineTo(x + cell / 2, y + cell); ctx.lineTo(x, y + cell / 2); ctx.closePath();
+                } else if (styleObj.shape === 'lines') {
+                  ctx.moveTo(x, y + cell / 2); ctx.lineTo(x + cell, y + cell / 2);
+                } else if (styleObj.shape === 'diag') {
+                  ctx.moveTo(x, y + cell); ctx.lineTo(x + cell, y);
+                } else {
+                  ctx.moveTo(x + cell / 2, y); ctx.lineTo(x + cell / 2, y + cell);
+                  ctx.moveTo(x, y + cell / 2); ctx.lineTo(x + cell, y + cell / 2);
+                }
+                ctx.stroke();
+              } else if (eng === 'blueprint' || eng === 'neongrid') {
+                ctx.fillStyle = eng === 'blueprint' ? `rgba(147, 197, 253, ${norm})` : `rgba(56, 189, 248, ${norm})`;
+                ctx.fillText(ch, x, y);
+              } else if (eng === 'sketch' || eng === 'engraving' || eng === 'crosshatch') {
+                ctx.strokeStyle = `rgba(255,255,255,${0.25 + (1 - norm) * 0.75})`;
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.moveTo(x, y + cell); ctx.lineTo(x + cell, y);
+                if (eng === 'crosshatch' && norm < 0.5) { ctx.moveTo(x, y); ctx.lineTo(x + cell, y + cell); }
+                ctx.stroke();
+              } else {
+                if (eng === 'mixed' && norm > 0.72) {
+                  ctx.fillStyle = `rgba(${R},${G},${B},0.35)`;
+                  ctx.fillRect(x, y, cell, cell);
+                }
+                ctx.fillStyle = color;
+                ctx.fillText(ch, x, y);
+              }
+            }
+            lastAsciiGrid.push(rowArr);
+          }
+        }
+        ctx.restore();
+
+        // Post FX: Scanlines
+        if (state.fxScanlines > 0) {
+          ctx.fillStyle = `rgba(0,0,0,${(state.fxScanlines / 100) * 0.55})`;
+          for (let y = 0; y < h; y += 3) ctx.fillRect(0, y, w, 1);
+        }
+        // Post FX: RGB Split
+        if (state.fxRgbSplit > 0) {
+          const shift = Math.round((state.fxRgbSplit / 100) * 10);
+          ctx.save();
+          ctx.globalCompositeOperation = 'screen';
+          ctx.globalAlpha = 0.25;
+          ctx.drawImage(canvas, shift, 0);
+          ctx.restore();
+        }
+        // Post FX: Vignette
+        if (state.fxVignette > 0) {
+          const grad = ctx.createRadialGradient(w / 2, h / 2, w * 0.22, w / 2, h / 2, Math.max(w, h) * 0.72);
+          grad.addColorStop(0, 'rgba(0,0,0,0)');
+          grad.addColorStop(1, `rgba(0,0,0,${(state.fxVignette / 100) * 0.85})`);
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, w, h);
+        }
+
+        // Apply brush mask if any painted pixels exist
+        if (state.maskEnabled && maskHasInk) {
+          const mData = maskCtx.getImageData(0, 0, w, h).data;
+          const outImg = ctx.getImageData(0, 0, w, h);
+          for (let i = 0; i < mData.length; i += 4) {
+            if (mData[i + 3] < 20) {
+              outImg.data[i] = srcData[i];
+              outImg.data[i + 1] = srcData[i + 1];
+              outImg.data[i + 2] = srcData[i + 2];
+            }
+          }
+          ctx.putImageData(outImg, 0, 0);
+        }
+
+        // Text Overlay
+        if (state.overlayText.trim()) {
+          ctx.save();
+          const fam = state.overlayFont === 'mono' ? '"Courier New", monospace'
+            : (state.overlayFont === 'serif' ? 'Georgia, serif'
+            : (state.overlayFont === 'script' ? 'cursive' : '-apple-system, BlinkMacSystemFont, sans-serif'));
+          ctx.font = `bold ${state.overlaySize}px ${fam}`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.shadowColor = 'rgba(0,0,0,0.8)';
+          ctx.shadowBlur = 16;
+          ctx.fillStyle = '#ffffff';
+          ctx.fillText(state.overlayText.trim(), (state.overlayX / 100) * w, (state.overlayY / 100) * h);
+          ctx.restore();
+        }
+
+        // Compare split
+        if (state.compare) {
+          const splitX = Math.round(w * state.comparePos);
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(0, 0, splitX, h);
+          ctx.clip();
+          ctx.drawImage(sourceImg, 0, 0, w, h);
+          ctx.restore();
+        }
+      }
+
+      function loadSample() {
+        const sc = document.createElement('canvas');
+        sc.width = 900; sc.height = 900;
+        const g = sc.getContext('2d');
+        const grad = g.createLinearGradient(0, 0, 900, 900);
+        grad.addColorStop(0, '#0f172a');
+        grad.addColorStop(0.5, '#1d4ed8');
+        grad.addColorStop(1, '#0ea5e9');
+        g.fillStyle = grad;
+        g.fillRect(0, 0, 900, 900);
+        g.fillStyle = '#38bdf8';
+        g.beginPath(); g.arc(450, 380, 220, 0, Math.PI * 2); g.fill();
+        g.fillStyle = '#ffffff';
+        g.beginPath(); g.arc(450, 380, 130, 0, Math.PI * 2); g.fill();
+        g.fillStyle = '#0f172a';
+        g.font = 'bold 120px system-ui, sans-serif';
+        g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.fillText('W', 450, 386);
+        g.fillStyle = '#e0f2fe';
+        g.font = 'bold 52px system-ui, sans-serif';
+        g.fillText('WONDERIMAGE', 450, 700);
+        const img = new Image();
+        img.onload = () => {
+          sourceImg = img;
+          document.getElementById('flowSourceName').textContent = 'Sample Artwork';
+          pushHistory();
+          render();
+          renderAllStyleThumbs();
+        };
+        img.src = sc.toDataURL('image/png');
+      }
+
+      // Wire controls
+      function bindRange(id, key, suffix = '') {
+        const el = document.getElementById(id);
+        const val = document.getElementById('v-' + id);
+        el.addEventListener('input', () => {
+          state[key] = Number(el.value);
+          if (val) val.textContent = el.value + suffix;
+          render();
+        });
+        el.addEventListener('change', pushHistory);
+      }
+
+      bindRange('backdropBlur', 'backdropBlur', 'px');
+      bindRange('backdropOpacity', 'backdropOpacity', '%');
+      bindRange('fontSize', 'fontSize', 'px');
+      bindRange('charOpacity', 'charOpacity', '%');
+      bindRange('brightness', 'brightness');
+      bindRange('contrast', 'contrast');
+      bindRange('saturation', 'saturation', '%');
+      bindRange('hueRotate', 'hueRotate', '°');
+      bindRange('fxScanlines', 'fxScanlines', '%');
+      bindRange('fxVignette', 'fxVignette', '%');
+      bindRange('fxRgbSplit', 'fxRgbSplit', '%');
+      bindRange('fxGrain', 'fxGrain', '%');
+      bindRange('animSpeed', 'animSpeed');
+      bindRange('overlaySize', 'overlaySize', 'px');
+      bindRange('overlayY', 'overlayY', '%');
+      bindRange('maskBrush', 'maskBrush', 'px');
+
+      document.getElementById('backdropMode').addEventListener('change', e => { state.backdropMode = e.target.value; pushHistory(); render(); });
+      document.getElementById('charPreset').addEventListener('change', e => {
+        state.charPreset = e.target.value;
+        state.customChars = CHAR_SETS[e.target.value] || state.customChars;
+        document.getElementById('customChars').value = state.customChars;
+        pushHistory(); render();
+      });
+      document.getElementById('customChars').addEventListener('input', e => { state.customChars = e.target.value; render(); });
+      document.getElementById('colorPreset').addEventListener('change', e => { state.colorPreset = e.target.value; pushHistory(); render(); });
+      document.getElementById('animType').addEventListener('change', e => { state.animType = e.target.value; render(); });
+      document.getElementById('overlayText').addEventListener('input', e => { state.overlayText = e.target.value; render(); });
+      styleSelect.addEventListener('change', e => selectStyle(e.target.value));
+      document.getElementById('styleSearch').addEventListener('input', e => buildStyleLists(e.target.value));
+
+      function bindToggle(id, key, cb) {
+        const el = document.getElementById(id);
+        el.addEventListener('click', () => {
+          state[key] = !state[key];
+          el.classList.toggle('active', state[key]);
+          if (cb) cb(state[key]);
+          pushHistory(); render();
+        });
+      }
+      bindToggle('togInvertMap', 'invertMap');
+      bindToggle('togInvertImg', 'invertImg');
+      bindToggle('togAnimated', 'animated', on => {
+        if (on && !animRaf) {
+          const tick = () => {
+            if (state.animated) {
+              animTick += state.animSpeed * 0.25;
+              render();
+              animRaf = requestAnimationFrame(tick);
+            } else {
+              animRaf = null;
+            }
+          };
+          animRaf = requestAnimationFrame(tick);
+        }
+      });
+      bindToggle('togMask', 'maskEnabled', on => { maskCanvas.style.display = on ? 'block' : 'none'; });
+
+      function syncUI() {
+        document.getElementById('backdropMode').value = state.backdropMode;
+        document.getElementById('charPreset').value = state.charPreset;
+        document.getElementById('customChars').value = state.customChars;
+        document.getElementById('colorPreset').value = state.colorPreset;
+        document.getElementById('togInvertMap').classList.toggle('active', state.invertMap);
+        document.getElementById('togInvertImg').classList.toggle('active', state.invertImg);
+        document.getElementById('togAnimated').classList.toggle('active', state.animated);
+      }
+
+      // Rail tabs
+      document.querySelectorAll('.rail-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.rail-btn').forEach(b => b.classList.remove('active'));
+          document.querySelectorAll('.prop-pane').forEach(p => p.classList.remove('active'));
+          btn.classList.add('active');
+          document.getElementById('pane-' + btn.dataset.pane).classList.add('active');
+        });
+      });
+
+      // Top bar & dock
+      document.getElementById('btnCollapseLeft').addEventListener('click', () => document.getElementById('leftSidebar').classList.toggle('collapsed'));
+      document.getElementById('modeStudio').addEventListener('click', () => {
+        document.getElementById('modeStudio').classList.add('active');
+        document.getElementById('modeFlow').classList.remove('active');
+        document.getElementById('flow-view').classList.remove('active');
+      });
+      document.getElementById('modeFlow').addEventListener('click', () => {
+        document.getElementById('modeFlow').classList.add('active');
+        document.getElementById('modeStudio').classList.remove('active');
+        document.getElementById('flow-view').classList.add('active');
+      });
+
+      document.getElementById('zoomIn').addEventListener('click', () => {
+        state.zoom = Math.min(2, state.zoom + 0.15);
+        canvasWrap.style.transform = `scale(${state.zoom.toFixed(2)})`;
+        document.getElementById('zoomLabel').textContent = Math.round(state.zoom * 100) + '%';
+      });
+      document.getElementById('zoomOut').addEventListener('click', () => {
+        state.zoom = Math.max(0.4, state.zoom - 0.15);
+        canvasWrap.style.transform = `scale(${state.zoom.toFixed(2)})`;
+        document.getElementById('zoomLabel').textContent = Math.round(state.zoom * 100) + '%';
+      });
+
+      document.getElementById('btnCompare').addEventListener('click', e => {
+        state.compare = !state.compare;
+        e.target.classList.toggle('active', state.compare);
+        compareLine.style.display = state.compare ? 'block' : 'none';
+        compareLine.style.left = '50%';
+        render();
+      });
+
+      document.getElementById('btnTheme').addEventListener('click', () => document.documentElement.classList.toggle('light'));
+      document.getElementById('btnUndo').addEventListener('click', () => { if (historyIdx > 0) applySnapshot(historyStack[--historyIdx]); });
+      document.getElementById('btnRedo').addEventListener('click', () => { if (historyIdx < historyStack.length - 1) applySnapshot(historyStack[++historyIdx]); });
+
+      // Upload
+      const fileInput = document.getElementById('fileInput');
+      document.getElementById('btnUpload').addEventListener('click', () => { fileInput.value = ''; fileInput.click(); });
+      fileInput.addEventListener('change', e => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        const r = new FileReader();
+        r.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            sourceImg = img;
+            document.getElementById('flowSourceName').textContent = f.name;
+            pushHistory();
+            render();
+            renderAllStyleThumbs();
+          };
+          img.src = r.result;
+        };
+        r.readAsDataURL(f);
+      });
+
+      document.getElementById('btnSample').addEventListener('click', loadSample);
+      document.getElementById('btnShuffle').addEventListener('click', () => {
+        const st = STYLES[Math.floor(Math.random() * STYLES.length)];
+        selectStyle(st.id);
+      });
+      document.getElementById('btnRestyle').addEventListener('click', () => {
+        const presets = ['none', 'bw', 'matrix', 'cyber', 'sepia', 'ice', 'fire'];
+        state.colorPreset = presets[Math.floor(Math.random() * presets.length)];
+        document.getElementById('colorPreset').value = state.colorPreset;
+        pushHistory(); render();
+      });
+
+      // Export actions
+      function openExportTab() {
+        document.querySelector('.rail-btn[data-pane="export"]').click();
+      }
+      document.getElementById('btnExportTop').addEventListener('click', openExportTab);
+
+      document.getElementById('expPng').addEventListener('click', () => {
+        const a = document.createElement('a'); a.download = 'wonderimage-wondermayank.png'; a.href = canvas.toDataURL('image/png'); a.click();
+      });
+      document.getElementById('expJpg').addEventListener('click', () => {
+        const a = document.createElement('a'); a.download = 'wonderimage-wondermayank.jpg'; a.href = canvas.toDataURL('image/jpeg', 0.92); a.click();
+      });
+      document.getElementById('expTxt').addEventListener('click', () => {
+        const txt = lastAsciiGrid.map(row => row.map(c => c.ch).join('')).join('\n');
+        const a = document.createElement('a');
+        a.download = 'wonderimage-wondermayank.txt';
+        a.href = URL.createObjectURL(new Blob([txt], { type: 'text/plain' }));
+        a.click();
+      });
+      document.getElementById('expHtml').addEventListener('click', () => {
+        const rows = lastAsciiGrid.map(row => row.map(c => `<span style="color:${c.color}">${c.ch === '<' ? '&lt;' : c.ch === '>' ? '&gt;' : c.ch}</span>`).join('')).join('<br>');
+        const doc = `<!DOCTYPE html><html><body style="background:#040406;font-family:monospace;line-height:1;white-space:pre">${rows}</body></html>`;
+        const a = document.createElement('a');
+        a.download = 'wonderimage-wondermayank.html';
+        a.href = URL.createObjectURL(new Blob([doc], { type: 'text/html' }));
+        a.click();
+      });
+      document.getElementById('expSvg').addEventListener('click', () => {
+        const cell = Number(state.fontSize);
+        let texts = '';
+        lastAsciiGrid.forEach((row, r) => row.forEach((c, col) => {
+          const ch = c.ch.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+          texts += `<text x="${col * cell}" y="${(r + 1) * cell}" fill="${c.color}">${ch}</text>`;
+        }));
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${canvas.width}" height="${canvas.height}" style="background:#040406;font-family:monospace;font-size:${cell}px;font-weight:bold">${texts}</svg>`;
+        const a = document.createElement('a');
+        a.download = 'wonderimage-wondermayank.svg';
+        a.href = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+        a.click();
+      });
+      document.getElementById('expVideo').addEventListener('click', e => {
+        const btn = e.target;
+        const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9') ? 'video/webm;codecs=vp9' : 'video/webm';
+        const rec = new MediaRecorder(canvas.captureStream(30), { mimeType: mime });
+        const chunks = [];
+        rec.ondataavailable = ev => { if (ev.data.size) chunks.push(ev.data); };
+        rec.onstop = () => {
+          const a = document.createElement('a');
+          a.download = 'wonderimage-wondermayank.webm';
+          a.href = URL.createObjectURL(new Blob(chunks, { type: mime }));
+          a.click();
+          btn.textContent = 'Record Video (.webm/.mp4)';
+        };
+        if (!state.animated) document.getElementById('togAnimated').click();
+        btn.textContent = 'Recording (3s)...';
+        rec.start();
+        setTimeout(() => rec.stop(), 3000);
+      });
+
+      // Recipes modal
+      const recipeModal = document.getElementById('recipeModal');
+      document.getElementById('btnRecipes').addEventListener('click', () => {
+        document.getElementById('recipeCode').value = JSON.stringify(state, null, 2);
+        recipeModal.classList.add('open');
+      });
+      document.getElementById('btnCloseRecipe').addEventListener('click', () => recipeModal.classList.remove('open'));
+      document.getElementById('btnCopyRecipe').addEventListener('click', () => {
+        navigator.clipboard.writeText(document.getElementById('recipeCode').value);
+      });
+      document.getElementById('btnApplyRecipe').addEventListener('click', () => {
+        try {
+          applySnapshot(document.getElementById('recipeCode').value);
+          recipeModal.classList.remove('open');
+        } catch {}
+      });
+
+
+      let maskHasInk = false;
+      let maskPainting = false;
+      function paintMask(e) {
+        if (!state.maskEnabled) return;
+        const rect = maskCanvas.getBoundingClientRect();
+        const x = ((e.clientX - rect.left) / rect.width) * maskCanvas.width;
+        const y = ((e.clientY - rect.top) / rect.height) * maskCanvas.height;
+        maskCtx.fillStyle = 'rgba(255,255,255,1)';
+        maskCtx.beginPath();
+        maskCtx.arc(x, y, state.maskBrush, 0, Math.PI * 2);
+        maskCtx.fill();
+        maskHasInk = true;
+        render();
+      }
+      maskCanvas.addEventListener('pointerdown', e => { maskPainting = true; paintMask(e); });
+      window.addEventListener('pointermove', e => { if (maskPainting) paintMask(e); });
+      window.addEventListener('pointerup', () => { maskPainting = false; });
+      document.getElementById('btnClearMask').addEventListener('click', () => {
+        maskCtx.clearRect(0, 0, maskCanvas.width, maskCanvas.height);
+        maskHasInk = false;
+        render();
+      });
+
+      // Compare draggable split line
+      let draggingCompare = false;
+      compareLine.addEventListener('pointerdown', () => { draggingCompare = true; });
+      window.addEventListener('pointermove', e => {
+        if (!draggingCompare || !state.compare) return;
+        const rect = canvas.getBoundingClientRect();
+        const pct = Math.max(0.05, Math.min(0.95, (e.clientX - rect.left) / rect.width));
+        state.comparePos = pct;
+        compareLine.style.left = (rect.left - document.getElementById('preview-area').getBoundingClientRect().left + rect.width * pct) + 'px';
+        render();
+      });
+      window.addEventListener('pointerup', () => { draggingCompare = false; });
+
+      // Drag text overlay directly on canvas
+      let draggingText = false;
+      canvas.addEventListener('pointerdown', e => {
+        if (!state.overlayText.trim() || state.maskEnabled) return;
+        draggingText = true;
+      });
+      window.addEventListener('pointermove', e => {
+        if (!draggingText) return;
+        const rect = canvas.getBoundingClientRect();
+        state.overlayX = Math.max(5, Math.min(95, ((e.clientX - rect.left) / rect.width) * 100));
+        state.overlayY = Math.max(5, Math.min(95, ((e.clientY - rect.top) / rect.height) * 100));
+        document.getElementById('overlayY').value = Math.round(state.overlayY);
+        document.getElementById('v-overlayY').textContent = Math.round(state.overlayY) + '%';
+        render();
+      });
+      window.addEventListener('pointerup', () => { draggingText = false; });
+
+      document.getElementById('overlayFont').addEventListener('change', e => { state.overlayFont = e.target.value; render(); });
+
+      // Video + Image unified loader + Drag & Drop
+      let activeVideo = null;
+      function loadMediaFile(f) {
+        if (!f) return;
+        if (activeVideo) { activeVideo.pause(); activeVideo = null; }
+        if (f.type.startsWith('video/')) {
+          const vid = document.createElement('video');
+          vid.src = URL.createObjectURL(f);
+          vid.muted = true; vid.loop = true; vid.playsInline = true;
+          vid.onloadeddata = () => {
+            vid.play();
+            activeVideo = vid;
+            sourceImg = vid;
+            document.getElementById('flowSourceName').textContent = f.name + ' (Video)';
+            renderAllStyleThumbs();
+            const vLoop = () => {
+              if (activeVideo === vid) { render(); requestAnimationFrame(vLoop); }
+            };
+            requestAnimationFrame(vLoop);
+          };
+          return;
+        }
+        const r = new FileReader();
+        r.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            sourceImg = img;
+            document.getElementById('flowSourceName').textContent = f.name;
+            pushHistory();
+            render();
+            renderAllStyleThumbs();
+          };
+          img.src = r.result;
+        };
+        r.readAsDataURL(f);
+      }
+
+      fileInput.addEventListener('change', e => {
+        if (e.target.files && e.target.files[0]) loadMediaFile(e.target.files[0]);
+      });
+      const previewArea = document.getElementById('preview-area');
+      ['dragenter', 'dragover'].forEach(ev => previewArea.addEventListener(ev, e => { e.preventDefault(); previewArea.classList.add('dragover'); }));
+      ['dragleave', 'drop'].forEach(ev => previewArea.addEventListener(ev, e => { e.preventDefault(); previewArea.classList.remove('dragover'); }));
+      previewArea.addEventListener('drop', e => {
+        if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) loadMediaFile(e.dataTransfer.files[0]);
+      });
+
+      // Hi-Res 2x / 4x PNG Export
+      function exportScaledPng(mult) {
+        const hi = document.createElement('canvas');
+        hi.width = canvas.width * mult;
+        hi.height = canvas.height * mult;
+        const hg = hi.getContext('2d');
+        hg.imageSmoothingEnabled = false;
+        hg.drawImage(canvas, 0, 0, hi.width, hi.height);
+        const a = document.createElement('a');
+        a.download = `wonderimage-${mult}x-wondermayank.png`;
+        a.href = hi.toDataURL('image/png');
+        a.click();
+      }
+      document.getElementById('expPng2').addEventListener('click', () => exportScaledPng(2));
+      document.getElementById('expPng4').addEventListener('click', () => exportScaledPng(4));
+
+      // Visualize Modal
+      const vizModal = document.getElementById('vizModal');
+      document.getElementById('btnVisualize').addEventListener('click', () => {
+        const url = canvas.toDataURL('image/png');
+        ['viz1', 'viz2', 'viz3', 'viz4'].forEach(id => { document.getElementById(id).src = url; });
+        vizModal.classList.add('open');
+      });
+      document.getElementById('btnCloseViz').addEventListener('click', () => vizModal.classList.remove('open'));
+
+      // Keyboard shortcuts: Ctrl+Z, Ctrl+Y, Space (Compare)
+      window.addEventListener('keydown', e => {
+        if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+          e.preventDefault();
+          document.getElementById('btnUndo').click();
+        } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') {
+          e.preventDefault();
+          document.getElementById('btnRedo').click();
+        } else if (e.code === 'Space') {
+          e.preventDefault();
+          document.getElementById('btnCompare').click();
+        }
+      });
+
+      renderCatChips();
+
+      buildStyleLists();
+      loadSample();
+    })();
+  </script>
+</body>
+</html>

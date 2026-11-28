@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ReviewLab — Star Rating &amp; Review Mockup Generator by wondermayank</title>
+  <style>
+    :root {
+      --bg: #faf8f5;
+      --surface: #ffffff;
+      --surface-soft: rgba(0, 0, 0, 0.048);
+      --border: rgba(0, 0, 0, 0.08);
+      --border-strong: rgba(0, 0, 0, 0.16);
+      --text: #0a0a0a;
+      --text-muted: rgba(0, 0, 0, 0.54);
+      --accent: #ff5a1f;
+      --active-blue: #0a84ff;
+      --checker-bg: #ffffff;
+      --checker-sq: #f0f0f3;
+    }
+
+    :root.ui-dark {
+      --bg: #101012;
+      --surface: #18181c;
+      --surface-soft: rgba(255, 255, 255, 0.06);
+      --border: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.18);
+      --text: #f8fafc;
+      --text-muted: rgba(255, 255, 255, 0.54);
+      --checker-bg: #1c1c1e;
+      --checker-sq: #242428;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top left, rgba(255, 160, 100, 0.14), transparent 45%), var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      color: inherit;
+    }
+
+    .topbar {
+      height: 54px;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .top-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    }
+
+    .brand-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: conic-gradient(#ff5a1f, #ffcc00, #34c759, #0a84ff, #af52de, #ff5a1f);
+    }
+
+    .pill-btn {
+      height: 32px;
+      padding: 0 13px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.14s;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+    }
+    .pill-btn:hover { border-color: var(--border-strong); }
+    .pill-btn.active { background: var(--accent); color: #fff; border-color: transparent; }
+
+    .btn-orange {
+      height: 36px;
+      padding: 0 18px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #ff6d38, #ff5a1f);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 4px 14px rgba(255, 90, 31, 0.32);
+    }
+    .btn-orange:hover { filter: brightness(1.06); }
+
+    .studio {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 248px minmax(320px, 480px) 276px;
+      justify-content: center;
+      align-items: start;
+      gap: 20px;
+      padding: 8px 20px 28px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.04);
+    }
+
+    .section-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .seg {
+      display: flex;
+      background: var(--surface-soft);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .seg button {
+      flex: 1;
+      padding: 5px 8px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      transition: all 0.14s;
+    }
+    .seg button.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    .ctrl-col {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .ctrl-col label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .swatch-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .swatch {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 2px solid rgba(0, 0, 0, 0.1);
+      cursor: pointer;
+      transition: transform 0.12s;
+    }
+    .swatch:hover { transform: scale(1.1); }
+    .swatch.active { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3.8px var(--text); }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 500;
+    }
+
+    .switch {
+      width: 36px;
+      height: 20px;
+      border-radius: 999px;
+      background: rgba(120, 120, 128, 0.28);
+      position: relative;
+      transition: background 0.18s;
+    }
+    .switch.on { background: #34c759; }
+    .switch::after {
+      content: "";
+      position: absolute;
+      top: 2px; left: 2px;
+      width: 16px; height: 16px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+      transition: transform 0.18s;
+    }
+    .switch.on::after { transform: translateX(16px); }
+
+    /* CENTER STAGE */
+    .center-col {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .stage-box {
+      width: 100%;
+      max-width: 480px;
+      aspect-ratio: 1 / 1;
+      border-radius: 24px;
+      border: 1px solid var(--border);
+      background-color: var(--checker-bg);
+      background-image:
+        linear-gradient(45deg, var(--checker-sq) 25%, transparent 25%),
+        linear-gradient(-45deg, var(--checker-sq) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, var(--checker-sq) 75%),
+        linear-gradient(-45deg, transparent 75%, var(--checker-sq) 75%);
+      background-size: 28px 28px;
+      background-position: 0 0, 0 14px, 14px -14px, -14px 0;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.06);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    canvas#stage { width: 100%; height: 100%; display: block; }
+
+    .inputs-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .inputs-grid input, .inputs-grid textarea {
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 12px;
+      font-size: 13px;
+      outline: none;
+      font-family: inherit;
+    }
+
+    .inputs-grid textarea {
+      grid-column: 1 / -1;
+      resize: vertical;
+      min-height: 54px;
+    }
+
+    .action-bar {
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* RIGHT PRESETS PANEL */
+    .presets-card {
+      height: 560px;
+      padding: 12px;
+    }
+
+    .presets-list {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-right: 4px;
+    }
+
+    .preset-item {
+      border: 2px solid var(--border);
+      background: var(--surface-soft);
+      border-radius: 14px;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      text-align: left;
+      transition: border-color 0.14s;
+    }
+    .preset-item:hover { border-color: var(--border-strong); }
+    .preset-item.active { border-color: var(--active-blue); }
+
+    .preset-thumb {
+      width: 100%;
+      height: 92px;
+      border-radius: 10px;
+      background-color: var(--checker-bg);
+      background-image:
+        linear-gradient(45deg, var(--checker-sq) 25%, transparent 25%),
+        linear-gradient(-45deg, var(--checker-sq) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, var(--checker-sq) 75%),
+        linear-gradient(-45deg, transparent 75%, var(--checker-sq) 75%);
+      background-size: 16px 16px;
+      background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+      overflow: hidden;
+    }
+    .preset-thumb canvas { width: 100%; height: 100%; display: block; }
+    .preset-name { font-size: 12px; font-weight: 600; padding: 0 4px; }
+
+    select {
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      padding: 6px 10px;
+      border-radius: 9px;
+      font-size: 12.5px;
+      outline: none;
+    }
+    select option { background: var(--surface); color: var(--text); }
+
+    @media (max-width: 1040px) {
+      .studio { grid-template-columns: 1fr; max-width: 500px; margin: 0 auto; }
+      .presets-card { height: 380px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div style="display:flex;align-items:center;gap:8px">
+      <div class="top-pill">
+        <div class="brand-dot"></div>
+        <span>ReviewLab</span>
+      </div>
+      <button type="button" class="pill-btn" id="btnAppDark">Dark mode</button>
+    </div>
+
+    <div style="font-size:12px;color:var(--text-muted)">
+      made by <a href="https://wondermayank.in" target="_blank" rel="noopener" style="color:var(--text);font-weight:700;text-decoration:none">wondermayank.in</a>
+    </div>
+  </header>
+
+  <main class="studio">
+    <!-- LEFT CONTROLS PANEL -->
+    <aside class="card" id="leftPanel">
+      <div class="section-title">
+        <span id="activeDesignLabel">Rating badge</span>
+      </div>
+
+      <div id="designControls" style="display:flex;flex-direction:column;gap:11px">
+        <div class="seg" id="displayModeSeg" style="display:none">
+          <button type="button" class="active" data-dm="stars">Stars</button>
+          <button type="button" data-dm="score">Score</button>
+        </div>
+
+        <div class="ctrl-col" id="ratingSliderWrap">
+          <label>Rating <span id="valRating">5.0</span></label>
+          <input type="range" id="ratingRange" min="0" max="5" step="0.1" value="5.0" />
+        </div>
+
+        <div class="ctrl-col" id="starColorWrap">
+          <label>Star color</label>
+          <div class="swatch-row" id="starSwatches">
+            <button type="button" class="swatch active" data-color="#f59e0b" style="background:#f59e0b" title="Gold"></button>
+            <button type="button" class="swatch" data-color="#ff5a1f" style="background:#ff5a1f" title="Orange"></button>
+            <button type="button" class="swatch" data-color="#ef4444" style="background:#ef4444" title="Red"></button>
+            <button type="button" class="swatch" data-color="#22c55e" style="background:#22c55e" title="Green"></button>
+            <button type="button" class="swatch" data-color="#14b8a6" style="background:#14b8a6" title="Teal"></button>
+            <button type="button" class="swatch" data-color="#0a84ff" style="background:#0a84ff" title="Blue"></button>
+            <button type="button" class="swatch" data-color="#111114" style="background:#111114" title="Black"></button>
+          </div>
+        </div>
+
+        <div class="ctrl-col" id="accentWrap">
+          <label>Accent</label>
+          <div class="swatch-row" id="accentSwatches">
+            <button type="button" class="swatch" data-color="#FF3B30" style="background:#FF3B30"></button>
+            <button type="button" class="swatch" data-color="#FFCC00" style="background:#FFCC00"></button>
+            <button type="button" class="swatch" data-color="#34C759" style="background:#34C759"></button>
+            <button type="button" class="swatch active" data-color="#0A7AFF" style="background:#0A7AFF"></button>
+            <button type="button" class="swatch" data-color="#AF52DE" style="background:#AF52DE"></button>
+            <input type="color" id="customAccent" value="#0A7AFF" style="width:20px;height:20px;border:none;background:none;cursor:pointer" />
+          </div>
+        </div>
+
+        <div class="toggle-row" id="photoToggleWrap">
+          <span>Photo</span>
+          <button type="button" class="switch on" id="togPhoto"></button>
+        </div>
+        <button type="button" class="pill-btn" id="btnAddPhoto" style="justify-content:center">Add photo</button>
+        <input type="file" id="avatarInput" accept="image/*" hidden />
+
+        <div class="toggle-row" id="textToggleWrap">
+          <span>Text</span>
+          <button type="button" class="switch on" id="togText"></button>
+        </div>
+
+        <div class="toggle-row" id="iconToggleWrap">
+          <span>Icon</span>
+          <button type="button" class="switch on" id="togIcon"></button>
+        </div>
+
+        <div class="toggle-row">
+          <span>Dark mode</span>
+          <button type="button" class="switch" id="togCardDark"></button>
+        </div>
+      </div>
+
+      <div id="animControls" style="display:none;flex-direction:column;gap:11px">
+        <div class="seg" id="animDirSeg">
+          <button type="button" class="active" data-dir="in">Pop in</button>
+          <button type="button" data-dir="out">Pop out</button>
+        </div>
+        <div class="ctrl-col">
+          <label>Motion</label>
+          <select id="animMotion">
+            <option value="spring">Spring</option>
+            <option value="fade">Fade</option>
+            <option value="zoom">Zoom in</option>
+            <option value="slideUp">Slide up</option>
+            <option value="swing">Swing</option>
+          </select>
+        </div>
+        <div class="ctrl-col">
+          <label>Duration <span id="valDur">1.0s</span></label>
+          <input type="range" id="durRange" min="0.5" max="2.5" step="0.1" value="1.0" />
+        </div>
+        <button type="button" class="pill-btn" id="btnReplayAnim" style="justify-content:center">Replay</button>
+      </div>
+    </aside>
+
+    <!-- CENTER PREVIEW -->
+    <section class="center-col">
+      <button type="button" class="pill-btn" id="btnAnimate">↻ Animate</button>
+
+      <div class="stage-box">
+        <canvas id="stage" width="960" height="960"></canvas>
+      </div>
+
+      <div class="inputs-grid">
+        <input type="text" id="inpName" value="Alex Rivera" placeholder="Reviewer name..." />
+        <input type="text" id="inpTitle" value="Genuinely my favourite app." placeholder="Review title..." />
+        <input type="text" id="inpScore" value="4.9" placeholder="Score (e.g. 4.9)" />
+        <input type="text" id="inpCount" value="36,000 reviews" placeholder="Reviews count..." />
+        <textarea id="inpBody" placeholder="Review text...">Fast, clean and does exactly what it says. I use it every single day now.</textarea>
+      </div>
+
+      <div class="action-bar">
+        <div style="display:flex;gap:8px;align-items:center">
+          <button type="button" class="pill-btn" id="btnRandomDesign">↻ Random</button>
+          <div class="seg" id="qualSeg" style="width:128px">
+            <button type="button" class="active" data-q="1">HD</button>
+            <button type="button" data-q="2">2K</button>
+            <button type="button" data-q="3">4K</button>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button type="button" class="pill-btn" id="btnVideo" style="display:none">Download video</button>
+          <button type="button" class="btn-orange" id="btnDownload">Download PNG</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT TEMPLATES PANEL (11 PRESETS) -->
+    <aside class="card presets-card">
+      <div class="section-title">
+        <span>Designs</span>
+        <select id="catFilter">
+          <option value="All">All designs</option>
+          <option value="Review cards">Review cards</option>
+          <option value="Rating badges">Rating badges</option>
+          <option value="Stickers">Stickers</option>
+        </select>
+      </div>
+      <div class="presets-list" id="presetsList"></div>
+    </aside>
+  </main>
+
+  <script>
+    (() => {
+      const stage = document.getElementById('stage');
+      const ctx = stage.getContext('2d');
+
+      const DESIGNS = [
+        { id: 'rating-badge', name: 'Rating badge', cat: 'Rating badges' },
+        { id: 'rating-pill', name: 'Rating pill', cat: 'Rating badges' },
+        { id: 'tiles-badge', name: 'Tiles badge', cat: 'Rating badges' },
+        { id: 'app-review', name: 'App review', cat: 'Review cards' },
+        { id: 'review-card', name: 'Review card', cat: 'Review cards' },
+        { id: 'star-tiles', name: 'Star tiles', cat: 'Review cards' },
+        { id: 'testimonial', name: 'Testimonial', cat: 'Review cards' },
+        { id: 'product-review', name: 'Product review', cat: 'Review cards' },
+        { id: 'stars', name: 'Stars', cat: 'Stickers' },
+        { id: 'score-stars', name: 'Score + stars', cat: 'Stickers' },
+        { id: 'faces', name: 'Faces', cat: 'Stickers' },
+      ];
+
+      const state = {
+        design: 'rating-badge',
+        displayMode: 'stars', // 'stars' | 'score'
+        rating: 5.0,
+        starColor: '#f59e0b',
+        accent: '#0A7AFF',
+        showPhoto: true,
+        showText: true,
+        showIcon: true,
+        cardDark: false,
+        animating: false,
+        animDir: 'in',
+        animMotion: 'spring',
+        animDur: 1.0,
+        quality: 1,
+      };
+
+      let avatarImg = null;
+      let animStart = performance.now();
+
+      function drawStar(g, cx, cy, r, fillFrac, color, emptyColor) {
+        const pts = [];
+        for (let i = 0; i < 10; i++) {
+          const rad = i % 2 === 0 ? r : r * 0.44;
+          const a = (i * Math.PI) / 5 - Math.PI / 2;
+          pts.push([cx + Math.cos(a) * rad, cy + Math.sin(a) * rad]);
+        }
+        const trace = () => {
+          g.beginPath();
+          pts.forEach(([x, y], idx) => idx === 0 ? g.moveTo(x, y) : g.lineTo(x, y));
+          g.closePath();
+        };
+        trace();
+        g.fillStyle = emptyColor;
+        g.fill();
+        if (fillFrac > 0) {
+          g.save();
+          trace();
+          g.clip();
+          g.fillStyle = color;
+          g.fillRect(cx - r, cy - r, r * 2 * fillFrac, r * 2);
+          g.restore();
+        }
+      }
+
+      function drawStarsRow(g, cx, cy, r, gap, rating, color, emptyColor) {
+        const totalW = 5 * r * 2 + 4 * gap;
+        let x = cx - totalW / 2 + r;
+        for (let i = 0; i < 5; i++) {
+          const f = Math.max(0, Math.min(1, rating - i));
+          drawStar(g, x, cy, r, f, color, emptyColor);
+          x += r * 2 + gap;
+        }
+      }
+
+      function wrapLines(g, text, maxW) {
+        const words = text.split(/\s+/);
+        const lines = [];
+        let cur = '';
+        for (const wd of words) {
+          const test = cur ? cur + ' ' + wd : wd;
+          if (g.measureText(test).width > maxW && cur) { lines.push(cur); cur = wd; }
+          else cur = test;
+        }
+        if (cur) lines.push(cur);
+        return lines.length ? lines : [''];
+      }
+
+      function drawDesign(g, size, cfg, now, isThumb = false) {
+        g.clearRect(0, 0, size, size);
+        g.save();
+        const scale = size / 960;
+        g.scale(scale, scale);
+
+        const dark = cfg.cardDark;
+        const cardBg = dark ? '#1c1c1e' : '#ffffff';
+        const fg = dark ? '#ffffff' : '#0a0a0a';
+        const muted = dark ? '#98989d' : '#64748b';
+        const emptyStar = dark ? '#3a3a3c' : '#e2e8f0';
+
+        const name = document.getElementById('inpName').value || 'Alex Rivera';
+        const title = document.getElementById('inpTitle').value || 'Genuinely my favourite app.';
+        const body = document.getElementById('inpBody').value || 'Fast, clean and does exactly what it says.';
+        const score = document.getElementById('inpScore').value || '4.9';
+        const count = document.getElementById('inpCount').value || '36,000 reviews';
+
+        // Animation transform
+        let alpha = 1, pop = 1, ty = 0, rot = 0;
+        if (cfg.animating && !isThumb) {
+          const durMs = cfg.animDur * 1000;
+          let t = Math.min(1, (now - animStart) / durMs);
+          if (cfg.animDir === 'out') t = 1 - t;
+          const ease = 1 - Math.pow(1 - t, 3);
+          if (cfg.animMotion === 'fade') alpha = ease;
+          else if (cfg.animMotion === 'zoom') { pop = 0.65 + 0.35 * ease; alpha = ease; }
+          else if (cfg.animMotion === 'slideUp') { ty = (1 - ease) * 60; alpha = ease; }
+          else if (cfg.animMotion === 'swing') { rot = Math.sin(t * Math.PI * 2) * 0.08 * (1 - t); }
+          else { // spring
+            const s = 1 - Math.exp(-6 * t) * Math.cos(10 * t);
+            pop = 0.72 + 0.28 * s; alpha = Math.min(1, t * 3);
+          }
+        }
+
+        g.globalAlpha = alpha;
+        g.translate(480, 480 + ty);
+        g.rotate(rot);
+        g.scale(pop, pop);
+
+        const id = cfg.design;
+
+        const drawAvatar = (ax, ay, ar) => {
+          g.save();
+          g.beginPath(); g.arc(ax, ay, ar, 0, Math.PI * 2); g.clip();
+          if (avatarImg) {
+            g.drawImage(avatarImg, ax - ar, ay - ar, ar * 2, ar * 2);
+          } else {
+            g.fillStyle = dark ? '#3a3a3c' : '#e2e8f0';
+            g.fillRect(ax - ar, ay - ar, ar * 2, ar * 2);
+            g.fillStyle = dark ? '#98989d' : '#94a3b8';
+            g.beginPath(); g.arc(ax, ay - ar * 0.18, ar * 0.34, 0, Math.PI * 2); g.fill();
+            g.beginPath(); g.arc(ax, ay + ar * 0.78, ar * 0.58, 0, Math.PI * 2); g.fill();
+          }
+          g.restore();
+        };
+
+        const drawCornerBadge = (bx, by) => {
+          if (!cfg.showIcon) return;
+          g.fillStyle = cfg.accent;
+          g.beginPath(); g.roundRect(bx - 22, by - 22, 44, 44, 12); g.fill();
+          g.fillStyle = '#fff';
+          g.font = 'bold 22px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+          g.fillText('✓', bx, by + 1);
+        };
+
+        if (id === 'stars') {
+          g.shadowColor = 'rgba(0,0,0,0.16)'; g.shadowBlur = 24; g.shadowOffsetY = 8;
+          drawStarsRow(g, 0, 0, 56, 20, cfg.rating, cfg.starColor, emptyStar);
+
+        } else if (id === 'score-stars') {
+          g.shadowColor = 'rgba(0,0,0,0.14)'; g.shadowBlur = 20;
+          g.fillStyle = fg; g.font = '800 84px sans-serif'; g.textAlign = 'right'; g.textBaseline = 'middle';
+          g.fillText(score, -155, 4);
+          drawStarsRow(g, 110, 0, 40, 14, cfg.rating, cfg.starColor, emptyStar);
+
+        } else if (id === 'faces') {
+          const faces = ['😡', '😕', '😐', '🙂', '😄'];
+          const activeIdx = Math.min(4, Math.max(0, Math.round(cfg.rating) - 1));
+          const pw = 620, ph = 140;
+          g.shadowColor = 'rgba(0,0,0,0.14)'; g.shadowBlur = 28; g.shadowOffsetY = 10;
+          g.fillStyle = cardBg; g.beginPath(); g.roundRect(-pw / 2, -ph / 2, pw, ph, 70); g.fill();
+          g.shadowColor = 'transparent';
+          faces.forEach((em, idx) => {
+            const fx = -210 + idx * 105;
+            g.save();
+            g.globalAlpha = idx === activeIdx ? 1 : 0.35;
+            g.font = idx === activeIdx ? '72px sans-serif' : '54px sans-serif';
+            g.textAlign = 'center'; g.textBaseline = 'middle';
+            g.fillText(em, fx, 4);
+            g.restore();
+          });
+
+        } else if (id === 'rating-badge') {
+          const pw = 520, ph = 300;
+          g.shadowColor = 'rgba(0,0,0,0.14)'; g.shadowBlur = 32; g.shadowOffsetY = 12;
+          g.fillStyle = cardBg; g.beginPath(); g.roundRect(-pw / 2, -ph / 2, pw, ph, 36); g.fill();
+          g.shadowColor = 'transparent';
+          g.fillStyle = fg; g.font = '800 96px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+          g.fillText(score, 0, -56);
+          drawStarsRow(g, 0, 32, 28, 12, cfg.rating, cfg.starColor, emptyStar);
+          g.fillStyle = muted; g.font = '600 24px sans-serif';
+          g.fillText(count, 0, 96);
+
+        } else if (id === 'rating-pill') {
+          const pw = 660, ph = 116;
+          g.shadowColor = 'rgba(0,0,0,0.14)'; g.shadowBlur = 28; g.shadowOffsetY = 10;
+          g.fillStyle = cardBg; g.beginPath(); g.roundRect(-pw / 2, -ph / 2, pw, ph, 58); g.fill();
+          g.shadowColor = 'transparent';
+          if (cfg.showIcon) drawCornerBadge(-pw / 2 + 56, 0);
+          g.fillStyle = fg; g.font = '800 42px sans-serif'; g.textAlign = 'left'; g.textBaseline = 'middle';
+          g.fillText(score, -pw / 2 + (cfg.showIcon ? 98 : 42), 2);
+          drawStarsRow(g, 36, 0, 22, 8, cfg.rating, cfg.starColor, emptyStar);
+          g.fillStyle = muted; g.font = '600 22px sans-serif'; g.textAlign = 'right';
+          g.fillText(count, pw / 2 - 36, 2);
+
+        } else if (id === 'tiles-badge' || id === 'star-tiles') {
+          const isCard = id === 'star-tiles';
+          const pw = isCard ? 740 : 620, ph = isCard ? 420 : 210;
+          g.shadowColor = 'rgba(0,0,0,0.15)'; g.shadowBlur = 32; g.shadowOffsetY = 12;
+          g.fillStyle = cardBg; g.beginPath(); g.roundRect(-pw / 2, -ph / 2, pw, ph, 34); g.fill();
+          g.shadowColor = 'transparent';
+          drawCornerBadge(pw / 2 - 50, -ph / 2 + 50);
+
+          const tileY = isCard ? -ph / 2 + 78 : -24;
+          const startX = -pw / 2 + 72;
+          for (let i = 0; i < 5; i++) {
+            const tx = startX + i * 74;
+            const f = Math.max(0, Math.min(1, cfg.rating - i));
+            g.fillStyle = f > 0 ? cfg.starColor : emptyStar;
+            g.beginPath(); g.roundRect(tx - 30, tileY - 30, 60, 60, 14); g.fill();
+            drawStar(g, tx, tileY, 18, 1, '#ffffff', '#ffffff');
+          }
+          if (isCard) {
+            g.fillStyle = fg; g.font = '800 38px sans-serif'; g.textAlign = 'left'; g.textBaseline = 'middle';
+            g.fillText(title, -pw / 2 + 44, -22);
+            if (cfg.showText) {
+              g.fillStyle = muted; g.font = '500 26px sans-serif';
+              wrapLines(g, body, pw - 88).slice(0, 3).forEach((ln, idx) => g.fillText(ln, -pw / 2 + 44, 34 + idx * 36));
+            }
+            g.fillStyle = fg; g.font = '700 22px sans-serif';
+            g.fillText(`${name}  ·  Verified review`, -pw / 2 + 44, ph / 2 - 42);
+          } else {
+            g.fillStyle = fg; g.font = '700 26px sans-serif'; g.textAlign = 'left'; g.textBaseline = 'middle';
+            g.fillText('Excellent  ·  Verified reviews', -pw / 2 + 44, 52);
+          }
+
+        } else if (id === 'testimonial') {
+          const pw = 740, ph = 440;
+          g.shadowColor = 'rgba(0,0,0,0.14)'; g.shadowBlur = 32; g.shadowOffsetY = 12;
+          g.fillStyle = cardBg; g.beginPath(); g.roundRect(-pw / 2, -ph / 2, pw, ph, 36); g.fill();
+          g.shadowColor = 'transparent';
+          drawStarsRow(g, 0, -135, 24, 10, cfg.rating, cfg.starColor, emptyStar);
+          g.fillStyle = fg; g.font = '600 32px Georgia, serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+          wrapLines(g, `"${body}"`, pw - 100).slice(0, 3).forEach((ln, idx) => g.fillText(ln, 0, -40 + idx * 44));
+          if (cfg.showPhoto) drawAvatar(-86, 132, 28);
+          g.fillStyle = fg; g.font = '700 24px sans-serif'; g.textAlign = cfg.showPhoto ? 'left' : 'center';
+          g.fillText(name, cfg.showPhoto ? -42 : 0, 132);
+
+        } else {
+          // App review, Review card, Product review
+          const pw = 760, ph = 450;
+          g.shadowColor = 'rgba(0,0,0,0.14)'; g.shadowBlur = 34; g.shadowOffsetY = 14;
+          g.fillStyle = cardBg; g.beginPath(); g.roundRect(-pw / 2, -ph / 2, pw, ph, 38); g.fill();
+          g.shadowColor = 'transparent';
+          if (id === 'review-card') drawCornerBadge(pw / 2 - 52, -ph / 2 + 52);
+
+          let hx = -pw / 2 + 48;
+          if (cfg.showPhoto) { drawAvatar(hx + 34, -ph / 2 + 68, 34); hx += 86; }
+          g.fillStyle = fg; g.font = '700 28px sans-serif'; g.textAlign = 'left'; g.textBaseline = 'middle';
+          g.fillText(name, hx, -ph / 2 + 68);
+
+          if (cfg.displayMode === 'score') {
+            g.fillStyle = fg; g.font = '800 64px sans-serif';
+            g.fillText(score, -pw / 2 + 48, -42);
+            const sw = g.measureText(score).width;
+            g.fillStyle = muted; g.font = '600 28px sans-serif';
+            g.fillText('/ 5', -pw / 2 + 58 + sw, -34);
+          } else {
+            drawStarsRow(g, -pw / 2 + 178, -46, 22, 8, cfg.rating, cfg.starColor, emptyStar);
+          }
+
+          if (id !== 'review-card') {
+            g.fillStyle = fg; g.font = '800 36px sans-serif';
+            g.fillText(title, -pw / 2 + 48, 34);
+          }
+          if (cfg.showText) {
+            g.fillStyle = muted; g.font = '500 25px sans-serif';
+            const ty0 = id === 'review-card' ? 30 : 92;
+            wrapLines(g, body, pw - 96).slice(0, 3).forEach((ln, idx) => g.fillText(ln, -pw / 2 + 48, ty0 + idx * 36));
+          }
+        }
+
+        g.restore();
+      }
+
+      function drawMain(now = performance.now()) {
+        drawDesign(ctx, stage.width, state, now, false);
+      }
+
+      function loop(now) {
+        if (state.animating) drawMain(now);
+        requestAnimationFrame(loop);
+      }
+
+      function renderPresets() {
+        const list = document.getElementById('presetsList');
+        const cat = document.getElementById('catFilter').value;
+        list.innerHTML = '';
+
+        const rand = document.createElement('button');
+        rand.type = 'button';
+        rand.className = 'pill-btn';
+        rand.style.justifyContent = 'center';
+        rand.textContent = '↻ Random';
+        rand.addEventListener('click', () => document.getElementById('btnRandomDesign').click());
+        list.appendChild(rand);
+
+        DESIGNS.filter(d => cat === 'All' || d.cat === cat).forEach(d => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'preset-item' + (state.design === d.id ? ' active' : '');
+          const wrap = document.createElement('div');
+          wrap.className = 'preset-thumb';
+          const c = document.createElement('canvas');
+          c.width = 240; c.height = 140;
+          drawDesign(c.getContext('2d'), 180, { ...state, design: d.id, animating: false }, performance.now(), true);
+          wrap.appendChild(c);
+          const nm = document.createElement('div');
+          nm.className = 'preset-name';
+          nm.textContent = d.name;
+          btn.append(wrap, nm);
+          btn.addEventListener('click', () => {
+            state.design = d.id;
+            document.getElementById('activeDesignLabel').textContent = d.name;
+            syncControlsVisibility();
+            renderPresets();
+            drawMain();
+          });
+          list.appendChild(btn);
+        });
+      }
+
+      function syncControlsVisibility() {
+        const id = state.design;
+        document.getElementById('displayModeSeg').style.display = (id === 'app-review' || id === 'review-card') ? 'flex' : 'none';
+        document.getElementById('starColorWrap').style.display = id === 'faces' ? 'none' : 'flex';
+        document.getElementById('accentWrap').style.display = ['stars', 'score-stars', 'faces'].includes(id) ? 'none' : 'flex';
+        const hasPhoto = ['app-review', 'review-card', 'testimonial', 'product-review'].includes(id);
+        document.getElementById('photoToggleWrap').style.display = hasPhoto ? 'flex' : 'none';
+        document.getElementById('btnAddPhoto').style.display = hasPhoto ? 'flex' : 'none';
+      }
+
+      // Wire controls
+      document.getElementById('btnAppDark').addEventListener('click', e => {
+        const on = document.documentElement.classList.toggle('ui-dark');
+        e.target.textContent = on ? 'Light mode' : 'Dark mode';
+      });
+
+      document.getElementById('ratingRange').addEventListener('input', e => {
+        state.rating = Number(e.target.value);
+        document.getElementById('valRating').textContent = state.rating.toFixed(1);
+        drawMain();
+      });
+
+      document.querySelectorAll('#displayModeSeg button').forEach(b => b.addEventListener('click', () => {
+        document.querySelectorAll('#displayModeSeg button').forEach(x => x.classList.remove('active'));
+        b.classList.add('active');
+        state.displayMode = b.dataset.dm;
+        drawMain();
+      }));
+
+      document.querySelectorAll('#starSwatches .swatch').forEach(s => s.addEventListener('click', () => {
+        document.querySelectorAll('#starSwatches .swatch').forEach(x => x.classList.remove('active'));
+        s.classList.add('active');
+        state.starColor = s.dataset.color;
+        renderPresets(); drawMain();
+      }));
+
+      document.querySelectorAll('#accentSwatches .swatch').forEach(s => s.addEventListener('click', () => {
+        document.querySelectorAll('#accentSwatches .swatch').forEach(x => x.classList.remove('active'));
+        s.classList.add('active');
+        state.accent = s.dataset.color;
+        document.getElementById('customAccent').value = state.accent;
+        renderPresets(); drawMain();
+      }));
+      document.getElementById('customAccent').addEventListener('input', e => { state.accent = e.target.value; renderPresets(); drawMain(); });
+
+      document.getElementById('togPhoto').addEventListener('click', e => { state.showPhoto = !state.showPhoto; e.currentTarget.classList.toggle('on', state.showPhoto); drawMain(); });
+      document.getElementById('togText').addEventListener('click', e => { state.showText = !state.showText; e.currentTarget.classList.toggle('on', state.showText); drawMain(); });
+      document.getElementById('togIcon').addEventListener('click', e => { state.showIcon = !state.showIcon; e.currentTarget.classList.toggle('on', state.showIcon); drawMain(); });
+      document.getElementById('togCardDark').addEventListener('click', e => { state.cardDark = !state.cardDark; e.currentTarget.classList.toggle('on', state.cardDark); renderPresets(); drawMain(); });
+
+      const avatarInput = document.getElementById('avatarInput');
+      document.getElementById('btnAddPhoto').addEventListener('click', () => { avatarInput.value = ''; avatarInput.click(); });
+      avatarInput.addEventListener('change', e => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        const r = new FileReader();
+        r.onload = () => { const img = new Image(); img.onload = () => { avatarImg = img; drawMain(); }; img.src = r.result; };
+        r.readAsDataURL(f);
+      });
+
+      document.getElementById('btnAnimate').addEventListener('click', e => {
+        state.animating = !state.animating;
+        e.target.classList.toggle('active', state.animating);
+        e.target.textContent = state.animating ? '✓ Animating' : '↻ Animate';
+        document.getElementById('designControls').style.display = state.animating ? 'none' : 'flex';
+        document.getElementById('animControls').style.display = state.animating ? 'flex' : 'none';
+        document.getElementById('btnVideo').style.display = state.animating ? 'inline-flex' : 'none';
+        animStart = performance.now();
+        drawMain();
+      });
+
+      document.querySelectorAll('#animDirSeg button').forEach(b => b.addEventListener('click', () => {
+        document.querySelectorAll('#animDirSeg button').forEach(x => x.classList.remove('active'));
+        b.classList.add('active');
+        state.animDir = b.dataset.dir; animStart = performance.now();
+      }));
+      document.getElementById('animMotion').addEventListener('change', e => { state.animMotion = e.target.value; animStart = performance.now(); });
+      document.getElementById('durRange').addEventListener('input', e => {
+        state.animDur = Number(e.target.value);
+        document.getElementById('valDur').textContent = state.animDur.toFixed(1) + 's';
+        animStart = performance.now();
+      });
+      document.getElementById('btnReplayAnim').addEventListener('click', () => { animStart = performance.now(); });
+
+      document.getElementById('catFilter').addEventListener('change', renderPresets);
+      document.getElementById('btnRandomDesign').addEventListener('click', () => {
+        const pick = DESIGNS[Math.floor(Math.random() * DESIGNS.length)];
+        state.design = pick.id;
+        document.getElementById('activeDesignLabel').textContent = pick.name;
+        syncControlsVisibility(); renderPresets(); drawMain();
+      });
+
+      document.querySelectorAll('#qualSeg button').forEach(b => b.addEventListener('click', () => {
+        document.querySelectorAll('#qualSeg button').forEach(x => x.classList.remove('active'));
+        b.classList.add('active');
+        state.quality = Number(b.dataset.q);
+      }));
+
+      ['inpName', 'inpTitle', 'inpScore', 'inpCount', 'inpBody'].forEach(id => {
+        document.getElementById(id).addEventListener('input', () => drawMain());
+      });
+
+      document.getElementById('btnDownload').addEventListener('click', () => {
+        const outSize = 960 * state.quality;
+        const out = document.createElement('canvas');
+        out.width = outSize; out.height = outSize;
+        drawDesign(out.getContext('2d'), outSize, { ...state, animating: false }, performance.now(), false);
+        const a = document.createElement('a');
+        a.download = `review-${state.design}-wondermayank.png`;
+        a.href = out.toDataURL('image/png');
+        a.click();
+      });
+
+      document.getElementById('btnVideo').addEventListener('click', e => {
+        const btn = e.target;
+        const mime = MediaRecorder.isTypeSupported('video/mp4;codecs=avc1')
+          ? 'video/mp4'
+          : (MediaRecorder.isTypeSupported('video/webm;codecs=vp9') ? 'video/webm;codecs=vp9' : 'video/webm');
+        const ext = mime.includes('mp4') ? 'mp4' : 'webm';
+        const rec = new MediaRecorder(stage.captureStream(30), { mimeType: mime, videoBitsPerSecond: 6000000 });
+        const chunks = [];
+        rec.ondataavailable = ev => { if (ev.data.size) chunks.push(ev.data); };
+        rec.onstop = () => {
+          const a = document.createElement('a');
+          a.download = `review-${state.design}-wondermayank.${ext}`;
+          a.href = URL.createObjectURL(new Blob(chunks, { type: mime }));
+          a.click();
+          btn.disabled = false; btn.textContent = 'Download video';
+        };
+        animStart = performance.now();
+        btn.disabled = true; btn.textContent = 'Recording...';
+        rec.start();
+        setTimeout(() => rec.stop(), state.animDur * 1000 + 400);
+      });
+
+      syncControlsVisibility();
+      renderPresets();
+      drawMain();
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>
