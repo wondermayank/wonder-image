@@ -38,12 +38,3 @@ Includes all 240 professional & AI tools running locally in-browser via HTML5 Ca
   A: Yes. Both WonderCanva (`/canva/index.html`) and WonderEdit AI (`/canva/edit.html`) include an offline edge flood-fill and alpha-feathering AI Background Remover.
 - **Q: How can I paint over an image to change its color naturally?**
   A: Open WonderEdit AI (`/canva/edit.html`), choose **Color Brush**, select **Hue Recolor (Keep Texture)**, pick a color, and drag over hair, clothing, or objects.
-
-## Particle Photo (https://image.wondermayank.in/particle.html)
-
-Turn any photo into interactive 3D particles in the browser. Upload an image (drag and drop or pick a file) and the background is removed automatically, with a tolerance control. Play modes: Drift, Splash, Swarm and Melt. Looks: True colour, Negative and On white. Options: particle density, size and depth sliders, Trails, Links and a 3D view. Save the result as a PNG. Everything runs privately on your device and nothing is uploaded.
-
-## Image Tools (https://image.wondermayank.in/tools/)
-
-61 free image tools, one page per tool. Groups: Convert (20), Resize and crop (8), Compress (6), Filters and fixes (13), Colour and info (6) and AI tools (8). Examples: PNG to JPG, HEIC to JPG, JPG to WebP, image to PDF, PDF to image, SVG to PNG, Base64 conversion, Image Compressor (50 KB, 100 KB, 200 KB), Bulk Resize, Aspect Ratio Crop, Image Filters, Blur, Sharpen, EXIF viewer, Colour Palette, Background Remover (in-browser AI model) and Image Upscaler (2x or 4x ESRGAN model). AI models download once from the internet and then run on the device, so pictures are not uploaded.
-

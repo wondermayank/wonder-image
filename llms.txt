@@ -19,5 +19,3 @@
 - [Image to Paper](https://image.wondermayank.in/image-to-paper.html): Transforms images into paper cutout, halftone print, and folded paper artwork.
 - [Text Match Cut](https://image.wondermayank.in/text-match-cut.html): Kinetic match-cut headline animation generator.
 - [Template Library](https://image.wondermayank.in/library.html): Browse starter templates and quick creative layouts.
-- [Particle Photo](https://image.wondermayank.in/particle.html): Upload a photo and play with it as interactive 3D particles (Drift, Splash, Swarm, Melt, trails, links, true, negative or on-white looks), with automatic background removal and Save PNG. Runs privately in the browser.
-- [Image Tools](https://image.wondermayank.in/tools/): 61 free image tools: convert PNG, JPG, WebP, AVIF, TIFF, BMP, GIF, HEIC, ICO, SVG, PDF and Base64, resize and crop, compress to 50 KB, 100 KB or 200 KB, filters, EXIF viewer, colour palette, an in-browser AI background remover and a 2x or 4x AI upscaler.
