@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#70A1FC" />
   <title>WonderEdit AI — 240+ Pro Photo &amp; Local AI Studio by wondermayank</title>
   <!-- SEO-AEO-GEO-START -->
@@ -126,17 +126,86 @@
       background: color-mix(in srgb, var(--surface) 90%, transparent);
       backdrop-filter: blur(16px) saturate(160%);
       border-bottom: 1px solid var(--hairline);
-      display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-      align-items: center; padding: 0 16px; gap: 10px; z-index: 60;
+      display: flex; align-items: center; padding: 0 16px; gap: 12px; z-index: 60;
     }
-    .top-left, .top-right { display: flex; align-items: center; gap: 8px; min-width: 0; }
-    .top-right { justify-content: flex-end; }
+    .top-left, .top-center, .top-right { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .top-left { flex: 0 0 auto; }
+    .top-right { flex: 0 0 auto; justify-content: flex-end; }
+    .top-center {
+      flex: 1 1 0; justify-content: center; justify-content: safe center;
+      overflow-x: auto; overflow-y: hidden; padding: 6px 4px; scrollbar-width: none;
+    }
+    .top-center::-webkit-scrollbar { display: none; }
+    .topbar .tb-btn, .topbar .cta-btn, .brand { flex-shrink: 0; }
+    @media (max-width: 1560px) {
+      .topbar .lbl { display: none; }
+      .topbar .tb-btn { padding: 0 11px; }
+    }
+    @media (max-width: 1000px) { .brand span { display: none; } }
+    @media (max-width: 820px) {
+      .topbar .lbl-keep { display: none; }
+      .topbar { gap: 6px; padding: 0 8px; }
+      .top-left, .top-center, .top-right { gap: 5px; }
+    }
     .brand { display: flex; align-items: center; gap: 9px; font-weight: 800; font-size: 15.5px; white-space: nowrap; }
     .brand-mark {
       width: 34px; height: 34px; border-radius: 12px;
       background: radial-gradient(circle at 30% 25%, color-mix(in srgb, var(--primary) 72%, #fff), var(--primary) 75%);
       color: var(--on-primary); display: grid; place-items: center; font-size: 15px; box-shadow: var(--e-sm);
     }
+    .brand-mark .ic { width: 18px; height: 18px; fill: currentColor; stroke-width: 1.4; }
+
+    /* SVG ICON SYSTEM (replaces all emoji) */
+    .ic {
+      width: 1.15em; height: 1.15em; flex-shrink: 0; display: inline-block; vertical-align: -0.2em;
+      fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+    }
+    .tb-btn .ic, .pill-btn .ic, .cta-btn .ic { width: 15px; height: 15px; }
+    .side-ico .ic { width: 17px; height: 17px; }
+    .dock-btn .ic { width: 19px; height: 19px; }
+    #drawerTitle { display: inline-flex; align-items: center; gap: 8px; }
+    #drawerTitle .ic { width: 17px; height: 17px; color: var(--primary); }
+    .toast-pill .toast-ico { display: inline-flex; }
+    .toast-pill .toast-ico .ic { width: 15px; height: 15px; stroke-width: 2.4; }
+    .toast-pill button.toast-x .ic { width: 12px; height: 12px; stroke-width: 2.6; }
+
+    /* START SCREEN + DRAG & DROP */
+    .canvas-viewport.empty { overflow: hidden; }
+    .canvas-viewport.empty .canvas-stage { visibility: hidden; }
+    .start-screen {
+      position: absolute; inset: 0; display: none; align-items: center; justify-content: center;
+      padding: 24px 24px 90px; z-index: 5;
+    }
+    .canvas-viewport.empty .start-screen { display: flex; }
+    .start-card {
+      width: min(560px, 100%); text-align: center; padding: 38px 28px 30px; border-radius: var(--radius-card);
+      background: var(--surface); border: 2px dashed var(--hairline-strong); box-shadow: var(--e-md);
+      display: flex; flex-direction: column; align-items: center; gap: 12px; cursor: pointer;
+      transition: border-color 0.16s, background 0.16s, transform 0.16s;
+    }
+    .start-card:hover, .start-card:focus-visible { border-color: var(--primary); outline: none; }
+    .start-card.dragging { border-color: var(--primary); border-style: solid; background: var(--primary-soft); transform: scale(1.02); }
+    .start-ico {
+      width: 76px; height: 76px; border-radius: 26px; display: grid; place-items: center;
+      background: var(--primary-soft); color: var(--primary); box-shadow: var(--e-sm);
+    }
+    .start-ico .ic { width: 36px; height: 36px; stroke-width: 1.8; }
+    .start-card h2 { font-size: 21px; font-weight: 800; letter-spacing: -0.2px; }
+    .start-card p { font-size: 12.5px; color: var(--muted); font-weight: 600; max-width: 400px; line-height: 1.55; }
+    .start-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 6px; }
+    .start-actions .cta-btn { height: 38px; padding: 0 20px; font-size: 12.5px; }
+    .start-actions .pill-btn { height: 38px; padding: 0 16px; font-size: 12px; }
+    .drop-veil {
+      position: fixed; inset: 0; z-index: 300; display: none; align-items: center; justify-content: center;
+      background: color-mix(in srgb, var(--primary) 18%, transparent); backdrop-filter: blur(4px); pointer-events: none;
+    }
+    .drop-veil.show { display: flex; }
+    .drop-veil-box {
+      display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 30px 44px;
+      border-radius: var(--radius-card); background: var(--surface); border: 2px dashed var(--primary);
+      box-shadow: var(--e-lg); color: var(--primary); font-size: 15px; font-weight: 800;
+    }
+    .drop-veil-box .ic { width: 40px; height: 40px; stroke-width: 1.8; }
 
     .tb-btn {
       height: 34px; padding: 0 12px; border-radius: var(--radius-pill);
@@ -424,38 +493,196 @@
       border: 1.5px solid var(--hairline); background: var(--canvas-deep); font-size: 11.5px; font-weight: 700; cursor: pointer;
     }
     .layer-row.active { border-color: var(--primary); background: var(--primary-soft); }
+
+    /* ========== MOBILE UI ========== */
+    .m-only, .mob-only { display: none; }
+    .sheet-grip { display: none; }
+    .more-menu {
+      position: fixed; top: calc(var(--topbar-h) + env(safe-area-inset-top, 0px) + 4px); right: 8px; z-index: 90;
+      min-width: 230px; padding: 6px; border-radius: var(--radius-md); background: var(--surface);
+      border: 1px solid var(--hairline-strong); box-shadow: var(--e-lg); display: none; flex-direction: column; gap: 2px;
+    }
+    .more-menu.open { display: flex; }
+    .more-item {
+      display: flex; align-items: center; gap: 12px; width: 100%; height: 46px; padding: 0 14px; border-radius: 12px;
+      font-size: 13.5px; font-weight: 700; color: var(--ink); text-decoration: none; text-align: left;
+    }
+    .more-item:hover, .more-item:active { background: var(--primary-soft); color: var(--primary); }
+    .more-item .ic { width: 18px; height: 18px; }
+
+    @media (max-width: 900px) {
+      :root { --topbar-h: 54px; }
+      .m-hide { display: none !important; }
+      .m-only { display: inline-flex; }
+      .mob-only { display: inline-flex; }
+      .desk-only { display: none; }
+      body { height: 100vh; height: 100dvh; }
+
+      .topbar { height: calc(var(--topbar-h) + env(safe-area-inset-top, 0px)); padding: env(safe-area-inset-top, 0px) 8px 0; gap: 6px; }
+      .topbar .tb-btn, .topbar .theme-btn { height: 40px; min-width: 40px; justify-content: center; padding: 0 10px; }
+      .topbar .cta-btn { height: 40px; min-width: 44px; padding: 0 14px; }
+      .topbar .lbl-keep { display: none; }
+      .brand-mark { width: 38px; height: 38px; }
+      .top-center { padding: 4px; }
+
+      .editor-body { flex-direction: column; padding: 0; gap: 0; }
+      .workspace-col { order: 1; flex: 1 1 0; min-height: 0; border: none; border-radius: 0; box-shadow: none; }
+      .prop-bar {
+        flex-wrap: nowrap; overflow-x: auto; white-space: nowrap; min-height: 44px; padding: 4px 10px; gap: 6px;
+        font-size: 11px; scrollbar-width: none;
+      }
+      .prop-bar::-webkit-scrollbar { display: none; }
+      .prop-bar > * { flex-shrink: 0; }
+      .prop-bar .tb-btn { height: 34px; }
+      .canvas-viewport { padding: 10px; }
+      .histo-box { top: 50px; right: 8px; width: 170px; }
+      .dock.editor-dock { display: none; }
+      .status-bar { height: 42px; padding: 0 10px; }
+      #statusInfo { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-right: 8px; }
+      .status-bar .tb-btn { height: 32px !important; min-width: 34px; justify-content: center; }
+
+      /* tool categories -> bottom tab bar */
+      .tool-rail, .tool-rail.expanded {
+        order: 3; width: 100%; flex: 0 0 auto; height: calc(66px + env(safe-area-inset-bottom, 0px));
+        flex-direction: row; padding: 6px 6px env(safe-area-inset-bottom, 0px); gap: 0; border-radius: 0; border: none;
+        border-top: 1px solid var(--hairline-strong); box-shadow: 0 -6px 20px rgba(20, 16, 50, 0.08);
+      }
+      .side-head { display: none; }
+      .rail-scroll { flex-direction: row; overflow-x: auto; overflow-y: hidden; gap: 2px; scrollbar-width: none; }
+      .rail-scroll::-webkit-scrollbar { display: none; }
+      .rail-btn, .tool-rail.expanded .rail-btn {
+        width: 66px; flex: 0 0 66px; flex-direction: column; gap: 2px; padding: 4px 2px; border-radius: 14px; font-size: 9.5px;
+      }
+      .side-ico { width: 32px; height: 32px; }
+
+      /* drawer -> bottom sheet */
+      .drawer {
+        order: 2; width: 100%; height: 40vh; height: 40dvh; flex: 0 0 auto; border: none; border-radius: 22px 22px 0 0;
+        border-top: 1px solid var(--hairline-strong); box-shadow: 0 -12px 30px rgba(20, 16, 50, 0.16);
+      }
+      .drawer.tall { height: 72vh; height: 72dvh; }
+      .sheet-grip { display: block; width: 100%; height: 22px; flex-shrink: 0; position: relative; }
+      .sheet-grip::after {
+        content: ""; position: absolute; left: 50%; top: 9px; width: 44px; height: 5px; margin-left: -22px;
+        border-radius: 99px; background: var(--hairline-strong);
+      }
+      .drawer-head { padding: 2px 14px 10px; }
+      .drawer-head .tb-btn { height: 34px !important; min-width: 34px; justify-content: center; }
+      .drawer-scroll { padding: 10px 12px 18px; }
+      .drawer-search { font-size: 16px; }
+
+      /* modals -> bottom sheets */
+      .modal-backdrop { align-items: flex-end; padding: 0; }
+      .modal-box {
+        width: 100% !important; max-height: 86vh; max-height: 86dvh; border-radius: 22px 22px 0 0;
+        padding: 16px 16px calc(16px + env(safe-area-inset-bottom, 0px));
+      }
+      .toast-stack { top: calc(var(--topbar-h) + env(safe-area-inset-top, 0px) + 8px); }
+
+      /* start screen */
+      .start-screen { padding: 14px; }
+      .start-card { padding: 26px 18px 22px; gap: 10px; }
+      .start-ico { width: 64px; height: 64px; border-radius: 22px; }
+      .start-ico .ic { width: 30px; height: 30px; }
+      .start-card h2 { font-size: 18px; }
+      .start-actions { flex-direction: column; width: 100%; }
+      .start-actions .cta-btn, .start-actions .pill-btn { width: 100%; height: 46px; font-size: 13px; }
+    }
+    @media (max-width: 900px) and (orientation: landscape) and (max-height: 520px) {
+      .prop-bar { display: none; }
+      .drawer { height: 52vh; height: 52dvh; }
+      .tool-rail, .tool-rail.expanded { height: calc(54px + env(safe-area-inset-bottom, 0px)); }
+      .side-ico { width: 26px; height: 26px; }
+      .start-card { padding: 16px; }
+    }
+    @media (pointer: coarse) {
+      .slider-row input[type="range"] { height: 30px; }
+      .pill-btn { min-height: 38px; }
+      .tool-card { padding: 10px; }
+      .chip { height: 34px; }
+      .toast-pill button.toast-x { width: 28px; height: 28px; }
+    }
   </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15v4M17 17h4"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="M4 18l5-5 3 3 3-3 5 5"/></symbol>
+  <symbol id="i-imageplus" viewBox="0 0 24 24"><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7"/><path d="M16 5h6M19 2v6"/><path d="M3 17l5-5 4 4 2-2 4 4"/></symbol>
+  <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 2-.9 2-2 0-.6-.2-1-.5-1.4-.3-.4-.5-.8-.5-1.3 0-1.1.9-2 2-2h2.3A3.7 3.7 0 0 0 21 11a9 9 0 0 0-9-8z"/><circle cx="7.5" cy="11" r=".9" fill="currentColor"/><circle cx="10" cy="7" r=".9" fill="currentColor"/><circle cx="14.5" cy="7" r=".9" fill="currentColor"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></symbol>
+  <symbol id="i-redo" viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></symbol>
+  <symbol id="i-compare" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></symbol>
+  <symbol id="i-histogram" viewBox="0 0 24 24"><path d="M5 20v-7M11 20V5M17 20V10M3 20h18"/></symbol>
+  <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
+  <symbol id="i-film" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V5M7 9l5-5 5 5M5 20h14"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4 2.5 20h19z"/><path d="M12 10v4.5M12 17.5v.01"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.01"/></symbol>
+  <symbol id="i-bot" viewBox="0 0 24 24"><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 4v4M2 13v3M22 13v3"/><circle cx="12" cy="3.5" r="1"/><circle cx="9" cy="14" r="1" fill="currentColor"/><circle cx="15" cy="14" r="1" fill="currentColor"/></symbol>
+  <symbol id="i-brush" viewBox="0 0 24 24"><path d="M18 3l3 3-9.5 9.5-3-3z"/><path d="M8.5 12.5C6 12.5 4.5 14 4.5 16c0 1.5-1 2.5-2 3 2.5 1 6.5.5 8-1.5z"/></symbol>
+  <symbol id="i-mask" viewBox="0 0 24 24"><path d="M3 6c4-1.5 14-1.5 18 0v5c0 5-4 9-9 9s-9-4-9-9z"/><path d="M8 11c1-.8 2-.8 3 0M13 11c1-.8 2-.8 3 0M9 15c2 1.6 4 1.6 6 0"/></symbol>
+  <symbol id="i-bandage" viewBox="0 0 24 24"><g transform="rotate(-45 12 12)"><rect x="2" y="8.5" width="20" height="7" rx="3.5"/><path d="M9 12h.01M12 12h.01M15 12h.01"/></g></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></symbol>
+  <symbol id="i-crop" viewBox="0 0 24 24"><path d="M6 2v14a2 2 0 0 0 2 2h14M2 6h14a2 2 0 0 1 2 2v14"/></symbol>
+  <symbol id="i-scissors" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 4.5-9 4.5-9-4.5z"/><path d="m3 12 9 4.5 9-4.5"/><path d="m3 16.5 9 4.5 9-4.5"/></symbol>
+  <symbol id="i-orbit" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.5"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(-30 12 12)"/><path d="M19 4v.01M5 20v.01"/></symbol>
+  <symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></symbol>
+  <symbol id="i-wand" viewBox="0 0 24 24"><path d="M5 19 16 8"/><path d="M17 3v4M15 5h4M20 12v3M18.5 13.5h3"/></symbol>
+  <symbol id="i-rainbow" viewBox="0 0 24 24"><path d="M2 18a10 10 0 0 1 20 0M6 18a6 6 0 0 1 12 0M10 18a2 2 0 0 1 4 0"/></symbol>
+  <symbol id="i-eraser" viewBox="0 0 24 24"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7M5 11l9 9"/></symbol>
+  <symbol id="i-droplet" viewBox="0 0 24 24"><path d="M12 3s6 6.2 6 10.5a6 6 0 0 1-12 0C6 9.2 12 3 12 3z"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></symbol>
+  <symbol id="i-smile" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 14c1 1.6 2.4 2.4 4 2.4s3-.8 4-2.4M9 9.5v.01M15 9.5v.01"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-6.5-5.7-6.5-11a6.5 6.5 0 0 1 13 0c0 5.3-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-flip-h" viewBox="0 0 24 24"><path d="M7 8 3 12l4 4M3 12h18M17 8l4 4-4 4"/></symbol>
+  <symbol id="i-flip-v" viewBox="0 0 24 24"><path d="M8 7l4-4 4 4M12 3v18M8 17l4 4 4-4"/></symbol>
+  <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-rain" viewBox="0 0 24 24"><path d="M17 14a4 4 0 0 0 0-8 5.5 5.5 0 0 0-10.7 1.5A4 4 0 0 0 7 14z"/><path d="M8 18l-1 2M12 18l-1 2M16 18l-1 2"/></symbol>
+  <symbol id="i-snow" viewBox="0 0 24 24"><path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7"/></symbol>
+  <symbol id="i-mirror" viewBox="0 0 24 24"><path d="M12 3v18" stroke-dasharray="2.5 2.5"/><path d="M8 7 3 12l5 5z"/><path d="M16 7l5 5-5 5z"/></symbol>
+  <symbol id="i-cloudup" viewBox="0 0 24 24"><path d="M7 18a4.5 4.5 0 0 1-.5-9 6 6 0 0 1 11.6 1.6A3.9 3.9 0 0 1 17.5 18"/><path d="M12 12v8M9 15l3-3 3 3"/></symbol>
+  <symbol id="i-dots" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="19" cy="12" r="1.6" fill="currentColor"/></symbol>
+</svg>
   <header class="topbar">
     <div class="top-left">
       <div class="brand">
-        <div class="brand-mark">✦</div>
+        <div class="brand-mark"><svg class="ic" aria-hidden="true"><use href="#i-sparkles"/></svg></div>
         <span>WonderEdit AI</span>
       </div>
-      <button type="button" class="tb-btn" id="btnUploadPhoto">📁 Open Photo</button>
-      <button type="button" class="tb-btn" id="btnGalleryPick">🖼 Sample Gallery</button>
-      <a class="tb-btn" href="index.html" style="text-decoration:none">🎨 Canva Studio</a>
+      <button type="button" class="tb-btn" id="btnUploadPhoto" title="Open Photo" aria-label="Open Photo"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg><span class="lbl-keep">Open Photo</span></button>
+      <button type="button" class="tb-btn m-hide" id="btnGalleryPick" title="Sample Gallery" aria-label="Sample Gallery"><svg class="ic" aria-hidden="true"><use href="#i-image"/></svg><span class="lbl">Sample Gallery</span></button>
+      <a class="tb-btn m-hide" href="index.html" style="text-decoration:none" title="Canva Studio" aria-label="Canva Studio"><svg class="ic" aria-hidden="true"><use href="#i-palette"/></svg><span class="lbl">Canva Studio</span></a>
       <input type="file" id="photoInput" accept="image/*" hidden />
+      <input type="file" id="cameraInput" accept="image/*" capture="environment" hidden />
       <input type="file" id="blendPhotoInput" accept="image/*" hidden />
       <input type="file" id="lutInput" accept=".cube,.txt" hidden />
     </div>
 
-    <div style="display:flex;align-items:center;gap:6px">
-      <button type="button" class="tb-btn" id="btnUndo" disabled>↶ Undo</button>
-      <button type="button" class="tb-btn" id="btnRedo" disabled>↷ Redo</button>
-      <button type="button" class="tb-btn" id="btnCompare">◐ Split Compare</button>
-      <button type="button" class="tb-btn" id="btnHisto">📊 Histogram</button>
-      <button type="button" class="tb-btn" id="btnResetAll">↺ Reset</button>
+    <div class="top-center">
+      <button type="button" class="tb-btn" id="btnUndo" title="Undo" aria-label="Undo" disabled><svg class="ic" aria-hidden="true"><use href="#i-undo"/></svg><span class="lbl">Undo</span></button>
+      <button type="button" class="tb-btn" id="btnRedo" title="Redo" aria-label="Redo" disabled><svg class="ic" aria-hidden="true"><use href="#i-redo"/></svg><span class="lbl">Redo</span></button>
+      <button type="button" class="tb-btn" id="btnCompare" title="Split Compare" aria-label="Split Compare"><svg class="ic" aria-hidden="true"><use href="#i-compare"/></svg><span class="lbl">Split Compare</span></button>
+      <button type="button" class="tb-btn m-hide" id="btnHisto" title="Histogram" aria-label="Histogram"><svg class="ic" aria-hidden="true"><use href="#i-histogram"/></svg><span class="lbl">Histogram</span></button>
+      <button type="button" class="tb-btn m-hide" id="btnResetAll" title="Reset all edits" aria-label="Reset all edits"><svg class="ic" aria-hidden="true"><use href="#i-reset"/></svg><span class="lbl">Reset</span></button>
     </div>
 
     <div class="top-right">
-      <button type="button" class="theme-btn" id="themeBtn" aria-label="Toggle Light/Dark Clay Theme">
+      <button type="button" class="theme-btn m-hide" id="themeBtn" aria-label="Toggle Light/Dark Clay Theme">
         <svg fill="none" id="themeIconSun" stroke="currentColor" stroke-linecap="round" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M4.2 4.2l1.7 1.7M18.1 18.1l1.7 1.7M2.5 12h2.4M19.1 12h2.4M4.2 19.8l1.7-1.7M18.1 5.9l1.7-1.7"/></svg>
         <svg fill="none" id="themeIconMoon" stroke="currentColor" stroke-linecap="round" stroke-width="2" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z"/></svg>
       </button>
-      <button type="button" class="tb-btn" id="btnExportCube">🎞 Export LUT</button>
-      <button type="button" class="cta-btn" id="btnExportOpen">↓ Export Image</button>
+      <button type="button" class="tb-btn m-hide" id="btnExportCube" title="Export LUT" aria-label="Export LUT"><svg class="ic" aria-hidden="true"><use href="#i-film"/></svg><span class="lbl">Export LUT</span></button>
+      <button type="button" class="cta-btn" id="btnExportOpen" title="Export Image" aria-label="Export Image"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg><span class="lbl-keep">Export Image</span></button>
+      <button type="button" class="tb-btn m-only" id="btnMore" aria-label="More options" aria-haspopup="true" aria-controls="moreMenu"><svg class="ic" aria-hidden="true"><use href="#i-dots"/></svg></button>
     </div>
   </header>
 
@@ -471,9 +698,10 @@
     </aside>
 
     <aside class="drawer" id="drawer">
+      <button type="button" class="sheet-grip" id="sheetGrip" aria-label="Expand or collapse panel"></button>
       <div class="drawer-head">
         <span id="drawerTitle">Local AI &amp; Quick Studio</span>
-        <button type="button" class="tb-btn" id="btnCloseDrawer" style="height:26px;padding:0 9px">✕</button>
+        <button type="button" class="tb-btn" id="btnCloseDrawer" style="height:26px;padding:0 9px" aria-label="Close panel"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button>
       </div>
       <div class="drawer-scroll" id="drawerBody"></div>
     </aside>
@@ -495,21 +723,35 @@
           <canvas id="overlayCanvas" width="900" height="600"></canvas>
           <div id="compareBar"></div>
         </div>
+
+        <div class="start-screen" id="startScreen">
+          <div class="start-card" id="dropZone" tabindex="0" role="button" aria-label="Drop a photo here or click to browse">
+            <div class="start-ico"><svg class="ic" aria-hidden="true"><use href="#i-cloudup"/></svg></div>
+            <h2>Drop a photo to start editing</h2>
+            <p><span class="desk-only">Drag &amp; drop an image anywhere on this page, paste with Ctrl+V, or browse your files.</span><span class="mob-only">Pick a photo from your gallery or take a new one with your camera.</span> JPG, PNG, WebP &middot; processed 100% on your device.</p>
+            <div class="start-actions">
+              <button type="button" class="cta-btn" id="startBrowse"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg> Choose Photo</button>
+              <button type="button" class="pill-btn mob-only" id="startCamera"><svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg> Take Photo</button>
+              <button type="button" class="pill-btn" id="startGallery"><svg class="ic" aria-hidden="true"><use href="#i-image"/></svg> Sample Gallery</button>
+              <button type="button" class="pill-btn" id="startDemo"><svg class="ic" aria-hidden="true"><use href="#i-sparkles"/></svg> Try Demo Photo</button>
+            </div>
+          </div>
+        </div>
       </div>
 
       <nav class="dock editor-dock" id="editorDock" aria-label="Quick edit dock">
         <div class="dock-bar">
           <span class="dock-indicator" id="dockIndicator" aria-hidden="true"></span>
-          <button class="dock-btn" type="button" data-cat="ai_local" data-label="Local AI & BG" aria-current="page">🤖</button>
-          <button class="dock-btn" type="button" data-cat="essential" data-label="Enhance (1-20)">✨</button>
-          <button class="dock-btn" type="button" data-cat="color_brush" data-label="Color Paint Brush">🖌</button>
-          <button class="dock-btn" type="button" data-cat="grading" data-label="Colour Grade (21-40)">🎨</button>
-          <button class="dock-btn" type="button" data-cat="masking" data-label="Masks (41-60)">🎭</button>
-          <button class="dock-btn" type="button" data-cat="retouch" data-label="Retouch (61-80)">🩹</button>
-          <button class="dock-btn" type="button" data-cat="portrait" data-label="Portrait (101-120)">🧑</button>
-          <button class="dock-btn" type="button" data-cat="film" data-label="Film (141-160)">🎞</button>
-          <button class="dock-btn" type="button" data-cat="crop" data-label="Crop & Warp (161-180)">✂</button>
-          <button class="dock-btn" type="button" data-cat="all_tools" data-label="All 240 Tools">⚡</button>
+          <button class="dock-btn" type="button" data-cat="ai_local" data-label="Local AI & BG" aria-current="page" aria-label="Local AI & BG"><svg class="ic" aria-hidden="true"><use href="#i-bot"/></svg></button>
+          <button class="dock-btn" type="button" data-cat="essential" data-label="Enhance (1-20)" aria-label="Enhance (1-20)"><svg class="ic" aria-hidden="true"><use href="#i-sparkles"/></svg></button>
+          <button class="dock-btn" type="button" data-cat="color_brush" data-label="Color Paint Brush" aria-label="Color Paint Brush"><svg class="ic" aria-hidden="true"><use href="#i-brush"/></svg></button>
+          <button class="dock-btn" type="button" data-cat="grading" data-label="Colour Grade (21-40)" aria-label="Colour Grade (21-40)"><svg class="ic" aria-hidden="true"><use href="#i-palette"/></svg></button>
+          <button class="dock-btn" type="button" data-cat="masking" data-label="Masks (41-60)" aria-label="Masks (41-60)"><svg class="ic" aria-hidden="true"><use href="#i-mask"/></svg></button>
+          <button class="dock-btn" type="button" data-cat="retouch" data-label="Retouch (61-80)" aria-label="Retouch (61-80)"><svg class="ic" aria-hidden="true"><use href="#i-bandage"/></svg></button>
+          <button class="dock-btn" type="button" data-cat="portrait" data-label="Portrait (101-120)" aria-label="Portrait (101-120)"><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg></button>
+          <button class="dock-btn" type="button" data-cat="film" data-label="Film (141-160)" aria-label="Film (141-160)"><svg class="ic" aria-hidden="true"><use href="#i-film"/></svg></button>
+          <button class="dock-btn" type="button" data-cat="crop" data-label="Crop & Warp (161-180)" aria-label="Crop & Warp (161-180)"><svg class="ic" aria-hidden="true"><use href="#i-crop"/></svg></button>
+          <button class="dock-btn" type="button" data-cat="all_tools" data-label="All 240 Tools" aria-label="All 240 Tools"><svg class="ic" aria-hidden="true"><use href="#i-zap"/></svg></button>
         </div>
       </nav>
 
@@ -530,7 +772,7 @@
     <div class="modal-box">
       <div style="display:flex;justify-content:space-between;align-items:center">
         <h3 style="font-size:16px;font-weight:800">Pick Sample Photo (GitHub Library)</h3>
-        <button type="button" class="tb-btn" id="btnCloseGallery">✕</button>
+        <button type="button" class="tb-btn" id="btnCloseGallery" aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button>
       </div>
       <div class="grid-3" id="galleryGrid" style="max-height:60vh;overflow-y:auto"></div>
     </div>
@@ -541,15 +783,26 @@
     <div class="modal-box" style="width:min(440px,94vw)">
       <div style="display:flex;justify-content:space-between;align-items:center">
         <h3 style="font-size:16px;font-weight:800">Export Edited Image</h3>
-        <button type="button" class="tb-btn" id="btnCloseExport">✕</button>
+        <button type="button" class="tb-btn" id="btnCloseExport" aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button>
       </div>
       <div class="grid-2">
         <button type="button" class="cta-btn" id="expPng">PNG (Lossless / Alpha)</button>
         <button type="button" class="pill-btn" id="expJpg">JPG (High Quality)</button>
         <button type="button" class="pill-btn" id="expWebp">WebP (Optimized)</button>
-        <button type="button" class="pill-btn" id="exp2x">✨ 2× AI Super-Res PNG</button>
+        <button type="button" class="pill-btn" id="exp2x"><svg class="ic" aria-hidden="true"><use href="#i-sparkles"/></svg> 2× AI Super-Res PNG</button>
       </div>
     </div>
+  </div>
+
+  <div class="drop-veil" id="dropVeil" aria-hidden="true"><div class="drop-veil-box"><svg class="ic" aria-hidden="true"><use href="#i-cloudup"/></svg><span>Drop image to open it</span></div></div>
+
+  <div class="more-menu" id="moreMenu" role="menu" aria-label="More options">
+    <button type="button" class="more-item" role="menuitem" data-proxy="btnGalleryPick"><svg class="ic" aria-hidden="true"><use href="#i-image"/></svg>Sample Gallery</button>
+    <a class="more-item" role="menuitem" href="index.html"><svg class="ic" aria-hidden="true"><use href="#i-palette"/></svg>Canva Studio</a>
+    <button type="button" class="more-item" role="menuitem" data-proxy="btnHisto"><svg class="ic" aria-hidden="true"><use href="#i-histogram"/></svg>Histogram</button>
+    <button type="button" class="more-item" role="menuitem" data-proxy="btnExportCube"><svg class="ic" aria-hidden="true"><use href="#i-film"/></svg>Export LUT</button>
+    <button type="button" class="more-item" role="menuitem" data-proxy="btnResetAll"><svg class="ic" aria-hidden="true"><use href="#i-reset"/></svg>Reset all edits</button>
+    <button type="button" class="more-item" role="menuitem" data-proxy="themeBtn"><svg class="ic" aria-hidden="true"><use href="#i-sun"/></svg>Light / Dark theme</button>
   </div>
 
   <div class="toast-stack" id="toast" role="status" aria-live="polite"></div>
@@ -578,6 +831,9 @@
     const maskCanvas = document.createElement('canvas');
     const maskCtx = maskCanvas.getContext('2d', { willReadFrequently: true });
 
+    const ic = (n) => `<svg class="ic" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+    const mqMobile = window.matchMedia('(max-width: 900px)');
+    let hasImage = false;
     let imgW = 900, imgH = 600, viewZoom = 1, activeCat = 'ai_local', activeToolId = 83;
     let compareOn = false, compareX = 0.5, clipWarn = false, maskPreview = false, maskInverted = false;
     let secondaryImg = null, cloneSrc = null;
@@ -619,20 +875,20 @@
 
     // COMPLETE 240 TOOLS REGISTRY
     const CAT_META = [
-      { id: 'ai_local', ico: '🤖', label: 'Local AI', range: '81–100 + BG' },
-      { id: 'essential', ico: '✨', label: 'Enhance', range: '1–20' },
-      { id: 'color_brush', ico: '🖌', label: 'Color Brush', range: 'Paint Over' },
-      { id: 'grading', ico: '🎨', label: 'Grading', range: '21–40' },
-      { id: 'masking', ico: '🎭', label: 'Masking', range: '41–60' },
-      { id: 'retouch', ico: '🩹', label: 'Retouch', range: '61–80' },
-      { id: 'portrait', ico: '🧑', label: 'Portrait', range: '101–120' },
-      { id: 'lighting', ico: '☀', label: 'Lighting', range: '121–140' },
-      { id: 'film', ico: '🎞', label: 'Film', range: '141–160' },
-      { id: 'crop', ico: '✂', label: 'Crop/Warp', range: '161–180' },
-      { id: 'raw', ico: '📷', label: 'RAW/Pro', range: '181–200' },
-      { id: 'layers', ico: '🥞', label: 'Layers', range: '201–220' },
-      { id: 'special', ico: '🌌', label: 'Special', range: '221–240' },
-      { id: 'all_tools', ico: '⚡', label: 'All 240', range: '1–240' },
+      { id: 'ai_local', ico: 'bot', label: 'Local AI', range: '81–100 + BG' },
+      { id: 'essential', ico: 'sparkles', label: 'Enhance', range: '1–20' },
+      { id: 'color_brush', ico: 'brush', label: 'Color Brush', range: 'Paint Over' },
+      { id: 'grading', ico: 'palette', label: 'Grading', range: '21–40' },
+      { id: 'masking', ico: 'mask', label: 'Masking', range: '41–60' },
+      { id: 'retouch', ico: 'bandage', label: 'Retouch', range: '61–80' },
+      { id: 'portrait', ico: 'user', label: 'Portrait', range: '101–120' },
+      { id: 'lighting', ico: 'sun', label: 'Lighting', range: '121–140' },
+      { id: 'film', ico: 'film', label: 'Film', range: '141–160' },
+      { id: 'crop', ico: 'crop', label: 'Crop/Warp', range: '161–180' },
+      { id: 'raw', ico: 'camera', label: 'RAW/Pro', range: '181–200' },
+      { id: 'layers', ico: 'layers', label: 'Layers', range: '201–220' },
+      { id: 'special', ico: 'orbit', label: 'Special', range: '221–240' },
+      { id: 'all_tools', ico: 'zap', label: 'All 240', range: '1–240' },
     ];
 
     const TOOLS_240 = [
@@ -703,13 +959,15 @@
       if (!stack) return;
       const item = document.createElement('div');
       item.className = 'toast-pill ' + type;
-      const icon = type === 'error' ? '✕' : (type === 'warn' ? '⚠' : (type === 'ok' ? '✓' : '✦'));
+      const iconName = type === 'error' ? 'close' : (type === 'warn' ? 'alert' : (type === 'ok' ? 'check' : 'sparkles'));
+      const tIco = document.createElement('span');
+      tIco.className = 'toast-ico'; tIco.innerHTML = ic(iconName);
       const txt = document.createElement('span');
-      txt.textContent = `${icon} ${msg}`;
+      txt.textContent = msg;
       const closeB = document.createElement('button');
-      closeB.type = 'button'; closeB.className = 'toast-x'; closeB.textContent = '×';
+      closeB.type = 'button'; closeB.className = 'toast-x'; closeB.setAttribute('aria-label', 'Dismiss'); closeB.innerHTML = ic('close');
       closeB.onclick = () => item.remove();
-      item.append(txt, closeB);
+      item.append(tIco, txt, closeB);
       stack.appendChild(item);
       while (stack.children.length > 4) stack.firstElementChild.remove();
       setTimeout(() => { if (item.isConnected) item.remove(); }, type === 'error' ? 4500 : (type === 'warn' ? 3500 : 2300));
@@ -762,6 +1020,8 @@
       const sc = Math.min(1, maxDim / Math.max(img.naturalWidth || img.width, img.naturalHeight || img.height));
       imgW = Math.max(64, Math.round((img.naturalWidth || img.width) * sc));
       imgH = Math.max(64, Math.round((img.naturalHeight || img.height) * sc));
+      hasImage = true;
+      document.getElementById('viewport').classList.remove('empty');
       [canvas, oCanvas, baseCanvas, paintCanvas, maskCanvas].forEach(c => { c.width = imgW; c.height = imgH; });
       baseCtx.clearRect(0, 0, imgW, imgH);
       baseCtx.drawImage(img, 0, 0, imgW, imgH);
@@ -1383,8 +1643,11 @@
         const b = document.createElement('button');
         b.type = 'button'; b.className = 'rail-btn' + (activeCat === c.id ? ' active' : '');
         b.dataset.cat = c.id;
-        b.innerHTML = `<span class="side-ico">${c.ico}</span><span>${c.label}</span>`;
-        b.onclick = () => selectCategory(c.id);
+        b.innerHTML = `<span class="side-ico">${ic(c.ico)}</span><span>${c.label}</span>`;
+        b.onclick = () => {
+          if (mqMobile.matches && activeCat === c.id && !drawer.classList.contains('closed')) { drawer.classList.add('closed'); return; }
+          selectCategory(c.id);
+        };
         box.appendChild(b);
       });
     }
@@ -1408,14 +1671,20 @@
       return wrap;
     }
 
+    function syncTouch() {
+      const paint = ['color_brush', 'retouch', 'masking'].includes(activeCat) || activeToolId === 105 || activeToolId === 109 || compareOn || brushCfg.mode === 'clone_pick';
+      canvas.style.touchAction = paint ? 'none' : 'pan-x pan-y pinch-zoom';
+    }
+
     function renderPropBar() {
+      syncTouch();
       const m = brushCfg.mode;
       propBar.innerHTML = `
         <span style="font-weight:800;color:var(--primary)">Active Tool #${activeToolId}: ${TOOLS_240.find(t => t[0] === activeToolId)?.[1] || 'Studio'}</span>
         <span style="color:var(--muted)">| Brush: <b>${m}</b> · Size ${brushCfg.size}px</span>
-        <button type="button" class="tb-btn" id="pbQuickAiBg" style="margin-left:auto">✨ Remove BG (AI)</button>
-        <button type="button" class="tb-btn" id="pbQuickAuto">🪄 Auto Enhance</button>
-        <button type="button" class="tb-btn" id="pbApplyBrush">🖌 Switch to Color Brush</button>`;
+        <button type="button" class="tb-btn" id="pbQuickAiBg" style="margin-left:auto">${ic('sparkles')} Remove BG (AI)</button>
+        <button type="button" class="tb-btn" id="pbQuickAuto">${ic('wand')} Auto Enhance</button>
+        <button type="button" class="tb-btn" id="pbApplyBrush">${ic('brush')} Switch to Color Brush</button>`;
       document.getElementById('pbQuickAiBg').onclick = () => runLocalAiBgRemove(52);
       document.getElementById('pbQuickAuto').onclick = () => runAutoEnhance();
       document.getElementById('pbApplyBrush').onclick = () => selectCategory('color_brush');
@@ -1424,10 +1693,15 @@
     function selectCategory(catId) {
       activeCat = catId;
       drawer.classList.remove('closed');
-      document.querySelectorAll('.rail-btn').forEach(b => b.classList.toggle('active', b.dataset.cat === catId));
+      syncTouch();
+      document.querySelectorAll('.rail-btn').forEach(b => {
+        const on = b.dataset.cat === catId;
+        b.classList.toggle('active', on);
+        if (on && mqMobile.matches) b.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+      });
       syncDock(catId);
       const meta = CAT_META.find(c => c.id === catId) || CAT_META[0];
-      drawerTitle.textContent = `${meta.ico} ${meta.label} (${meta.range})`;
+      drawerTitle.innerHTML = `${ic(meta.ico)}<span>${meta.label} (${meta.range})</span>`;
       drawerBody.innerHTML = '';
 
       // 1. Contextual Interactive Studio Panel per Category
@@ -1437,10 +1711,10 @@
         box.innerHTML = `
           <strong style="font-size:12px">Local Offline AI Engine</strong>
           <div class="grid-2" style="gap:6px">
-            <button type="button" class="cta-btn" id="aiBgBtn" style="height:32px;font-size:11px">✂ Remove BG</button>
-            <button type="button" class="pill-btn" id="aiAutoBtn">✨ AI Auto Enhance</button>
-            <button type="button" class="pill-btn" id="aiColorizeBtn">🌈 AI Colorize</button>
-            <button type="button" class="pill-btn" id="aiEraseBtn">🧹 AI Erase Brush</button>
+            <button type="button" class="cta-btn" id="aiBgBtn" style="height:32px;font-size:11px">${ic('scissors')} Remove BG</button>
+            <button type="button" class="pill-btn" id="aiAutoBtn">${ic('sparkles')} AI Auto Enhance</button>
+            <button type="button" class="pill-btn" id="aiColorizeBtn">${ic('rainbow')} AI Colorize</button>
+            <button type="button" class="pill-btn" id="aiEraseBtn">${ic('eraser')} AI Erase Brush</button>
           </div>
           <div style="display:flex;gap:6px"><input type="text" id="aiPromptIn" class="drawer-search" placeholder="Prompt: sunset glow teal and orange..." style="height:32px;flex:1"/><button type="button" id="aiPromptGo" class="cta-btn" style="height:32px;padding:0 12px;font-size:11px">Run AI</button></div>`;
         box.append(makeSlider('AI BG Removal Tolerance', 'replaceTol', 18, 120), makeSlider('AI Detail Recovery', 'sharpness', 0, 100), makeSlider('AI Background Blur', 'bgBlur', 0, 100));
@@ -1455,16 +1729,16 @@
         box.style.cssText = 'display:flex;flex-direction:column;gap:9px';
         box.innerHTML = `<strong style="font-size:12px">Overwrite Image Color Brush</strong><p style="font-size:11px;color:var(--muted)">Drag directly over hair, clothes, eyes, or objects to recolor while preserving lighting &amp; shadows.</p>`;
         const modes = [
-          ['hue', '🎨 Hue Recolor (Keep Texture)'], ['solid', '🖌 Solid Paint Overwrite'],
-          ['wash', '💧 Tint Multiply Wash'], ['sat', '✨ Boost Saturation'],
-          ['dodge', '☀ Dodge Lighten'], ['burn', '🌑 Burn Darken'],
-          ['whiten', '😁 Whiten / Brighten'], ['erase_alpha', '✂ Erase Transparency'],
+          ['hue', 'palette', 'Hue Recolor (Keep Texture)'], ['solid', 'brush', 'Solid Paint Overwrite'],
+          ['wash', 'droplet', 'Tint Multiply Wash'], ['sat', 'sparkles', 'Boost Saturation'],
+          ['dodge', 'sun', 'Dodge Lighten'], ['burn', 'moon', 'Burn Darken'],
+          ['whiten', 'smile', 'Whiten / Brighten'], ['erase_alpha', 'scissors', 'Erase Transparency'],
         ];
         const mGrid = document.createElement('div'); mGrid.className = 'grid-2'; mGrid.style.gap = '5px';
-        modes.forEach(([mid, mlbl]) => {
+        modes.forEach(([mid, micn, mlbl]) => {
           const b = document.createElement('button'); b.type = 'button';
           b.className = 'pill-btn' + (brushCfg.mode === mid ? ' active' : '');
-          b.style.fontSize = '10.5px'; b.style.padding = '6px'; b.textContent = mlbl;
+          b.style.fontSize = '10.5px'; b.style.padding = '6px'; b.innerHTML = ic(micn) + '<span>' + mlbl + '</span>';
           b.onclick = () => { brushCfg.mode = mid; selectCategory('color_brush'); renderPropBar(); };
           mGrid.appendChild(b);
         });
@@ -1498,8 +1772,8 @@
         const box = document.createElement('div'); box.className = 'ds-box';
         box.style.cssText = 'display:flex;flex-direction:column;gap:8px';
         box.innerHTML = `<strong style="font-size:12px">Tone Curves, HSL, Replace Color &amp; LUT</strong>
-          <div style="display:flex;gap:6px"><button type="button" class="pill-btn" id="gImpLut" style="flex:1">📥 Import .cube LUT</button><button type="button" class="pill-btn" id="gExpLut" style="flex:1">📤 Export .cube LUT</button></div>
-          <div style="display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700"><span>Target</span><input type="color" id="repT" value="${P.replaceTarget}"/><span>→ New</span><input type="color" id="repN" value="${P.replaceWith}"/><button type="button" class="pill-btn" id="repOn" style="padding:4px 8px">Apply</button></div>`;
+          <div style="display:flex;gap:6px"><button type="button" class="pill-btn" id="gImpLut" style="flex:1">${ic('download')} Import .cube LUT</button><button type="button" class="pill-btn" id="gExpLut" style="flex:1">${ic('upload')} Export .cube LUT</button></div>
+          <div style="display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700"><span>Target</span><input type="color" id="repT" value="${P.replaceTarget}"/><span style="display:inline-flex;align-items:center;gap:4px">${ic('arrow-right')} New</span><input type="color" id="repN" value="${P.replaceWith}"/><button type="button" class="pill-btn" id="repOn" style="padding:4px 8px">Apply</button></div>`;
         box.append(makeSlider('RGB Lift', 'curveLift', -100, 100), makeSlider('RGB Gain', 'curveGain', -100, 100), makeSlider('HSL Hue Shift', 'hslHue', -180, 180, 1, '°'), makeSlider('Teal & Orange', 'tealOrange', 0, 100), makeSlider('Red Channel', 'chanR', 0.2, 2, 0.05), makeSlider('Green Channel', 'chanG', 0.2, 2, 0.05), makeSlider('Blue Channel', 'chanB', 0.2, 2, 0.05));
         const togRow = document.createElement('div'); togRow.style.cssText = 'display:flex;gap:6px';
         togRow.innerHTML = `<button type="button" class="pill-btn ${P.monoMode ? 'active' : ''}" id="gMono" style="flex:1">Monochrome</button><button type="button" class="pill-btn ${P.falseColor ? 'active' : ''}" id="gFalse" style="flex:1">False Colour</button>`;
@@ -1522,7 +1796,7 @@
           box.querySelector('#mBtns').appendChild(b);
         });
         const actRow = document.createElement('div'); actRow.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap';
-        actRow.innerHTML = `<button type="button" class="pill-btn ${maskPreview ? 'active' : ''}" id="mPrev">👁 Overlay</button><button type="button" class="pill-btn ${maskInverted ? 'active' : ''}" id="mInv">⇄ Invert</button><button type="button" class="pill-btn" id="mPaint">🖌 Paint Mask</button><button type="button" class="pill-btn" id="mClr">Clear</button>`;
+        actRow.innerHTML = `<button type="button" class="pill-btn ${maskPreview ? 'active' : ''}" id="mPrev">${ic('eye')} Overlay</button><button type="button" class="pill-btn ${maskInverted ? 'active' : ''}" id="mInv">${ic('flip-h')} Invert</button><button type="button" class="pill-btn" id="mPaint">${ic('brush')} Paint Mask</button><button type="button" class="pill-btn" id="mClr">Clear</button>`;
         box.append(actRow, makeSlider('Mask Density', 'maskDensity', 0, 1, 0.05));
         drawerBody.appendChild(box);
         box.querySelector('#mPrev').onclick = () => { maskPreview = !maskPreview; applyPipeline(); selectCategory('masking'); };
@@ -1533,9 +1807,9 @@
         const box = document.createElement('div'); box.className = 'ds-box';
         box.style.cssText = 'display:flex;flex-direction:column;gap:8px';
         box.innerHTML = `<strong style="font-size:12px">Retouch Brushes (Drag on Photo)</strong><div class="grid-2" style="gap:6px" id="rtBtns"></div>`;
-        [['heal','🩹 Healing Brush'], ['clone_pick','📍 Clone Stamp (Pick)'], ['smooth','✨ Skin Smooth'], ['dodge','☀ Dodge'], ['burn','🌑 Burn'], ['whiten','😁 Teeth Whiten'], ['redeye','👁 Red-Eye Fix'], ['erase_alpha','🧹 Object Remove']].forEach(([m, l]) => {
+        [['heal','bandage','Healing Brush'], ['clone_pick','pin','Clone Stamp (Pick)'], ['smooth','sparkles','Skin Smooth'], ['dodge','sun','Dodge'], ['burn','moon','Burn'], ['whiten','smile','Teeth Whiten'], ['redeye','eye','Red-Eye Fix'], ['erase_alpha','eraser','Object Remove']].forEach(([m, icn, l]) => {
           const b = document.createElement('button'); b.type = 'button'; b.className = 'pill-btn' + (brushCfg.mode === m ? ' active' : '');
-          b.style.fontSize = '10.5px'; b.textContent = l;
+          b.style.fontSize = '10.5px'; b.innerHTML = ic(icn) + '<span>' + l + '</span>';
           b.onclick = () => { brushCfg.mode = m; selectCategory('retouch'); renderPropBar(); showToast(m === 'clone_pick' ? 'Click photo once to sample Clone source' : `${l} active — drag on image`); };
           box.querySelector('#rtBtns').appendChild(b);
         });
@@ -1561,7 +1835,7 @@
         box.style.cssText = 'display:flex;flex-direction:column;gap:8px';
         box.append(makeSlider('Straighten Rotation', 'rotateDeg', -45, 45, 0.5, '°'), makeSlider('Perspective Skew X', 'perspX', -40, 40));
         const bRow = document.createElement('div'); bRow.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap';
-        bRow.innerHTML = `<button type="button" class="pill-btn" id="cFlipH">⇄ Flip H</button><button type="button" class="pill-btn" id="cFlipV">⇅ Flip V</button><button type="button" class="cta-btn" id="cApplyCrop" style="height:30px;font-size:11px">✂ Apply Rule-of-Thirds Crop</button>`;
+        bRow.innerHTML = `<button type="button" class="pill-btn" id="cFlipH">${ic('flip-h')} Flip H</button><button type="button" class="pill-btn" id="cFlipV">${ic('flip-v')} Flip V</button><button type="button" class="cta-btn" id="cApplyCrop" style="height:30px;font-size:11px">${ic('crop')} Apply Rule-of-Thirds Crop</button>`;
         box.appendChild(bRow);
         drawerBody.appendChild(box);
         box.querySelector('#cFlipH').onclick = () => { P.flipH = !P.flipH; applyPipeline(); saveHistory(); };
@@ -1580,10 +1854,10 @@
         const box = document.createElement('div'); box.className = 'ds-box';
         box.style.cssText = 'display:flex;flex-direction:column;gap:8px';
         box.innerHTML = `<div style="display:flex;gap:6px;flex-wrap:wrap">
-          <button type="button" class="pill-btn" id="spBlendImg">🌆 Load 2nd Photo (Double Exp)</button>
-          <button type="button" class="pill-btn ${P.weather==='rain'?'active':''}" id="spRain">🌧 Rain</button>
-          <button type="button" class="pill-btn ${P.weather==='snow'?'active':''}" id="spSnow">❄ Snow</button>
-          <button type="button" class="pill-btn ${P.mirrorMode==='left'?'active':''}" id="spMirror">🪞 Mirror</button>
+          <button type="button" class="pill-btn" id="spBlendImg">${ic('imageplus')} Load 2nd Photo (Double Exp)</button>
+          <button type="button" class="pill-btn ${P.weather==='rain'?'active':''}" id="spRain">${ic('rain')} Rain</button>
+          <button type="button" class="pill-btn ${P.weather==='snow'?'active':''}" id="spSnow">${ic('snow')} Snow</button>
+          <button type="button" class="pill-btn ${P.mirrorMode==='left'?'active':''}" id="spMirror">${ic('mirror')} Mirror</button>
           <button type="button" class="pill-btn ${P.softProof?'active':''}" id="spProof">CMYK Proof</button>
         </div>`;
         box.append(makeSlider('Double Exposure', 'doubleExp', 0, 100), makeSlider('Day → Night', 'dayNight', 0, 100), makeSlider('Tilt-Shift Blur', 'tiltShift', 0, 100), makeSlider('Water Reflection', 'waterReflect', 0, 100), makeSlider('Kaleidoscope', 'kaleidoscope', 0, 100), makeSlider('Liquid Warp', 'liquid', 0, 100), makeSlider('Glitch Art', 'glitch', 0, 100), makeSlider('Anamorphic Flare', 'anamorphic', 0, 100));
@@ -1680,18 +1954,22 @@
     document.querySelectorAll('#editorDock .dock-btn').forEach(b => b.onclick = () => selectCategory(b.dataset.cat));
 
     document.getElementById('btnUploadPhoto').onclick = () => document.getElementById('photoInput').click();
-    document.getElementById('photoInput').onchange = e => {
-      const f = e.target.files?.[0]; if (!f) return;
+    function openImageFile(f, verb = 'Opened') {
+      if (!f) return;
       if (f.type && !f.type.startsWith('image/')) { showToast(`"${f.name}" is not a supported image`, 'warn'); return; }
       const r = new FileReader();
       r.onerror = () => showToast(`Could not read "${f.name}"`, 'error');
       r.onload = () => {
         const im = new Image();
         im.onerror = () => showToast(`Invalid or corrupted image "${f.name}"`, 'error');
-        im.onload = () => { loadSourceImage(im); showToast(`Opened "${f.name}"`, 'ok'); };
+        im.onload = () => { loadSourceImage(im); showToast(`${verb} "${f.name}"`, 'ok'); };
         im.src = r.result;
       };
       r.readAsDataURL(f);
+    }
+    document.getElementById('photoInput').onchange = e => {
+      openImageFile(e.target.files?.[0]);
+      e.target.value = '';
     };
     document.getElementById('blendPhotoInput').onchange = e => {
       const f = e.target.files?.[0]; if (!f) return;
@@ -1744,8 +2022,8 @@
 
     document.getElementById('btnUndo').onclick = () => { if (histIdx > 0) restoreHistory(--histIdx); };
     document.getElementById('btnRedo').onclick = () => { if (histIdx < history.length - 1) restoreHistory(++histIdx); };
-    document.getElementById('btnCompare').onclick = e => { compareOn = !compareOn; e.target.classList.toggle('active', compareOn); applyPipeline(); };
-    document.getElementById('btnHisto').onclick = e => { const h = document.getElementById('histoBox').classList.toggle('open'); e.target.classList.toggle('active', h); };
+    document.getElementById('btnCompare').onclick = e => { compareOn = !compareOn; e.currentTarget.classList.toggle('active', compareOn); syncTouch(); applyPipeline(); };
+    document.getElementById('btnHisto').onclick = e => { const h = document.getElementById('histoBox').classList.toggle('open'); e.currentTarget.classList.toggle('active', h); };
     document.getElementById('chkClipWarn').onchange = e => { clipWarn = e.target.checked; applyPipeline(); };
     document.getElementById('btnResetAll').onclick = () => { P = defaultParams(); customLut = null; secondaryImg = null; maskInverted = false; paintCtx.drawImage(baseCanvas, 0, 0); maskCtx.fillStyle = '#fff'; maskCtx.fillRect(0, 0, imgW, imgH); applyPipeline(); saveHistory(); selectCategory(activeCat); showToast('Reset all edits'); };
     document.getElementById('zoomIn').onclick = () => { viewZoom = Math.min(2.5, viewZoom + 0.15); canvas.style.width = oCanvas.style.width = Math.round(imgW * viewZoom) + 'px'; canvas.style.height = oCanvas.style.height = Math.round(imgH * viewZoom) + 'px'; document.getElementById('zoomLabel').textContent = Math.round(viewZoom * 100) + '%'; };
@@ -1770,7 +2048,7 @@
 
     // Export Modal
     const expModal = document.getElementById('exportModal');
-    document.getElementById('btnExportOpen').onclick = () => expModal.classList.add('open');
+    document.getElementById('btnExportOpen').onclick = () => { if (!hasImage) { showToast('Open or drop a photo first', 'warn'); return; } expModal.classList.add('open'); };
     document.getElementById('btnCloseExport').onclick = () => expModal.classList.remove('open');
     const dlRaster = (mime, ext, mult = 1) => {
       try {
@@ -1789,42 +2067,87 @@
     document.getElementById('expWebp').onclick = () => dlRaster('image/webp', 'webp', 1);
     document.getElementById('exp2x').onclick = () => dlRaster('image/png', 'png', 2);
 
-    // Drag-drop anywhere
-    document.getElementById('viewport').ondragover = e => e.preventDefault();
-    document.getElementById('viewport').ondrop = e => {
-      e.preventDefault();
-      const f = e.dataTransfer.files?.[0];
+    // Mobile: more menu, sheet grip, camera capture, refit on layout change
+    const moreMenu = document.getElementById('moreMenu');
+    const closeMore = () => moreMenu.classList.remove('open');
+    document.getElementById('btnMore').onclick = e => { e.stopPropagation(); moreMenu.classList.toggle('open'); };
+    document.addEventListener('click', e => { if (!e.target.closest('#moreMenu')) closeMore(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMore(); });
+    moreMenu.querySelectorAll('[data-proxy]').forEach(b => b.onclick = () => { closeMore(); document.getElementById(b.dataset.proxy).click(); });
+    document.getElementById('sheetGrip').onclick = () => drawer.classList.toggle('tall');
+    document.getElementById('startCamera').onclick = () => document.getElementById('cameraInput').click();
+    document.getElementById('cameraInput').onchange = e => { openImageFile(e.target.files?.[0], 'Captured'); e.target.value = ''; };
+    let roTimer;
+    new ResizeObserver(() => {
+      clearTimeout(roTimer);
+      roTimer = setTimeout(() => { if (hasImage && mqMobile.matches) fitView(); }, 120);
+    }).observe(document.getElementById('viewport'));
+
+    // Start screen + drag & drop anywhere + paste
+    const dropZone = document.getElementById('dropZone');
+    const dropVeil = document.getElementById('dropVeil');
+    const viewportEl = document.getElementById('viewport');
+    let dragDepth = 0;
+    const hasFiles = e => Array.from(e.dataTransfer?.types || []).includes('Files');
+    const endDrag = () => { dragDepth = 0; dropVeil.classList.remove('show'); dropZone.classList.remove('dragging'); };
+    window.addEventListener('dragenter', e => {
+      if (!hasFiles(e)) return;
+      e.preventDefault(); dragDepth++;
+      if (hasImage) dropVeil.classList.add('show'); else dropZone.classList.add('dragging');
+    });
+    window.addEventListener('dragover', e => {
+      if (!hasFiles(e)) return;
+      e.preventDefault(); e.dataTransfer.dropEffect = 'copy';
+    });
+    window.addEventListener('dragleave', e => {
+      if (!hasFiles(e)) return;
+      dragDepth = Math.max(0, dragDepth - 1);
+      if (!dragDepth) endDrag();
+    });
+    window.addEventListener('drop', e => {
+      if (!hasFiles(e)) return;
+      e.preventDefault(); endDrag();
+      const files = Array.from(e.dataTransfer.files || []);
+      const f = files.find(x => (x.type || '').startsWith('image/')) || files[0];
       if (!f) return;
-      if (!f.type.startsWith('image/')) { showToast(`"${f.name}" is not an image file`, 'warn'); return; }
-      const r = new FileReader();
-      r.onerror = () => showToast(`Failed to read dropped file "${f.name}"`, 'error');
-      r.onload = () => {
-        const im = new Image();
-        im.onerror = () => showToast(`Invalid image "${f.name}"`, 'error');
-        im.onload = () => { loadSourceImage(im); showToast(`Loaded "${f.name}"`, 'ok'); };
-        im.src = r.result;
-      };
-      r.readAsDataURL(f);
+      openImageFile(f, 'Loaded');
+    });
+    window.addEventListener('paste', e => {
+      const tag = (e.target && e.target.tagName) || '';
+      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+      const item = Array.from(e.clipboardData?.items || []).find(i => i.type.startsWith('image/'));
+      if (!item) return;
+      e.preventDefault(); openImageFile(item.getAsFile(), 'Pasted');
+    });
+    dropZone.addEventListener('click', e => { if (!e.target.closest('button')) document.getElementById('photoInput').click(); });
+    dropZone.addEventListener('keydown', e => {
+      if ((e.key === 'Enter' || e.key === ' ') && e.target === dropZone) { e.preventDefault(); document.getElementById('photoInput').click(); }
+    });
+    document.getElementById('startBrowse').onclick = () => document.getElementById('photoInput').click();
+    document.getElementById('startGallery').onclick = () => document.getElementById('btnGalleryPick').click();
+    document.getElementById('startDemo').onclick = () => {
+      const src = (CAT.images && CAT.images[0] && CAT.images[0].src) || 'images/photo-001.webp';
+      const im = new Image();
+      im.onload = () => loadSourceImage(im);
+      im.onerror = () => showToast('Could not load the demo photo', 'error');
+      im.src = src;
     };
 
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')) {
       navigator.serviceWorker.register('sw.js').catch(() => {});
     }
 
-    // Boot with sidebar, 240 tools, and sample GitHub photo
+    // Boot: sidebar + 240 tools, then wait for the user to drop / open a photo
     buildSidebar();
     selectCategory('ai_local');
     renderPropBar();
-    const bootSample = (CAT.images && CAT.images[0] && CAT.images[0].src) || 'images/photo-001.webp';
-    const bootImg = new Image();
-    bootImg.onload = () => loadSourceImage(bootImg);
-    bootImg.onerror = () => {
-      showToast('Could not load default sample image — using blank canvas fallback', 'warn');
-      baseCtx.fillStyle = '#70A1FC'; baseCtx.fillRect(0, 0, imgW, imgH);
-      paintCtx.drawImage(baseCanvas, 0, 0);
-      applyPipeline();
-    };
-    bootImg.src = bootSample;
+    if (mqMobile.matches) drawer.classList.add('closed');
+    viewportEl.classList.add('empty');
+    baseCtx.fillStyle = '#e9edf7'; baseCtx.fillRect(0, 0, imgW, imgH);
+    paintCtx.drawImage(baseCanvas, 0, 0);
+    maskCtx.fillStyle = '#ffffff'; maskCtx.fillRect(0, 0, imgW, imgH);
+    applyPipeline();
+    document.getElementById('statusInfo').textContent = 'Ready · Drop a photo to begin · Local pixel engine (100% offline)';
     requestAnimationFrame(() => syncDock('ai_local'));
   })();
   </script>
