@@ -61,7 +61,7 @@ Your files never leave your device.
 | 7 | 🏷️ **StickerLab** | Die-cut vinyl sticker mockups | [Open](https://image.wondermayank.in/sticker.html) |
 | 8 | 📮 **StampLab** | Postage stamps with perforated edges and postmarks | [Open](https://image.wondermayank.in/stamp.html) |
 | 9 | 🎞️ **Text Match Cut** | Kinetic match-cut headline videos for Reels and Shorts | [Open](https://image.wondermayank.in/text-match-cut.html) |
-| 10 | ⚡ **WonderImage** | Turn any image into 200+ styles: ASCII, dithering, halftone and retro shaders | [Open](https://image.wondermayank.in/wonderimage.html) |
+| 10 | ⚡ **WonderImage v2** | Turn any image into 380+ styles with 69 new Adjust, Film, Retro, Glitch, Print, Blur, Distort & Overlay effects | [Open](https://image.wondermayank.in/wonderimage.html) |
 | 11 | 🎆 **Particle Photo** | Upload a photo and play with it as 3D particles, then save a PNG | [Open](https://image.wondermayank.in/particle.html) |
 | ➕ | 📚 **Template Library** | A browser for ready-made presets | [Open](https://image.wondermayank.in/library.html) |
 
@@ -334,12 +334,13 @@ Exact-size resizer (px, mm and KB), compress to **50, 100 or 200 KB**, a brightn
 </details>
 
 <details open>
-<summary><h2>🔟 ⚡ WonderImage: turn any image into 200+ styles</h2></summary>
+<summary><h2>🔟 ⚡ WonderImage v2: turn any image into 380+ styles</h2></summary>
 
-**ASCII art, dithering, halftone and retro shaders, live in your browser.** [**Open WonderImage →**](https://image.wondermayank.in/wonderimage.html)
+**WonderImage v2 — ASCII art, dithering, halftone, film, retro, glitch, blur, distort & overlay shaders, live in your browser.** [**Open WonderImage →**](https://image.wondermayank.in/wonderimage.html)
 
 | Area | What you get |
 | --- | --- |
+| ✨ **New in v2 (69 Styles)** | Pinned at the top under **New**: Curves, Levels, Exposure, Contrast, Hue/saturation, Color balance, Classic/Vintage/Infrared/Instant Film, Halation, Bloom, Star glow, VHS, NTSC, CRT/LED screen, Apple II, MacPaint, Pixel sort, JPEG glitch, RGB Shift, Halftone screen, Paper scan/cutout/texture, Ink bleed, Bevel, Gaussian/Circular/Motion/Radial/Zoom/DOF/Camera shake blur, Elastic grid, Reeded glass, Crystal prism, Cubify, Perspective, Polar/Swirl/Scatter/Displacement, Blob Tracker & more |
 | 🔡 **Character sets** | Standard, Classic ASCII, Blocks, Braille, Binary, Hacker, Katakana, Dots and Geometric, with font size, dark-to-bright characters and invert mapping |
 | 🎨 **Colour grading** | Original colour, B&W mono, Matrix green, Cyber neon, Sepia, Ice blue and Fire heat, plus saturation, hue rotate and invert |
 | 🌌 **Backdrop** | Blurred image, solid black, original image or transparent, with softness and opacity |

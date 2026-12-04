@@ -275,7 +275,7 @@ svg{flex-shrink:0}
 .editor-root{display:flex;height:var(--editor-h);min-height:0;position:relative;background:var(--canvas)}
 
 /* ---- left sidebar: Styles (kit sidebar look: surface rail, side-title, side-toggle, pill chips) ---- */
-.left-sidebar{width:276px;flex-shrink:0;background:var(--surface);border-right:1px solid var(--hairline);display:flex;flex-direction:column;overflow:hidden;transition:width .35s var(--ease-out)}
+.left-sidebar{width:292px;flex-shrink:0;background:var(--surface);border-right:1px solid var(--hairline);display:flex;flex-direction:column;overflow:hidden;transition:width .35s var(--ease-out)}
 .left-sidebar.collapsed{width:64px}
 .left-sidebar.collapsed .sidebar-body,.left-sidebar.collapsed .sidebar-search-wrap,.left-sidebar.collapsed .chip-strip,.left-sidebar.collapsed .side-title{display:none}
 .sidebar-head{display:flex;align-items:center;justify-content:space-between;min-height:68px;padding:12px 14px 8px 18px}
@@ -295,12 +295,12 @@ svg{flex-shrink:0}
 .cat-chip{height:32px;padding:0 14px;border-radius:var(--radius-pill);border:0;background:transparent;color:var(--body-c);font-size:12.5px;font-weight:600;white-space:nowrap;flex-shrink:0;transition:background var(--dur-fast),color var(--dur-fast),transform var(--dur-fast)}
 .cat-chip:hover{color:var(--primary);transform:translateX(2px)}
 .cat-chip.active{background:var(--primary-soft);color:var(--primary);font-weight:700}
-.sidebar-body{flex:1;overflow-y:auto;padding:4px 14px 20px;scrollbar-width:thin;scrollbar-color:var(--primary-soft) transparent}
+.sidebar-body{flex:1;overflow-y:auto;overflow-x:hidden;padding:4px 12px 20px;scrollbar-width:thin;scrollbar-color:var(--primary-soft) transparent}
 .sidebar-body::-webkit-scrollbar,.right-panel-scroll::-webkit-scrollbar{width:6px}
 .sidebar-body::-webkit-scrollbar-thumb,.right-panel-scroll::-webkit-scrollbar-thumb{background:var(--primary-soft);border-radius:3px}
 .cat-title{font-size:11.5px;font-weight:700;letter-spacing:1.3px;text-transform:uppercase;color:var(--muted);margin:16px 4px 10px}
-.styles-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:2px 8px 12px}
-.style-card{position:relative;border:0;background:var(--surface);border-radius:var(--radius-sm);padding:8px;text-align:left;display:flex;flex-direction:column;gap:8px;box-shadow:var(--e-sm);transition:transform var(--dur-fast),box-shadow var(--dur-fast),background var(--dur-fast)}
+.styles-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;padding:2px 2px 12px}
+.style-card{position:relative;min-width:0;width:100%;border:0;background:var(--surface);border-radius:var(--radius-sm);padding:7px;text-align:left;display:flex;flex-direction:column;gap:7px;box-shadow:var(--e-sm);transition:transform var(--dur-fast),box-shadow var(--dur-fast),background var(--dur-fast)}
 .style-card:hover{transform:translateY(-2px)}
 .style-card:active{transform:scale(.97)}
 .style-card.active{background:var(--primary-soft);box-shadow:0 0 0 2px var(--primary),4px 4px 12px color-mix(in srgb,var(--primary) 35%,transparent)}
@@ -448,8 +448,8 @@ input[type="range"]:focus-visible{box-shadow:0 0 0 3px var(--primary-soft),0 0 0
   .left-sidebar .search-input{font-size:16px}
   .cat-chip{height:36px}
   .left-sidebar .sidebar-body{flex:none;max-height:none;overflow:visible;padding:0 0 8px}
-  .styles-grid{grid-template-columns:repeat(2,1fr);gap:14px;padding:2px 8px 14px}
-  @media(min-width:560px){.styles-grid{grid-template-columns:repeat(3,1fr)}}
+  .styles-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:2px 4px 14px}
+  @media(min-width:560px){.styles-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
   .style-card{padding:6px;gap:6px}
   .style-thumb{height:auto;aspect-ratio:16/9;border-radius:10px}
   .style-name{font-size:11px}
@@ -993,7 +993,97 @@ input[type="range"]:focus-visible{box-shadow:0 0 0 3px var(--primary-soft),0 0 0
         geometric: '■▲◆●▪▫· ',
       };
 
+      const NEW_STYLES = [
+        // Adjust (11)
+        { id: 'new-curves', name: 'Curves', cat: 'New', engine: 'adjust', atype: 'curves' },
+        { id: 'new-levels', name: 'Levels', cat: 'New', engine: 'adjust', atype: 'levels' },
+        { id: 'new-exposure', name: 'Exposure', cat: 'New', engine: 'adjust', atype: 'exposure' },
+        { id: 'new-contrast', name: 'Contrast', cat: 'New', engine: 'adjust', atype: 'contrast' },
+        { id: 'new-hue-saturation', name: 'Hue/saturation', cat: 'New', engine: 'adjust', atype: 'huesat' },
+        { id: 'new-hue-curves', name: 'Hue curves', cat: 'New', engine: 'adjust', atype: 'huecurves' },
+        { id: 'new-color-balance', name: 'Color balance', cat: 'New', engine: 'adjust', atype: 'colorbal' },
+        { id: 'new-color-temperature', name: 'Color temperature', cat: 'New', engine: 'adjust', atype: 'colortemp' },
+        { id: 'new-rgb-gain', name: 'RGB Gain', cat: 'New', engine: 'adjust', atype: 'rgbgain' },
+        { id: 'new-color-matrix', name: 'Color matrix', cat: 'New', engine: 'adjust', atype: 'colormatrix' },
+        { id: 'new-color-grading', name: 'Color grading', cat: 'New', engine: 'adjust', atype: 'colorgrade' },
+
+        // Color (3 new)
+        { id: 'new-gradient-map', name: 'Gradient map', cat: 'New', engine: 'adjust', atype: 'gradmap' },
+        { id: 'new-monochrome', name: 'Monochrome', cat: 'New', engine: 'adjust', atype: 'monochrome' },
+        { id: 'new-threshold', name: 'Threshold', cat: 'New', engine: 'adjust', atype: 'threshold' },
+
+        // Film (10)
+        { id: 'new-film-classic', name: 'Classic Film', cat: 'New', engine: 'adjust', atype: 'filmclassic' },
+        { id: 'new-film-vintage', name: 'Vintage Film', cat: 'New', engine: 'adjust', atype: 'filmvintage' },
+        { id: 'new-film-bw', name: 'Black & White', cat: 'New', engine: 'adjust', atype: 'filmbw' },
+        { id: 'new-film-infrared', name: 'Infrared Film', cat: 'New', engine: 'adjust', atype: 'filminfrared' },
+        { id: 'new-film-instant', name: 'Instant Film', cat: 'New', engine: 'adjust', atype: 'filminstant' },
+        { id: 'new-film-grain', name: 'Film Grain', cat: 'New', engine: 'adjust', atype: 'filmgrain' },
+        { id: 'new-halation', name: 'Halation', cat: 'New', engine: 'glow', gmode: 'halation' },
+        { id: 'new-bloom', name: 'Bloom', cat: 'New', engine: 'glow', gmode: 'bloom' },
+        { id: 'new-star-glow', name: 'Star glow', cat: 'New', engine: 'glow', gmode: 'starglow' },
+        { id: 'new-vignette', name: 'Vignette', cat: 'New', engine: 'adjust', atype: 'vignette' },
+
+        // Retro (7 new)
+        { id: 'new-vhs', name: 'VHS', cat: 'New', engine: 'retro', rmode: 'vhs' },
+        { id: 'new-ntsc', name: 'NTSC', cat: 'New', engine: 'adjust', atype: 'ntsc' },
+        { id: 'new-crt-screen', name: 'CRT screen', cat: 'New', engine: 'retro', rmode: 'crt' },
+        { id: 'new-led-screen', name: 'LED screen', cat: 'New', engine: 'retro', rmode: 'ledscreen' },
+        { id: 'new-apple-ii', name: 'Apple II', cat: 'New', engine: 'adjust', atype: 'appleii' },
+        { id: 'new-macpaint', name: 'MacPaint', cat: 'New', engine: 'adjust', atype: 'macpaint' },
+        { id: 'new-ascii', name: 'ASCII', cat: 'New', engine: 'retro', rmode: 'ascii' },
+
+        // Glitch (7 new)
+        { id: 'new-pixel-sort', name: 'Pixel sort', cat: 'New', engine: 'glitchfx', xmode: 'pixelsort' },
+        { id: 'new-jpeg-glitch', name: 'JPEG glitch', cat: 'New', engine: 'glitchfx', xmode: 'jpegglitch' },
+        { id: 'new-rgb-shift', name: 'RGB Shift', cat: 'New', engine: 'glitchfx', xmode: 'rgbshift' },
+        { id: 'new-frame-drop', name: 'Frame drop', cat: 'New', engine: 'glitchfx', xmode: 'framedrop' },
+        { id: 'new-modulation', name: 'Modulation', cat: 'New', engine: 'glitchfx', xmode: 'modulation' },
+        { id: 'new-stripe', name: 'Stripe', cat: 'New', engine: 'glitchfx', xmode: 'stripe' },
+        { id: 'new-grid-split', name: 'Grid split', cat: 'New', engine: 'glitchfx', xmode: 'gridsplit' },
+
+        // Print (6 new)
+        { id: 'new-halftone-screen', name: 'Halftone screen', cat: 'New', engine: 'print2', pmode: 'halftonescreen' },
+        { id: 'new-paper-scan', name: 'Paper scan', cat: 'New', engine: 'adjust', atype: 'paperscan' },
+        { id: 'new-paper-cutout', name: 'Paper cutout', cat: 'New', engine: 'adjust', atype: 'papercutout' },
+        { id: 'new-paper-texture', name: 'Paper texture', cat: 'New', engine: 'adjust', atype: 'papertexture' },
+        { id: 'new-ink-bleed', name: 'Ink bleed', cat: 'New', engine: 'adjust', atype: 'inkbleed' },
+        { id: 'new-bevel', name: 'Bevel', cat: 'New', engine: 'print2', pmode: 'bevel' },
+
+        // Blur (10)
+        { id: 'new-gaussian-blur', name: 'Gaussian blur', cat: 'New', engine: 'blur2', bmode: 'gaussian' },
+        { id: 'new-circular-blur', name: 'Circular blur', cat: 'New', engine: 'blur2', bmode: 'circular' },
+        { id: 'new-motion-blur', name: 'Motion blur', cat: 'New', engine: 'blur2', bmode: 'motion' },
+        { id: 'new-radial-blur', name: 'Radial blur', cat: 'New', engine: 'blur2', bmode: 'radial' },
+        { id: 'new-zoom-blur', name: 'Zoom blur', cat: 'New', engine: 'blur2', bmode: 'zoom' },
+        { id: 'new-blur-sharpen', name: 'Blur/sharp', cat: 'New', engine: 'blur2', bmode: 'blursharp' },
+        { id: 'new-depth-of-field', name: 'Depth of field', cat: 'New', engine: 'blur2', bmode: 'dof' },
+        { id: 'new-camera-shake', name: 'Camera shake', cat: 'New', engine: 'blur2', bmode: 'shake' },
+        { id: 'new-motion-trails', name: 'Motion trails', cat: 'New', engine: 'blur2', bmode: 'trails' },
+        { id: 'new-texture-blur', name: 'Texture Blur', cat: 'New', engine: 'blur2', bmode: 'texblur' },
+
+        // Distort (11 new)
+        { id: 'new-elastic-grid', name: 'Elastic grid', cat: 'New', engine: 'distort2', dmode: 'elastic' },
+        { id: 'new-reeded-glass', name: 'Reeded glass', cat: 'New', engine: 'distort2', dmode: 'reeded' },
+        { id: 'new-crystal-prism', name: 'Crystal prism', cat: 'New', engine: 'distort2', dmode: 'crystal' },
+        { id: 'new-cubify', name: 'Cubify', cat: 'New', engine: 'distort2', dmode: 'cubify' },
+        { id: 'new-perspective', name: 'Perspective', cat: 'New', engine: 'distort2', dmode: 'perspective' },
+        { id: 'new-polar-to-rectangular', name: 'Polar to rectangular', cat: 'New', engine: 'distort2', dmode: 'polar2rect' },
+        { id: 'new-rectangular-to-polar', name: 'Rectangular to polar', cat: 'New', engine: 'distort2', dmode: 'rect2polar' },
+        { id: 'new-swirl', name: 'Swirl', cat: 'New', engine: 'distort2', dmode: 'swirl' },
+        { id: 'new-scatter', name: 'Scatter', cat: 'New', engine: 'distort2', dmode: 'scatter' },
+        { id: 'new-texture-displacement', name: 'Displacement', cat: 'New', engine: 'distort2', dmode: 'displace' },
+        { id: 'new-transform', name: 'Transform', cat: 'New', engine: 'distort2', dmode: 'transform' },
+
+        // Overlay (4)
+        { id: 'new-text', name: 'Text', cat: 'New', engine: 'overlayfx', omode: 'text' },
+        { id: 'new-noise', name: 'Noise', cat: 'New', engine: 'adjust', atype: 'noise' },
+        { id: 'new-blob-tracker', name: 'Blob Tracker', cat: 'New', engine: 'overlayfx', omode: 'blobtracker' },
+        { id: 'new-layer-mix', name: 'Layer Mix', cat: 'New', engine: 'adjust', atype: 'layermix' },
+      ];
+
       const STYLES = [
+        ...NEW_STYLES,
         // ASCII & Text (7)
         { id: 'characters', name: 'Characters', cat: 'ASCII & Text', preview: '@#X+.', engine: 'ascii', set: 'standard' },
         { id: 'asciiStudio', name: 'ASCII Studio', cat: 'ASCII & Text', preview: '$@B%8', engine: 'ascii', set: 'classic', glow: true },
@@ -1408,6 +1498,402 @@ input[type="range"]:focus-visible{box-shadow:0 0 0 3px var(--primary-soft),0 0 0
       const styleSelect = document.getElementById('styleSelect');
 
 
+      const NEW_ENGINES = new Set(['adjust', 'glow', 'retro', 'glitchfx', 'print2', 'blur2', 'distort2', 'overlayfx']);
+
+      function clampByte(v) { return v < 0 ? 0 : (v > 255 ? 255 : v | 0); }
+
+      function renderNewEngine(st, sdata, w, h, outCtx, srcCanvas, tick = 0) {
+        const eng = st.engine;
+        const cx0 = w * 0.5, cy0 = h * 0.5, maxR = Math.hypot(cx0, cy0) || 1;
+        const hash = (x, y) => {
+          const n = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453;
+          return n - Math.floor(n);
+        };
+        const sample = (px, py) => {
+          const x = Math.max(0, Math.min(w - 1, px | 0));
+          const y = Math.max(0, Math.min(h - 1, py | 0));
+          const i = (y * w + x) * 4;
+          return [sdata[i], sdata[i + 1], sdata[i + 2]];
+        };
+
+        if (eng === 'blur2') {
+          const bm = st.bmode;
+          if (bm === 'gaussian' || bm === 'circular') {
+            outCtx.filter = bm === 'gaussian' ? `blur(${Math.max(2, Math.round(w * 0.012))}px)` : `blur(${Math.max(1.5, Math.round(w * 0.008))}px)`;
+            outCtx.drawImage(srcCanvas, 0, 0, w, h);
+            outCtx.filter = 'none';
+            return;
+          }
+          if (bm === 'dof') {
+            outCtx.filter = `blur(${Math.max(2, Math.round(w * 0.01))}px)`;
+            outCtx.drawImage(srcCanvas, 0, 0, w, h);
+            outCtx.filter = 'none';
+            outCtx.save();
+            outCtx.beginPath();
+            outCtx.arc(cx0, cy0, Math.min(w, h) * 0.28, 0, Math.PI * 2);
+            outCtx.clip();
+            outCtx.drawImage(srcCanvas, 0, 0, w, h);
+            outCtx.restore();
+            return;
+          }
+          if (bm === 'shake' || bm === 'trails') {
+            outCtx.drawImage(srcCanvas, 0, 0, w, h);
+            const steps = bm === 'trails' ? 5 : 3;
+            const dx = Math.max(2, w * 0.02), dy = Math.max(1, h * 0.01);
+            for (let k = 1; k <= steps; k++) {
+              outCtx.save();
+              outCtx.globalAlpha = bm === 'trails' ? 0.28 / k : 0.35;
+              outCtx.drawImage(srcCanvas, (bm === 'shake' && k % 2 ? -1 : 1) * dx * k, dy * (k - 1), w, h);
+              outCtx.restore();
+            }
+            return;
+          }
+        }
+
+        const out = outCtx.createImageData(w, h);
+        const od = out.data;
+
+        for (let y = 0; y < h; y++) {
+          const ny = y / h;
+          for (let x = 0; x < w; x++) {
+            const nx = x / w;
+            const oi = (y * w + x) * 4;
+            let R, G, B;
+
+            if (eng === 'distort2') {
+              let sx = x, sy = y;
+              const dx = x - cx0, dy = y - cy0, dist = Math.hypot(dx, dy), ang = Math.atan2(dy, dx);
+              const dm = st.dmode;
+              if (dm === 'elastic') {
+                sx = x + Math.sin(ny * 12 + tick * 0.08) * (w * 0.035);
+                sy = y + Math.cos(nx * 12 + tick * 0.08) * (h * 0.035);
+              } else if (dm === 'reeded') {
+                const seg = Math.max(4, Math.round(w * 0.035));
+                sx = x + Math.sin((x % seg) / seg * Math.PI * 2) * (seg * 0.45);
+              } else if (dm === 'crystal') {
+                const cell = Math.max(6, Math.round(w * 0.06));
+                const gx = Math.floor(x / cell), gy = Math.floor(y / cell);
+                sx = x + (hash(gx, gy) - 0.5) * cell * 0.9;
+                sy = y + (hash(gy + 19, gx + 7) - 0.5) * cell * 0.9;
+              } else if (dm === 'cubify') {
+                const b = Math.max(4, Math.round(w * 0.03));
+                sx = Math.floor(x / b) * b + b * 0.5;
+                sy = Math.floor(y / b) * b + b * 0.5;
+              } else if (dm === 'perspective') {
+                const factor = 0.65 + 0.7 * ny;
+                sx = cx0 + (x - cx0) / factor;
+                sy = Math.pow(ny, 0.85) * h;
+              } else if (dm === 'polar2rect') {
+                const a = nx * Math.PI * 2 - Math.PI;
+                const r = ny * Math.min(cx0, cy0);
+                sx = cx0 + Math.cos(a) * r;
+                sy = cy0 + Math.sin(a) * r;
+              } else if (dm === 'rect2polar') {
+                sx = ((ang + Math.PI) / (2 * Math.PI)) * w;
+                sy = (dist / maxR) * h;
+              } else if (dm === 'swirl') {
+                const rad = Math.min(cx0, cy0);
+                if (dist < rad) {
+                  const a2 = ang + (1 - dist / rad) * 3.2;
+                  sx = cx0 + Math.cos(a2) * dist;
+                  sy = cy0 + Math.sin(a2) * dist;
+                }
+              } else if (dm === 'scatter') {
+                const rad = Math.max(2, w * 0.025);
+                sx = x + (hash(x, y) - 0.5) * rad;
+                sy = y + (hash(y + 13, x + 5) - 0.5) * rad;
+              } else if (dm === 'displace') {
+                const [r0, g0, b0] = sample(x, y);
+                const l0 = (0.299 * r0 + 0.587 * g0 + 0.114 * b0) / 255 - 0.5;
+                sx = x + l0 * (w * 0.08);
+                sy = y + l0 * (h * 0.08);
+              } else if (dm === 'transform') {
+                const c = Math.cos(0.35), s = Math.sin(0.35);
+                const rx = (x - cx0) * 0.85, ry = (y - cy0) * 0.85;
+                sx = ((cx0 + rx * c - ry * s) % w + w) % w;
+                sy = ((cy0 + rx * s + ry * c) % h + h) % h;
+              }
+              [R, G, B] = sample(sx, sy);
+              if (dm === 'cubify') {
+                const b = Math.max(4, Math.round(w * 0.03));
+                const shade = ((x % b) + (y % b) < b) ? 1.12 : 0.88;
+                R = clampByte(R * shade); G = clampByte(G * shade); B = clampByte(B * shade);
+              }
+            } else if (eng === 'blur2') {
+              const bm = st.bmode;
+              let accR = 0, accG = 0, accB = 0, cnt = 0;
+              if (bm === 'motion') {
+                const span = Math.max(2, Math.round(w * 0.03));
+                for (let k = -span; k <= span; k += Math.max(1, (span / 3) | 0)) {
+                  const [r0, g0, b0] = sample(x + k, y);
+                  accR += r0; accG += g0; accB += b0; cnt++;
+                }
+              } else if (bm === 'radial' || bm === 'zoom') {
+                const dx = x - cx0, dy = y - cy0;
+                for (let k = -2; k <= 2; k++) {
+                  let sx, sy;
+                  if (bm === 'zoom') {
+                    const sc = 1 + k * 0.03;
+                    sx = cx0 + dx * sc; sy = cy0 + dy * sc;
+                  } else {
+                    const a = k * 0.04, c = Math.cos(a), s = Math.sin(a);
+                    sx = cx0 + dx * c - dy * s; sy = cy0 + dx * s + dy * c;
+                  }
+                  const [r0, g0, b0] = sample(sx, sy);
+                  accR += r0; accG += g0; accB += b0; cnt++;
+                }
+              } else if (bm === 'blursharp') {
+                const [cR, cG, cB] = sample(x, y);
+                const [lR, lG, lB] = sample(x - 1, y);
+                const [rR, rG, rB] = sample(x + 1, y);
+                const [uR, uG, uB] = sample(x, y - 1);
+                const [dR, dG, dB] = sample(x, y + 1);
+                R = clampByte(cR * 2.2 - (lR + rR + uR + dR) * 0.3);
+                G = clampByte(cG * 2.2 - (lG + rG + uG + dG) * 0.3);
+                B = clampByte(cB * 2.2 - (lB + rB + uB + dB) * 0.3);
+                cnt = -1;
+              } else {
+                const j = Math.max(2, Math.round(w * 0.015));
+                for (let k = 0; k < 4; k++) {
+                  const [r0, g0, b0] = sample(x + (hash(x + k, y) - 0.5) * j, y + (hash(y, x + k) - 0.5) * j);
+                  accR += r0; accG += g0; accB += b0; cnt++;
+                }
+              }
+              if (cnt > 0) { R = accR / cnt; G = accG / cnt; B = accB / cnt; }
+            } else if (eng === 'glitchfx') {
+              const xm = st.xmode;
+              if (xm === 'pixelsort') {
+                const [r0, g0, b0] = sample(x, y);
+                const lum = 0.299 * r0 + 0.587 * g0 + 0.114 * b0;
+                if (lum > 110 && lum < 225) {
+                  const shift = Math.round(((lum - 110) / 115) * (w * 0.12));
+                  [R, G, B] = sample((x + shift) % w, y);
+                } else { R = r0; G = g0; B = b0; }
+              } else if (xm === 'jpegglitch') {
+                const b = Math.max(4, Math.round(w * 0.025));
+                const bx = Math.floor(x / b) * b, by = Math.floor(y / b) * b;
+                const jx = (hash(bx, by) > 0.85) ? (hash(by, bx) - 0.5) * b * 3 : 0;
+                [R, G, B] = sample(bx + (x % b) * 0.5 + jx, by + (y % b) * 0.5);
+                R = Math.round(R / 32) * 32; G = Math.round(G / 32) * 32; B = Math.round(B / 32) * 32;
+              } else if (xm === 'rgbshift') {
+                const off = Math.max(2, Math.round(w * 0.018));
+                R = sample(x - off, y - (off >> 1))[0];
+                G = sample(x, y)[1];
+                B = sample(x + off, y + (off >> 1))[2];
+              } else if (xm === 'framedrop') {
+                const band = Math.floor(y / Math.max(3, Math.round(h * 0.05)));
+                const shift = hash(band, 9) > 0.65 ? (hash(band, 3) - 0.5) * w * 0.25 : 0;
+                [R, G, B] = sample((x + shift + w) % w, y);
+              } else if (xm === 'modulation') {
+                const sx = x + Math.sin(y * 0.35 + tick * 0.15) * (w * 0.03);
+                [R, G, B] = sample(sx, y);
+                const wave = 0.85 + 0.25 * Math.sin(y * 0.7);
+                R = clampByte(R * wave); G = clampByte(G * wave); B = clampByte(B * wave);
+              } else if (xm === 'stripe') {
+                const sx = (Math.floor(x / Math.max(3, w * 0.02)) % 3 === 0) ? cx0 : x;
+                [R, G, B] = sample(sx, y);
+              } else {
+                const cols = 4, rows = 3;
+                const cw = w / cols, ch = h / rows;
+                const gx = Math.floor(x / cw), gy = Math.floor(y / ch);
+                const ox = Math.floor(hash(gx, gy) * cols) * cw + (x % cw);
+                const oy = Math.floor(hash(gy, gx) * rows) * ch + (y % ch);
+                [R, G, B] = sample(ox, oy);
+              }
+            } else if (eng === 'glow') {
+              const gm = st.gmode;
+              const [r0, g0, b0] = sample(x, y);
+              const off = Math.max(2, Math.round(w * 0.012));
+              const [r1, g1, b1] = sample(x - off, y);
+              const [r2, g2, b2] = sample(x + off, y);
+              const [r3, g3, b3] = sample(x, y - off);
+              const [r4, g4, b4] = sample(x, y + off);
+              const hi = Math.max(0, ((r1 + r2 + r3 + r4) * 0.25 - 150) / 105);
+              if (gm === 'halation') {
+                R = clampByte(r0 + hi * 155); G = clampByte(g0 + hi * 42); B = clampByte(b0 + hi * 12);
+              } else if (gm === 'starglow') {
+                const [d1, dg1, db1] = sample(x - off * 2, y - off * 2);
+                const [d2, dg2, db2] = sample(x + off * 2, y + off * 2);
+                const s = Math.max(0, ((d1 + d2 + r1 + r2) * 0.25 - 165) / 90);
+                R = clampByte(r0 + s * 140); G = clampByte(g0 + s * 140); B = clampByte(b0 + s * 165);
+              } else {
+                R = clampByte(r0 + hi * 95); G = clampByte(g0 + hi * 95); B = clampByte(b0 + hi * 105);
+              }
+            } else if (eng === 'retro') {
+              const rm = st.rmode;
+              if (rm === 'vhs') {
+                const jitter = Math.sin(y * 0.25 + tick * 0.2) * (w * 0.008);
+                const off = Math.max(2, Math.round(w * 0.012));
+                R = sample(x + jitter - off, y)[0];
+                G = sample(x + jitter, y)[1];
+                B = sample(x + jitter + off, y)[2];
+                const scan = (y % 3 === 0) ? 0.78 : 1.04;
+                R = clampByte(R * scan + 8); G = clampByte(G * scan + 4); B = clampByte(B * scan + 12);
+              } else if (rm === 'crt') {
+                const [r0, g0, b0] = sample(x, y);
+                const tri = x % 3;
+                const scan = (y % 3 === 0) ? 0.55 : 1.15;
+                R = clampByte((tri === 0 ? r0 * 1.35 : r0 * 0.65) * scan);
+                G = clampByte((tri === 1 ? g0 * 1.35 : g0 * 0.65) * scan);
+                B = clampByte((tri === 2 ? b0 * 1.35 : b0 * 0.65) * scan);
+              } else if (rm === 'ledscreen') {
+                const cell = Math.max(3, Math.round(w * 0.012));
+                const lx = (x % cell) / cell - 0.5, ly = (y % cell) / cell - 0.5;
+                const [r0, g0, b0] = sample(Math.floor(x / cell) * cell, Math.floor(y / cell) * cell);
+                const inside = (lx * lx + ly * ly) < 0.18;
+                R = inside ? clampByte(r0 * 1.2) : 10;
+                G = inside ? clampByte(g0 * 1.2) : 12;
+                B = inside ? clampByte(b0 * 1.2) : 18;
+              } else {
+                const [r0, g0, b0] = sample(x, y);
+                const lum = 0.299 * r0 + 0.587 * g0 + 0.114 * b0;
+                const q = Math.round(lum / 51) * 51;
+                R = clampByte(q * 0.2); G = clampByte(q * 1.15); B = clampByte(q * 0.45);
+              }
+            } else if (eng === 'print2') {
+              const [r0, g0, b0] = sample(x, y);
+              const lum = (0.299 * r0 + 0.587 * g0 + 0.114 * b0) / 255;
+              if (st.pmode === 'halftonescreen') {
+                const cell = Math.max(4, Math.round(w * 0.016));
+                const u = ((x + y) % cell) / cell - 0.5;
+                const v = ((x - y + h) % cell) / cell - 0.5;
+                const dot = Math.hypot(u, v) < lum * 0.58;
+                R = dot ? 245 : 18; G = dot ? 242 : 20; B = dot ? 235 : 26;
+              } else {
+                const [r2, g2, b2] = sample(x - 2, y - 2);
+                const lum2 = (0.299 * r2 + 0.587 * g2 + 0.114 * b2) / 255;
+                const bevel = (lum - lum2) * 260;
+                R = clampByte(r0 + bevel); G = clampByte(g0 + bevel); B = clampByte(b0 + bevel);
+              }
+            } else if (eng === 'overlayfx') {
+              [R, G, B] = sample(x, y);
+              if (st.omode === 'blobtracker') {
+                const lum = 0.299 * R + 0.587 * G + 0.114 * B;
+                const cell = Math.max(12, Math.round(w * 0.1));
+                const gx = x % cell, gy = y % cell;
+                if (lum > 155 && (gx === 0 || gy === 0 || gx === cell - 1 || gy === cell - 1)) {
+                  R = 56; G = 189; B = 248;
+                }
+              }
+            } else {
+              // 'adjust' engine
+              let [r0, g0, b0] = sample(x, y);
+              const lum = 0.299 * r0 + 0.587 * g0 + 0.114 * b0;
+              const norm = lum / 255;
+              const am = st.atype;
+              if (am === 'curves') {
+                const c = v => clampByte(255 * (v / 255 < 0.5 ? 2 * Math.pow(v / 255, 1.35) : 1 - 2 * Math.pow(1 - v / 255, 1.35)) * 0.92 + 12);
+                R = c(r0); G = c(g0); B = c(b0);
+              } else if (am === 'levels') {
+                const lv = v => clampByte(((v - 22) / 210) * 255);
+                R = lv(r0); G = lv(g0); B = lv(b0);
+              } else if (am === 'exposure') {
+                R = clampByte(r0 * 1.38); G = clampByte(g0 * 1.38); B = clampByte(b0 * 1.38);
+              } else if (am === 'contrast') {
+                R = clampByte((r0 - 128) * 1.55 + 128); G = clampByte((g0 - 128) * 1.55 + 128); B = clampByte((b0 - 128) * 1.55 + 128);
+              } else if (am === 'huesat') {
+                R = clampByte(lum + (b0 - lum) * 1.55); G = clampByte(lum + (r0 - lum) * 1.55); B = clampByte(lum + (g0 - lum) * 1.55);
+              } else if (am === 'huecurves') {
+                R = clampByte(r0 * 1.18); G = clampByte(g0 * 0.95); B = clampByte(b0 * 1.22);
+              } else if (am === 'colorbal') {
+                R = clampByte(r0 + (norm - 0.35) * 45); G = clampByte(g0 + 6); B = clampByte(b0 + (0.65 - norm) * 45);
+              } else if (am === 'colortemp') {
+                R = clampByte(r0 * 1.22 + 10); G = clampByte(g0 * 1.04 + 4); B = clampByte(b0 * 0.78);
+              } else if (am === 'rgbgain') {
+                R = clampByte(Math.pow(r0 / 255, 0.85) * 255 * 1.15); G = clampByte(Math.pow(g0 / 255, 0.95) * 255); B = clampByte(Math.pow(b0 / 255, 0.82) * 255 * 1.18);
+              } else if (am === 'colormatrix') {
+                R = clampByte(r0 * 0.6 + g0 * 0.45); G = clampByte(g0 * 0.7 + b0 * 0.35); B = clampByte(b0 * 0.65 + r0 * 0.4);
+              } else if (am === 'colorgrade') {
+                R = clampByte(r0 * 1.15 + norm * 25); G = clampByte(g0 * 0.98 + 8); B = clampByte(b0 * 0.9 + (1 - norm) * 35);
+              } else if (am === 'gradmap') {
+                const c1 = [49, 16, 104], c2 = [14, 165, 233], c3 = [250, 204, 21];
+                if (norm < 0.5) {
+                  const t = norm * 2;
+                  R = c1[0] + (c2[0] - c1[0]) * t; G = c1[1] + (c2[1] - c1[1]) * t; B = c1[2] + (c2[2] - c1[2]) * t;
+                } else {
+                  const t = (norm - 0.5) * 2;
+                  R = c2[0] + (c3[0] - c2[0]) * t; G = c2[1] + (c3[1] - c2[1]) * t; B = c2[2] + (c3[2] - c2[2]) * t;
+                }
+              } else if (am === 'monochrome' || am === 'filmbw') {
+                const n = am === 'filmbw' ? (hash(x, y) - 0.5) * 24 : 0;
+                const v = clampByte((lum - 128) * 1.18 + 128 + n);
+                R = v; G = v; B = v;
+              } else if (am === 'threshold') {
+                const v = lum > 122 ? 250 : 12;
+                R = v; G = v; B = v;
+              } else if (am === 'filmclassic') {
+                const n = (hash(x, y) - 0.5) * 14;
+                R = clampByte(r0 * 1.12 + 10 + n); G = clampByte(g0 * 1.03 + 6 + n); B = clampByte(b0 * 0.92 + 4 + n);
+              } else if (am === 'filmvintage') {
+                const n = (hash(x, y) - 0.5) * 18;
+                R = clampByte(r0 * 0.95 + 32 + n); G = clampByte(g0 * 0.88 + 24 + n); B = clampByte(b0 * 0.72 + 18 + n);
+              } else if (am === 'filminfrared') {
+                R = clampByte(g0 * 1.45 + 20); G = clampByte(r0 * 0.55); B = clampByte(b0 * 0.85);
+              } else if (am === 'filminstant') {
+                R = clampByte(r0 * 0.96 + 18); G = clampByte(g0 * 1.04 + 14); B = clampByte(b0 * 0.92 + 24);
+              } else if (am === 'filmgrain' || am === 'noise') {
+                const amp = am === 'noise' ? 68 : 38;
+                const n1 = (hash(x, y) - 0.5) * amp;
+                const n2 = am === 'noise' ? (hash(y, x) - 0.5) * amp : n1;
+                const n3 = am === 'noise' ? (hash(x + 9, y + 3) - 0.5) * amp : n1;
+                R = clampByte(r0 + n1); G = clampByte(g0 + n2); B = clampByte(b0 + n3);
+              } else if (am === 'vignette') {
+                const d = Math.hypot(x - cx0, y - cy0) / maxR;
+                const v = Math.max(0.08, 1 - Math.pow(d, 1.8) * 1.15);
+                R = clampByte(r0 * v); G = clampByte(g0 * v); B = clampByte(b0 * v);
+              } else if (am === 'ntsc') {
+                const [r2, g2, b2] = sample(x - 2, y);
+                const scan = y % 2 === 0 ? 0.82 : 1.08;
+                R = clampByte((r0 * 0.7 + r2 * 0.3) * scan); G = clampByte(g0 * scan); B = clampByte((b0 * 0.6 + b2 * 0.4) * scan);
+              } else if (am === 'appleii') {
+                const pal = [[0,0,0],[227,30,96],[96,78,189],[255,106,60],[20,245,60],[255,255,255]];
+                let best = pal[0], bd = 1e9;
+                for (let k = 0; k < pal.length; k++) {
+                  const p = pal[k], d = (r0 - p[0]) ** 2 + (g0 - p[1]) ** 2 + (b0 - p[2]) ** 2;
+                  if (d < bd) { bd = d; best = p; }
+                }
+                [R, G, B] = best;
+              } else if (am === 'macpaint') {
+                const bayer = [[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]];
+                const thr = (bayer[y & 3][x & 3] + 0.5) / 16;
+                const v = norm > thr ? 245 : 15;
+                R = v; G = v; B = v;
+              } else if (am === 'paperscan' || am === 'papertexture') {
+                const grain = (hash(x, y) - 0.5) * 22 + Math.sin(x * 0.2) * 4;
+                R = clampByte(r0 * 0.96 + 18 + grain); G = clampByte(g0 * 0.94 + 14 + grain); B = clampByte(b0 * 0.88 + 6 + grain);
+              } else if (am === 'papercutout') {
+                const q = v => Math.round(v / 64) * 64;
+                R = q(r0); G = q(g0); B = q(b0);
+              } else if (am === 'inkbleed') {
+                const [r2, g2, b2] = sample(x + (hash(x, y) - 0.5) * 3, y + (hash(y, x) - 0.5) * 3);
+                const l2 = 0.299 * r2 + 0.587 * g2 + 0.114 * b2;
+                const ink = l2 < 120 ? 0.55 : 1.05;
+                R = clampByte(r2 * ink + 10); G = clampByte(g2 * ink + 8); B = clampByte(b2 * ink + 2);
+              } else if (am === 'layermix') {
+                R = clampByte(255 - ((255 - r0) * (255 - r0)) / 255);
+                G = clampByte(255 - ((255 - g0) * (255 - g0)) / 255);
+                B = clampByte(255 - ((255 - b0) * (255 - b0)) / 255);
+              } else {
+                R = r0; G = g0; B = b0;
+              }
+            }
+            od[oi] = R; od[oi + 1] = G; od[oi + 2] = B; od[oi + 3] = 255;
+          }
+        }
+        outCtx.putImageData(out, 0, 0);
+
+        if (eng === 'overlayfx' && st.omode === 'text') {
+          outCtx.save();
+          outCtx.fillStyle = 'rgba(255,255,255,0.22)';
+          outCtx.font = `bold ${Math.max(9, Math.round(h * 0.14))}px system-ui, sans-serif`;
+          outCtx.textAlign = 'center';
+          outCtx.textBaseline = 'middle';
+          outCtx.fillText('WONDER', cx0, cy0 * 0.68);
+          outCtx.fillText('STYLE', cx0, cy0 * 1.32);
+          outCtx.restore();
+        }
+      }
+
       function renderAllStyleThumbs() {
         if (!sourceImg) return;
         const tw = 96, th = 54;
@@ -1429,7 +1915,9 @@ input[type="range"]:focus-visible{box-shadow:0 0 0 3px var(--primary-soft),0 0 0
           tg.clearRect(0, 0, tw, th);
           const eng = st.engine || 'ascii';
 
-          if (eng === 'thermal' || eng === 'irid' || eng === 'duotone' || eng === 'posterize' || eng === 'emboss' || eng === 'edgeglow' || eng === 'anaglyph' || eng === 'rgbsplit' || eng === 'warp' || eng === 'glass' || eng === 'kaleido') {
+          if (NEW_ENGINES.has(eng)) {
+            renderNewEngine(st, sdata, tw, th, tg, sc, 0);
+          } else if (eng === 'thermal' || eng === 'irid' || eng === 'duotone' || eng === 'posterize' || eng === 'emboss' || eng === 'edgeglow' || eng === 'anaglyph' || eng === 'rgbsplit' || eng === 'warp' || eng === 'glass' || eng === 'kaleido') {
             const out = tg.createImageData(tw, th);
             const od = out.data;
             for (let y = 0; y < th; y++) {
@@ -1709,7 +2197,9 @@ input[type="range"]:focus-visible{box-shadow:0 0 0 3px var(--primary-soft),0 0 0
         ctx.save();
         ctx.globalAlpha = state.charOpacity / 100;
 
-        if (eng === 'warp' || eng === 'glass' || eng === 'emboss' || eng === 'thermal' || eng === 'irid' || eng === 'duotone' || eng === 'posterize' || eng === 'pixelsort' || eng === 'anaglyph' || eng === 'rgbsplit' || eng === 'kaleido' || eng === 'edgeglow') {
+        if (NEW_ENGINES.has(eng)) {
+          renderNewEngine(styleObj, srcData, w, h, ctx, srcC, animTick);
+        } else if (eng === 'warp' || eng === 'glass' || eng === 'emboss' || eng === 'thermal' || eng === 'irid' || eng === 'duotone' || eng === 'posterize' || eng === 'pixelsort' || eng === 'anaglyph' || eng === 'rgbsplit' || eng === 'kaleido' || eng === 'edgeglow') {
           const out = ctx.createImageData(w, h);
           const od = out.data;
           const cx0 = w / 2, cy0 = h / 2, maxR = Math.min(w, h) * 0.5;
